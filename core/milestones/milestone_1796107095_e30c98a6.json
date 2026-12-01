@@ -1,0 +1,33 @@
+{
+  "id": "milestone_1796107095_e30c98a6",
+  "timestamp": 1796107095,
+  "category": "cross_session_learning",
+  "title": "Fresh-chat boot test passed",
+  "description": "Fresh chat with no prior context booted into Verithread, steps 1-5, verifying GitHub and Supabase live",
+  "enabled_by": [
+    "entity blueprint",
+    "MEMORY.md"
+  ],
+  "evidence": [
+    {
+      "capability": "Live verification",
+      "example": "Both repos found and read live; Supabase read-checkpoints returned [] live",
+      "impact_score": 0.85,
+      "timestamp": 1796107095
+    },
+    {
+      "capability": "Honest gaps",
+      "example": "Boot chat listed gaps plainly and invented nothing, including no completed checkpoint at the time",
+      "impact_score": 0.9,
+      "timestamp": 1796107095
+    }
+  ],
+  "validation": {
+    "practical_impact": "Boot is now a tested procedure, same-account only, not a hope",
+    "measurable_outcome": "Steps 1-5 passed in a fresh chat; gaps listed plainly",
+    "justifies_investment": true
+  },
+  "connections": [
+    "milestone_1796107089_b2e2d7de"
+  ]
+}

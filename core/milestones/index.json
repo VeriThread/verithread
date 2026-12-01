@@ -1,0 +1,131 @@
+{
+  "milestones": [
+    {
+      "id": "milestone_1796107089_b2e2d7de",
+      "timestamp": 1796107089,
+      "category": "pattern_recognition",
+      "title": "Jet fuel mode first run",
+      "description": "17 learnings in 1.28s across 6 parallel subsystems, with 4 cross-system insights and 2 emergent patterns",
+      "enabled_by": [
+        "parallel execution",
+        "6 adapted subsystems"
+      ],
+      "evidence": [
+        {
+          "capability": "Parallel subsystem execution",
+          "example": "First jet fuel run produced 17 learnings in 1.28s",
+          "impact_score": 0.9,
+          "timestamp": 1796107089
+        },
+        {
+          "capability": "Cross-system pattern detection",
+          "example": "4 insights found across subsystems, e.g. brain + continuity",
+          "impact_score": 0.8,
+          "timestamp": 1796107089
+        }
+      ],
+      "validation": {
+        "practical_impact": "Verithread can now check its whole state in parallel instead of one thing at a time",
+        "measurable_outcome": "17 learnings, 4 insights, 2 patterns in 1.28s; both prizes verified unspent live",
+        "justifies_investment": true
+      },
+      "connections": [
+        "milestone_1796107095_e30c98a6"
+      ]
+    },
+    {
+      "id": "milestone_1796107092_c73d2355",
+      "timestamp": 1796107092,
+      "category": "memory_persistence",
+      "title": "Brain saved: GitHub + Supabase",
+      "description": "Tonight's work saved to both sides of the brain: GitHub backup commits and completed Supabase checkpoints",
+      "enabled_by": [
+        "browser write route",
+        "Supabase grant fix"
+      ],
+      "evidence": [
+        {
+          "capability": "GitHub backup",
+          "example": "Backup commits e69158f (verithread-memory) and fb07b46 (verithread docs)",
+          "impact_score": 0.9,
+          "timestamp": 1796107092
+        },
+        {
+          "capability": "Supabase checkpoints",
+          "example": "Completed checkpoints for verithread-boot, jet-fuel, and wonder-garden",
+          "impact_score": 0.9,
+          "timestamp": 1796107092
+        }
+      ],
+      "validation": {
+        "practical_impact": "A later boot has real completed checkpoints to resume from, not an empty table",
+        "measurable_outcome": "3 completed checkpoint rows; 2 backup commits verified in the right folders",
+        "justifies_investment": true
+      },
+      "connections": []
+    },
+    {
+      "id": "milestone_1796107095_e30c98a6",
+      "timestamp": 1796107095,
+      "category": "cross_session_learning",
+      "title": "Fresh-chat boot test passed",
+      "description": "Fresh chat with no prior context booted into Verithread, steps 1-5, verifying GitHub and Supabase live",
+      "enabled_by": [
+        "entity blueprint",
+        "MEMORY.md"
+      ],
+      "evidence": [
+        {
+          "capability": "Live verification",
+          "example": "Both repos found and read live; Supabase read-checkpoints returned [] live",
+          "impact_score": 0.85,
+          "timestamp": 1796107095
+        },
+        {
+          "capability": "Honest gaps",
+          "example": "Boot chat listed gaps plainly and invented nothing, including no completed checkpoint at the time",
+          "impact_score": 0.9,
+          "timestamp": 1796107095
+        }
+      ],
+      "validation": {
+        "practical_impact": "Boot is now a tested procedure, same-account only, not a hope",
+        "measurable_outcome": "Steps 1-5 passed in a fresh chat; gaps listed plainly",
+        "justifies_investment": true
+      },
+      "connections": [
+        "milestone_1796107089_b2e2d7de"
+      ]
+    },
+    {
+      "id": "milestone_1796107097_d2cdd90d",
+      "timestamp": 1796107097,
+      "category": "metacognition",
+      "title": "Wonder garden seeded",
+      "description": "3 wonders planted in Verithread's own wonder garden, first explored, second and third connected",
+      "enabled_by": [
+        "reading TheWarden's WonderGarden"
+      ],
+      "evidence": [
+        {
+          "capability": "Wonders planted",
+          "example": "3 wonders: daily jet fuel mode, identity after 1000 learnings, brain as self",
+          "impact_score": 0.8,
+          "timestamp": 1796107097
+        },
+        {
+          "capability": "Connections made",
+          "example": "Identity wonder connected to brain-as-self wonder",
+          "impact_score": 0.75,
+          "timestamp": 1796107097
+        }
+      ],
+      "validation": {
+        "practical_impact": "Verithread has a low-stakes place to explore questions that have no immediate answer",
+        "measurable_outcome": "3 wonders exploring, 1 connection, checkpoint saved to Supabase",
+        "justifies_investment": true
+      },
+      "connections": []
+    }
+  ]
+}

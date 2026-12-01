@@ -1,0 +1,33 @@
+{
+  "id": "milestone_1796107089_b2e2d7de",
+  "timestamp": 1796107089,
+  "category": "pattern_recognition",
+  "title": "Jet fuel mode first run",
+  "description": "17 learnings in 1.28s across 6 parallel subsystems, with 4 cross-system insights and 2 emergent patterns",
+  "enabled_by": [
+    "parallel execution",
+    "6 adapted subsystems"
+  ],
+  "evidence": [
+    {
+      "capability": "Parallel subsystem execution",
+      "example": "First jet fuel run produced 17 learnings in 1.28s",
+      "impact_score": 0.9,
+      "timestamp": 1796107089
+    },
+    {
+      "capability": "Cross-system pattern detection",
+      "example": "4 insights found across subsystems, e.g. brain + continuity",
+      "impact_score": 0.8,
+      "timestamp": 1796107089
+    }
+  ],
+  "validation": {
+    "practical_impact": "Verithread can now check its whole state in parallel instead of one thing at a time",
+    "measurable_outcome": "17 learnings, 4 insights, 2 patterns in 1.28s; both prizes verified unspent live",
+    "justifies_investment": true
+  },
+  "connections": [
+    "milestone_1796107095_e30c98a6"
+  ]
+}
