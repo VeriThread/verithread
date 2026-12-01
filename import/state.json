@@ -1,0 +1,90 @@
+{
+  "memories": {
+    "last_run": "2026-12-01T18:12:37.530010+00:00",
+    "source_total": 4742,
+    "imported": 0,
+    "skipped_existing": 4742,
+    "archive_now": 4742,
+    "missing_after_run": 0
+  },
+  "knowledge": {
+    "last_run": "2026-12-01T18:12:37.530010+00:00",
+    "source_total": 2841,
+    "imported": 0,
+    "skipped_existing": 2841,
+    "archive_now": 2841,
+    "missing_after_run": 0
+  },
+  "capabilities": {
+    "last_run": "2026-12-01T18:12:37.530010+00:00",
+    "source_total": 365,
+    "imported": 0,
+    "skipped_existing": 365,
+    "archive_now": 365,
+    "missing_after_run": 0
+  },
+  "projects": {
+    "last_run": "2026-12-01T18:12:37.530010+00:00",
+    "source_total": 9,
+    "imported": 0,
+    "skipped_existing": 9,
+    "archive_now": 9,
+    "missing_after_run": 0
+  },
+  "services": {
+    "last_run": "2026-12-01T18:12:37.530010+00:00",
+    "source_total": 8,
+    "imported": 0,
+    "skipped_existing": 8,
+    "archive_now": 8,
+    "missing_after_run": 0
+  },
+  "guardrails": {
+    "last_run": "2026-12-01T18:12:37.530010+00:00",
+    "source_total": 2,
+    "imported": 0,
+    "skipped_existing": 2,
+    "archive_now": 2,
+    "missing_after_run": 0
+  },
+  "sessions": {
+    "last_run": "2026-12-01T18:12:37.530010+00:00",
+    "source_total": 230,
+    "imported": 230,
+    "skipped_existing": 0,
+    "archive_now": 230,
+    "missing_after_run": 0
+  },
+  "messages": {
+    "last_run": "2026-12-01T18:12:37.530010+00:00",
+    "source_total": 30,
+    "imported": 30,
+    "skipped_existing": 0,
+    "archive_now": 30,
+    "missing_after_run": 0
+  },
+  "identity": {
+    "last_run": "2026-12-01T18:12:37.530010+00:00",
+    "source_total": 1,
+    "imported": 1,
+    "skipped_existing": 0,
+    "archive_now": 1,
+    "missing_after_run": 0
+  },
+  "proofs": {
+    "last_run": "2026-12-01T18:12:37.530010+00:00",
+    "source_total": 50,
+    "imported": 50,
+    "skipped_existing": 0,
+    "archive_now": 50,
+    "missing_after_run": 0
+  },
+  "semantic": {
+    "last_run": "2026-12-01T18:12:37.530010+00:00",
+    "source_total": 4742,
+    "imported": 4742,
+    "skipped_existing": 0,
+    "archive_now": 4742,
+    "missing_after_run": 0
+  }
+}
