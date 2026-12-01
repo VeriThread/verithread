@@ -1,0 +1,120 @@
+[
+  {
+    "decision_id": "decision_1796108167_1859bdef",
+    "timestamp": "2026-12-01T06:56:07.936025+00:00",
+    "question": "Should the nightly brain sync run?",
+    "decision": "execute",
+    "confidence": 0.895,
+    "consensus": 0.895,
+    "scores": {
+      "EXECUTE": 0.895,
+      "REJECT": 0.0,
+      "UNCERTAIN": 0.0
+    },
+    "factors": [
+      {
+        "subsystem": "brain",
+        "verdict": "EXECUTE",
+        "confidence": 0.95,
+        "influence": 0.237,
+        "reasoning": "brain reachable, 5 completed checkpoints, latest is migration-002"
+      },
+      {
+        "subsystem": "memory",
+        "verdict": "EXECUTE",
+        "confidence": 0.9,
+        "influence": 0.18,
+        "reasoning": "3 memories, all salience >= 0.8, nothing stale"
+      },
+      {
+        "subsystem": "repo",
+        "verdict": "EXECUTE",
+        "confidence": 0.9,
+        "influence": 0.135,
+        "reasoning": "verithread repo at 24 commits, migrations folder clean"
+      },
+      {
+        "subsystem": "env",
+        "verdict": "EXECUTE",
+        "confidence": 0.9,
+        "influence": 0.135,
+        "reasoning": "connector healthy, browser route proven"
+      },
+      {
+        "subsystem": "continuity",
+        "verdict": "EXECUTE",
+        "confidence": 0.85,
+        "influence": 0.128,
+        "reasoning": "tonight handoff saved, latest.json current"
+      },
+      {
+        "subsystem": "prize_watch",
+        "verdict": "EXECUTE",
+        "confidence": 0.8,
+        "influence": 0.08,
+        "reasoning": "both prizes unspent, no changes to watch"
+      }
+    ],
+    "critical_override": null,
+    "deferral": null
+  },
+  {
+    "decision_id": "decision_1796108167_b3d1e4ac",
+    "timestamp": "2026-12-01T06:56:07.983392+00:00",
+    "question": "Should the nightly brain sync run?",
+    "decision": "defer",
+    "confidence": 0.658,
+    "consensus": 0.658,
+    "scores": {
+      "EXECUTE": 0.658,
+      "REJECT": 0.225,
+      "UNCERTAIN": 0.0
+    },
+    "factors": [
+      {
+        "subsystem": "brain",
+        "verdict": "REJECT",
+        "confidence": 0.9,
+        "influence": 0.225,
+        "reasoning": "brain unreachable, Supabase read failed"
+      },
+      {
+        "subsystem": "memory",
+        "verdict": "EXECUTE",
+        "confidence": 0.9,
+        "influence": 0.18,
+        "reasoning": "3 memories, all salience >= 0.8"
+      },
+      {
+        "subsystem": "repo",
+        "verdict": "EXECUTE",
+        "confidence": 0.9,
+        "influence": 0.135,
+        "reasoning": "verithread repo at 24 commits"
+      },
+      {
+        "subsystem": "env",
+        "verdict": "EXECUTE",
+        "confidence": 0.9,
+        "influence": 0.135,
+        "reasoning": "connector healthy"
+      },
+      {
+        "subsystem": "continuity",
+        "verdict": "EXECUTE",
+        "confidence": 0.85,
+        "influence": 0.128,
+        "reasoning": "tonight handoff saved"
+      },
+      {
+        "subsystem": "prize_watch",
+        "verdict": "EXECUTE",
+        "confidence": 0.8,
+        "influence": 0.08,
+        "reasoning": "both prizes unspent"
+      }
+    ],
+    "critical_override": null,
+    "deferral": "critical subsystems disagree: brain=REJECT, memory=EXECUTE"
+  }
+]
