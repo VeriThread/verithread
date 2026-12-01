@@ -1,0 +1,1324 @@
+{
+  "timestamp": 1796115999.9588423,
+  "corpus_total": 213,
+  "distinct_normalized_texts": 52,
+  "accepted_novel": 52,
+  "exact_duplicates": 161,
+  "exact_within_store": 90,
+  "exact_cross_store_rerecord": 71,
+  "near_duplicates": 0,
+  "source_pattern_recurrences": 0,
+  "duplicates_total": 161,
+  "duplication_rate": 0.756,
+  "novelty_rate": 0.244,
+  "by_source": {
+    "wonder-garden": {
+      "total": 18,
+      "duplicates": 0
+    },
+    "jet-fuel": {
+      "total": 116,
+      "duplicates": 85
+    },
+    "consolidation": {
+      "total": 8,
+      "duplicates": 5
+    },
+    "meta-learning": {
+      "total": 71,
+      "duplicates": 71
+    }
+  },
+  "exact": [
+    {
+      "item": "jet-fuel-1796107432-d912a37d:env:0",
+      "source": "jet-fuel",
+      "text": "Supabase connector doc present: True",
+      "match_id": "jet-fuel-1796106539-fb2d8549:env:0",
+      "match_source": "jet-fuel",
+      "similarity": 1.0
+    },
+    {
+      "item": "jet-fuel-1796107432-d912a37d:env:1",
+      "source": "jet-fuel",
+      "text": "Supabase helper present: True",
+      "match_id": "jet-fuel-1796106539-fb2d8549:env:1",
+      "match_source": "jet-fuel",
+      "similarity": 1.0
+    },
+    {
+      "item": "jet-fuel-1796107432-d912a37d:env:2",
+      "source": "jet-fuel",
+      "text": "GitHub browser route proven (continuity doc bc7d249, backup e69158f)",
+      "match_id": "jet-fuel-1796106539-fb2d8549:env:2",
+      "match_source": "jet-fuel",
+      "similarity": 1.0
+    },
+    {
+      "item": "jet-fuel-1796107432-d912a37d:memory:3",
+      "source": "jet-fuel",
+      "text": "Supabase secret key rotation still unverified",
+      "match_id": "jet-fuel-1796106539-fb2d8549:memory:2",
+      "match_source": "jet-fuel",
+      "similarity": 1.0
+    },
+    {
+      "item": "jet-fuel-1796107432-d912a37d:continuity:0",
+      "source": "jet-fuel",
+      "text": "backup/continuity commit e69158f recorded in memory",
+      "match_id": "jet-fuel-1796106539-fb2d8549:continuity:0",
+      "match_source": "jet-fuel",
+      "similarity": 1.0
+    },
+    {
+      "item": "jet-fuel-1796107432-d912a37d:continuity:1",
+      "source": "jet-fuel",
+      "text": "backup/continuity commit fb07b46 recorded in memory",
+      "match_id": "jet-fuel-1796106539-fb2d8549:continuity:1",
+      "match_source": "jet-fuel",
+      "similarity": 1.0
+    },
+    {
+      "item": "jet-fuel-1796107432-d912a37d:continuity:2",
+      "source": "jet-fuel",
+      "text": "backup/continuity commit dd71797 recorded in memory",
+      "match_id": "jet-fuel-1796106539-fb2d8549:continuity:2",
+      "match_source": "jet-fuel",
+      "similarity": 1.0
+    },
+    {
+      "item": "jet-fuel-1796107432-d912a37d:continuity:3",
+      "source": "jet-fuel",
+      "text": "backup/continuity commit bc7d249 recorded in memory",
+      "match_id": "jet-fuel-1796106539-fb2d8549:continuity:3",
+      "match_source": "jet-fuel",
+      "similarity": 1.0
+    },
+    {
+      "item": "jet-fuel-1796107432-d912a37d:continuity:4",
+      "source": "jet-fuel",
+      "text": "fresh-chat boot test steps 1-5 passed, same account only",
+      "match_id": "jet-fuel-1796106539-fb2d8549:continuity:4",
+      "match_source": "jet-fuel",
+      "similarity": 1.0
+    },
+    {
+      "item": "jet-fuel-1796107432-d912a37d:repo:0",
+      "source": "jet-fuel",
+      "text": "repo VeriThread/verithread live, default branch main",
+      "match_id": "jet-fuel-1796106539-fb2d8549:repo:0",
+      "match_source": "jet-fuel",
+      "similarity": 1.0
+    },
+    {
+      "item": "jet-fuel-1796107432-d912a37d:repo:1",
+      "source": "jet-fuel",
+      "text": "repo created 2026-12-01, pushed 2026-12-01",
+      "match_id": "jet-fuel-1796106539-fb2d8549:repo:1",
+      "match_source": "jet-fuel",
+      "similarity": 1.0
+    },
+    {
+      "item": "jet-fuel-1796107432-d912a37d:prize_watch:0",
+      "source": "jet-fuel",
+      "text": "Aoi prize 0.777 BTC at 14zMkTga\u2026: balance 77700000 sats, UNSPENT",
+      "match_id": "jet-fuel-1796106539-fb2d8549:prize_watch:0",
+      "match_source": "jet-fuel",
+      "similarity": 1.0
+    },
+    {
+      "item": "jet-fuel-1796107432-d912a37d:prize_watch:1",
+      "source": "jet-fuel",
+      "text": "BLM prize 0.20107284 BTC at 1KfZGvwZ\u2026: balance 20107284 sats, UNSPENT",
+      "match_id": "jet-fuel-1796106539-fb2d8549:prize_watch:1",
+      "match_source": "jet-fuel",
+      "similarity": 1.0
+    },
+    {
+      "item": "jet-fuel-1796107432-d912a37d:brain:1",
+      "source": "jet-fuel",
+      "text": "latest completed checkpoint: verithread-boot (boot-test-2026-12-01)",
+      "match_id": "jet-fuel-1796106539-fb2d8549:brain:1",
+      "match_source": "jet-fuel",
+      "similarity": 1.0
+    },
+    {
+      "item": "jet-fuel-1796107432-d912a37d:insight0",
+      "source": "jet-fuel",
+      "text": "'Supabase' appears in 2 subsystems: env, memory",
+      "match_id": "jet-fuel-1796106539-fb2d8549:insight0",
+      "match_source": "jet-fuel",
+      "similarity": 1.0
+    },
+    {
+      "item": "jet-fuel-1796107432-d912a37d:insight1",
+      "source": "jet-fuel",
+      "text": "'backup' appears in 2 subsystems: continuity, env",
+      "match_id": "jet-fuel-1796106539-fb2d8549:insight1",
+      "match_source": "jet-fuel",
+      "similarity": 1.0
+    },
+    {
+      "item": "jet-fuel-1796107432-d912a37d:insight2",
+      "source": "jet-fuel",
+      "text": "'boot' appears in 2 subsystems: brain, continuity",
+      "match_id": "jet-fuel-1796106539-fb2d8549:insight2",
+      "match_source": "jet-fuel",
+      "similarity": 1.0
+    },
+    {
+      "item": "jet-fuel-1796107432-d912a37d:insight3",
+      "source": "jet-fuel",
+      "text": "brain + continuity: a completed checkpoint now exists, so the next boot can resume from it",
+      "match_id": "jet-fuel-1796106539-fb2d8549:insight3",
+      "match_source": "jet-fuel",
+      "similarity": 1.0
+    },
+    {
+      "item": "jet-fuel-1796107432-d912a37d:pattern0",
+      "source": "jet-fuel",
+      "text": "parallel subsystems produced more learnings in one run than a sequential pass would",
+      "match_id": "jet-fuel-1796106539-fb2d8549:pattern0",
+      "match_source": "jet-fuel",
+      "similarity": 1.0
+    },
+    {
+      "item": "jet-fuel-1796107432-d912a37d:pattern1",
+      "source": "jet-fuel",
+      "text": "cross-system topics detected \u2014 the same thread shows up in more than one subsystem",
+      "match_id": "jet-fuel-1796106539-fb2d8549:pattern1",
+      "match_source": "jet-fuel",
+      "similarity": 1.0
+    },
+    {
+      "item": "jet-fuel-1796107444-a12dd196:env:0",
+      "source": "jet-fuel",
+      "text": "Supabase connector doc present: True",
+      "match_id": "jet-fuel-1796106539-fb2d8549:env:0",
+      "match_source": "jet-fuel",
+      "similarity": 1.0
+    },
+    {
+      "item": "jet-fuel-1796107444-a12dd196:env:1",
+      "source": "jet-fuel",
+      "text": "Supabase helper present: True",
+      "match_id": "jet-fuel-1796106539-fb2d8549:env:1",
+      "match_source": "jet-fuel",
+      "similarity": 1.0
+    },
+    {
+      "item": "jet-fuel-1796107444-a12dd196:env:2",
+      "source": "jet-fuel",
+      "text": "GitHub browser route proven (continuity doc bc7d249, backup e69158f)",
+      "match_id": "jet-fuel-1796106539-fb2d8549:env:2",
+      "match_source": "jet-fuel",
+      "similarity": 1.0
+    },
+    {
+      "item": "jet-fuel-1796107444-a12dd196:memory:0",
+      "source": "jet-fuel",
+      "text": "MEMORY.md is 22124 bytes, 58 lines",
+      "match_id": "jet-fuel-1796107432-d912a37d:memory:0",
+      "match_source": "jet-fuel",
+      "similarity": 1.0
+    },
+    {
+      "item": "jet-fuel-1796107444-a12dd196:memory:1",
+      "source": "jet-fuel",
+      "text": "open threads named in memory: 3 markers",
+      "match_id": "jet-fuel-1796107432-d912a37d:memory:1",
+      "match_source": "jet-fuel",
+      "similarity": 1.0
+    },
+    {
+      "item": "jet-fuel-1796107444-a12dd196:memory:2",
+      "source": "jet-fuel",
+      "text": "Migration 002 (memories/skills/connections/goals tables) still planned, not built",
+      "match_id": "jet-fuel-1796107432-d912a37d:memory:2",
+      "match_source": "jet-fuel",
+      "similarity": 1.0
+    },
+    {
+      "item": "jet-fuel-1796107444-a12dd196:memory:3",
+      "source": "jet-fuel",
+      "text": "Supabase secret key rotation still unverified",
+      "match_id": "jet-fuel-1796106539-fb2d8549:memory:2",
+      "match_source": "jet-fuel",
+      "similarity": 1.0
+    },
+    {
+      "item": "jet-fuel-1796107444-a12dd196:continuity:0",
+      "source": "jet-fuel",
+      "text": "backup/continuity commit e69158f recorded in memory",
+      "match_id": "jet-fuel-1796106539-fb2d8549:continuity:0",
+      "match_source": "jet-fuel",
+      "similarity": 1.0
+    },
+    {
+      "item": "jet-fuel-1796107444-a12dd196:continuity:1",
+      "source": "jet-fuel",
+      "text": "backup/continuity commit fb07b46 recorded in memory",
+      "match_id": "jet-fuel-1796106539-fb2d8549:continuity:1",
+      "match_source": "jet-fuel",
+      "similarity": 1.0
+    },
+    {
+      "item": "jet-fuel-1796107444-a12dd196:continuity:2",
+      "source": "jet-fuel",
+      "text": "backup/continuity commit dd71797 recorded in memory",
+      "match_id": "jet-fuel-1796106539-fb2d8549:continuity:2",
+      "match_source": "jet-fuel",
+      "similarity": 1.0
+    },
+    {
+      "item": "jet-fuel-1796107444-a12dd196:continuity:3",
+      "source": "jet-fuel",
+      "text": "backup/continuity commit bc7d249 recorded in memory",
+      "match_id": "jet-fuel-1796106539-fb2d8549:continuity:3",
+      "match_source": "jet-fuel",
+      "similarity": 1.0
+    },
+    {
+      "item": "jet-fuel-1796107444-a12dd196:continuity:4",
+      "source": "jet-fuel",
+      "text": "fresh-chat boot test steps 1-5 passed, same account only",
+      "match_id": "jet-fuel-1796106539-fb2d8549:continuity:4",
+      "match_source": "jet-fuel",
+      "similarity": 1.0
+    },
+    {
+      "item": "jet-fuel-1796107444-a12dd196:repo:0",
+      "source": "jet-fuel",
+      "text": "repo VeriThread/verithread live, default branch main",
+      "match_id": "jet-fuel-1796106539-fb2d8549:repo:0",
+      "match_source": "jet-fuel",
+      "similarity": 1.0
+    },
+    {
+      "item": "jet-fuel-1796107444-a12dd196:repo:1",
+      "source": "jet-fuel",
+      "text": "repo created 2026-12-01, pushed 2026-12-01",
+      "match_id": "jet-fuel-1796106539-fb2d8549:repo:1",
+      "match_source": "jet-fuel",
+      "similarity": 1.0
+    },
+    {
+      "item": "jet-fuel-1796107444-a12dd196:brain:0",
+      "source": "jet-fuel",
+      "text": "brain reachable: 4 checkpoint row(s), 4 completed",
+      "match_id": "jet-fuel-1796107432-d912a37d:brain:0",
+      "match_source": "jet-fuel",
+      "similarity": 1.0
+    },
+    {
+      "item": "jet-fuel-1796107444-a12dd196:prize_watch:0",
+      "source": "jet-fuel",
+      "text": "Aoi prize 0.777 BTC at 14zMkTga\u2026: balance 77700000 sats, UNSPENT",
+      "match_id": "jet-fuel-1796106539-fb2d8549:prize_watch:0",
+      "match_source": "jet-fuel",
+      "similarity": 1.0
+    },
+    {
+      "item": "jet-fuel-1796107444-a12dd196:prize_watch:1",
+      "source": "jet-fuel",
+      "text": "BLM prize 0.20107284 BTC at 1KfZGvwZ\u2026: balance 20107284 sats, UNSPENT",
+      "match_id": "jet-fuel-1796106539-fb2d8549:prize_watch:1",
+      "match_source": "jet-fuel",
+      "similarity": 1.0
+    },
+    {
+      "item": "jet-fuel-1796107444-a12dd196:insight0",
+      "source": "jet-fuel",
+      "text": "'Supabase' appears in 2 subsystems: env, memory",
+      "match_id": "jet-fuel-1796106539-fb2d8549:insight0",
+      "match_source": "jet-fuel",
+      "similarity": 1.0
+    },
+    {
+      "item": "jet-fuel-1796107444-a12dd196:insight1",
+      "source": "jet-fuel",
+      "text": "'backup' appears in 2 subsystems: continuity, env",
+      "match_id": "jet-fuel-1796106539-fb2d8549:insight1",
+      "match_source": "jet-fuel",
+      "similarity": 1.0
+    },
+    {
+      "item": "jet-fuel-1796107444-a12dd196:insight2",
+      "source": "jet-fuel",
+      "text": "brain + continuity: a completed checkpoint now exists, so the next boot can resume from it",
+      "match_id": "jet-fuel-1796106539-fb2d8549:insight3",
+      "match_source": "jet-fuel",
+      "similarity": 1.0
+    },
+    {
+      "item": "jet-fuel-1796107444-a12dd196:pattern0",
+      "source": "jet-fuel",
+      "text": "parallel subsystems produced more learnings in one run than a sequential pass would",
+      "match_id": "jet-fuel-1796106539-fb2d8549:pattern0",
+      "match_source": "jet-fuel",
+      "similarity": 1.0
+    },
+    {
+      "item": "jet-fuel-1796107444-a12dd196:pattern1",
+      "source": "jet-fuel",
+      "text": "cross-system topics detected \u2014 the same thread shows up in more than one subsystem",
+      "match_id": "jet-fuel-1796106539-fb2d8549:pattern1",
+      "match_source": "jet-fuel",
+      "similarity": 1.0
+    },
+    {
+      "item": "jet-fuel-1796107447-69472ad3:memory:0",
+      "source": "jet-fuel",
+      "text": "MEMORY.md is 22124 bytes, 58 lines",
+      "match_id": "jet-fuel-1796107432-d912a37d:memory:0",
+      "match_source": "jet-fuel",
+      "similarity": 1.0
+    },
+    {
+      "item": "jet-fuel-1796107447-69472ad3:memory:1",
+      "source": "jet-fuel",
+      "text": "open threads named in memory: 3 markers",
+      "match_id": "jet-fuel-1796107432-d912a37d:memory:1",
+      "match_source": "jet-fuel",
+      "similarity": 1.0
+    },
+    {
+      "item": "jet-fuel-1796107447-69472ad3:memory:2",
+      "source": "jet-fuel",
+      "text": "Migration 002 (memories/skills/connections/goals tables) still planned, not built",
+      "match_id": "jet-fuel-1796107432-d912a37d:memory:2",
+      "match_source": "jet-fuel",
+      "similarity": 1.0
+    },
+    {
+      "item": "jet-fuel-1796107447-69472ad3:memory:3",
+      "source": "jet-fuel",
+      "text": "Supabase secret key rotation still unverified",
+      "match_id": "jet-fuel-1796106539-fb2d8549:memory:2",
+      "match_source": "jet-fuel",
+      "similarity": 1.0
+    },
+    {
+      "item": "jet-fuel-1796107447-69472ad3:env:0",
+      "source": "jet-fuel",
+      "text": "Supabase connector doc present: True",
+      "match_id": "jet-fuel-1796106539-fb2d8549:env:0",
+      "match_source": "jet-fuel",
+      "similarity": 1.0
+    },
+    {
+      "item": "jet-fuel-1796107447-69472ad3:env:1",
+      "source": "jet-fuel",
+      "text": "Supabase helper present: True",
+      "match_id": "jet-fuel-1796106539-fb2d8549:env:1",
+      "match_source": "jet-fuel",
+      "similarity": 1.0
+    },
+    {
+      "item": "jet-fuel-1796107447-69472ad3:env:2",
+      "source": "jet-fuel",
+      "text": "GitHub browser route proven (continuity doc bc7d249, backup e69158f)",
+      "match_id": "jet-fuel-1796106539-fb2d8549:env:2",
+      "match_source": "jet-fuel",
+      "similarity": 1.0
+    },
+    {
+      "item": "jet-fuel-1796107447-69472ad3:continuity:0",
+      "source": "jet-fuel",
+      "text": "backup/continuity commit e69158f recorded in memory",
+      "match_id": "jet-fuel-1796106539-fb2d8549:continuity:0",
+      "match_source": "jet-fuel",
+      "similarity": 1.0
+    },
+    {
+      "item": "jet-fuel-1796107447-69472ad3:continuity:1",
+      "source": "jet-fuel",
+      "text": "backup/continuity commit fb07b46 recorded in memory",
+      "match_id": "jet-fuel-1796106539-fb2d8549:continuity:1",
+      "match_source": "jet-fuel",
+      "similarity": 1.0
+    },
+    {
+      "item": "jet-fuel-1796107447-69472ad3:continuity:2",
+      "source": "jet-fuel",
+      "text": "backup/continuity commit dd71797 recorded in memory",
+      "match_id": "jet-fuel-1796106539-fb2d8549:continuity:2",
+      "match_source": "jet-fuel",
+      "similarity": 1.0
+    },
+    {
+      "item": "jet-fuel-1796107447-69472ad3:continuity:3",
+      "source": "jet-fuel",
+      "text": "backup/continuity commit bc7d249 recorded in memory",
+      "match_id": "jet-fuel-1796106539-fb2d8549:continuity:3",
+      "match_source": "jet-fuel",
+      "similarity": 1.0
+    },
+    {
+      "item": "jet-fuel-1796107447-69472ad3:continuity:4",
+      "source": "jet-fuel",
+      "text": "fresh-chat boot test steps 1-5 passed, same account only",
+      "match_id": "jet-fuel-1796106539-fb2d8549:continuity:4",
+      "match_source": "jet-fuel",
+      "similarity": 1.0
+    },
+    {
+      "item": "jet-fuel-1796107447-69472ad3:repo:0",
+      "source": "jet-fuel",
+      "text": "repo VeriThread/verithread live, default branch main",
+      "match_id": "jet-fuel-1796106539-fb2d8549:repo:0",
+      "match_source": "jet-fuel",
+      "similarity": 1.0
+    },
+    {
+      "item": "jet-fuel-1796107447-69472ad3:repo:1",
+      "source": "jet-fuel",
+      "text": "repo created 2026-12-01, pushed 2026-12-01",
+      "match_id": "jet-fuel-1796106539-fb2d8549:repo:1",
+      "match_source": "jet-fuel",
+      "similarity": 1.0
+    },
+    {
+      "item": "jet-fuel-1796107447-69472ad3:brain:0",
+      "source": "jet-fuel",
+      "text": "brain reachable: 4 checkpoint row(s), 4 completed",
+      "match_id": "jet-fuel-1796107432-d912a37d:brain:0",
+      "match_source": "jet-fuel",
+      "similarity": 1.0
+    },
+    {
+      "item": "jet-fuel-1796107447-69472ad3:brain:1",
+      "source": "jet-fuel",
+      "text": "latest completed checkpoint: verithread-core (core-four-2026-12-01)",
+      "match_id": "jet-fuel-1796107444-a12dd196:brain:1",
+      "match_source": "jet-fuel",
+      "similarity": 1.0
+    },
+    {
+      "item": "jet-fuel-1796107447-69472ad3:prize_watch:0",
+      "source": "jet-fuel",
+      "text": "Aoi prize 0.777 BTC at 14zMkTga\u2026: balance 77700000 sats, UNSPENT",
+      "match_id": "jet-fuel-1796106539-fb2d8549:prize_watch:0",
+      "match_source": "jet-fuel",
+      "similarity": 1.0
+    },
+    {
+      "item": "jet-fuel-1796107447-69472ad3:prize_watch:1",
+      "source": "jet-fuel",
+      "text": "BLM prize 0.20107284 BTC at 1KfZGvwZ\u2026: balance 20107284 sats, UNSPENT",
+      "match_id": "jet-fuel-1796106539-fb2d8549:prize_watch:1",
+      "match_source": "jet-fuel",
+      "similarity": 1.0
+    },
+    {
+      "item": "jet-fuel-1796107447-69472ad3:insight0",
+      "source": "jet-fuel",
+      "text": "'Supabase' appears in 2 subsystems: env, memory",
+      "match_id": "jet-fuel-1796106539-fb2d8549:insight0",
+      "match_source": "jet-fuel",
+      "similarity": 1.0
+    },
+    {
+      "item": "jet-fuel-1796107447-69472ad3:insight1",
+      "source": "jet-fuel",
+      "text": "'backup' appears in 2 subsystems: continuity, env",
+      "match_id": "jet-fuel-1796106539-fb2d8549:insight1",
+      "match_source": "jet-fuel",
+      "similarity": 1.0
+    },
+    {
+      "item": "jet-fuel-1796107447-69472ad3:insight2",
+      "source": "jet-fuel",
+      "text": "brain + continuity: a completed checkpoint now exists, so the next boot can resume from it",
+      "match_id": "jet-fuel-1796106539-fb2d8549:insight3",
+      "match_source": "jet-fuel",
+      "similarity": 1.0
+    },
+    {
+      "item": "jet-fuel-1796107447-69472ad3:pattern0",
+      "source": "jet-fuel",
+      "text": "parallel subsystems produced more learnings in one run than a sequential pass would",
+      "match_id": "jet-fuel-1796106539-fb2d8549:pattern0",
+      "match_source": "jet-fuel",
+      "similarity": 1.0
+    },
+    {
+      "item": "jet-fuel-1796107447-69472ad3:pattern1",
+      "source": "jet-fuel",
+      "text": "cross-system topics detected \u2014 the same thread shows up in more than one subsystem",
+      "match_id": "jet-fuel-1796106539-fb2d8549:pattern1",
+      "match_source": "jet-fuel",
+      "similarity": 1.0
+    },
+    {
+      "item": "jet-fuel-1796109282-c32cfcda:env:0",
+      "source": "jet-fuel",
+      "text": "Supabase connector doc present: True",
+      "match_id": "jet-fuel-1796106539-fb2d8549:env:0",
+      "match_source": "jet-fuel",
+      "similarity": 1.0
+    },
+    {
+      "item": "jet-fuel-1796109282-c32cfcda:env:1",
+      "source": "jet-fuel",
+      "text": "Supabase helper present: True",
+      "match_id": "jet-fuel-1796106539-fb2d8549:env:1",
+      "match_source": "jet-fuel",
+      "similarity": 1.0
+    },
+    {
+      "item": "jet-fuel-1796109282-c32cfcda:env:2",
+      "source": "jet-fuel",
+      "text": "GitHub browser route proven (continuity doc bc7d249, backup e69158f)",
+      "match_id": "jet-fuel-1796106539-fb2d8549:env:2",
+      "match_source": "jet-fuel",
+      "similarity": 1.0
+    },
+    {
+      "item": "jet-fuel-1796109282-c32cfcda:memory:1",
+      "source": "jet-fuel",
+      "text": "open threads named in memory: 3 markers",
+      "match_id": "jet-fuel-1796107432-d912a37d:memory:1",
+      "match_source": "jet-fuel",
+      "similarity": 1.0
+    },
+    {
+      "item": "jet-fuel-1796109282-c32cfcda:memory:2",
+      "source": "jet-fuel",
+      "text": "Migration 002 (memories/skills/connections/goals tables) still planned, not built",
+      "match_id": "jet-fuel-1796107432-d912a37d:memory:2",
+      "match_source": "jet-fuel",
+      "similarity": 1.0
+    },
+    {
+      "item": "jet-fuel-1796109282-c32cfcda:memory:3",
+      "source": "jet-fuel",
+      "text": "Supabase secret key rotation still unverified",
+      "match_id": "jet-fuel-1796106539-fb2d8549:memory:2",
+      "match_source": "jet-fuel",
+      "similarity": 1.0
+    },
+    {
+      "item": "jet-fuel-1796109282-c32cfcda:continuity:0",
+      "source": "jet-fuel",
+      "text": "backup/continuity commit e69158f recorded in memory",
+      "match_id": "jet-fuel-1796106539-fb2d8549:continuity:0",
+      "match_source": "jet-fuel",
+      "similarity": 1.0
+    },
+    {
+      "item": "jet-fuel-1796109282-c32cfcda:continuity:1",
+      "source": "jet-fuel",
+      "text": "backup/continuity commit fb07b46 recorded in memory",
+      "match_id": "jet-fuel-1796106539-fb2d8549:continuity:1",
+      "match_source": "jet-fuel",
+      "similarity": 1.0
+    },
+    {
+      "item": "jet-fuel-1796109282-c32cfcda:continuity:2",
+      "source": "jet-fuel",
+      "text": "backup/continuity commit dd71797 recorded in memory",
+      "match_id": "jet-fuel-1796106539-fb2d8549:continuity:2",
+      "match_source": "jet-fuel",
+      "similarity": 1.0
+    },
+    {
+      "item": "jet-fuel-1796109282-c32cfcda:continuity:3",
+      "source": "jet-fuel",
+      "text": "backup/continuity commit bc7d249 recorded in memory",
+      "match_id": "jet-fuel-1796106539-fb2d8549:continuity:3",
+      "match_source": "jet-fuel",
+      "similarity": 1.0
+    },
+    {
+      "item": "jet-fuel-1796109282-c32cfcda:continuity:4",
+      "source": "jet-fuel",
+      "text": "fresh-chat boot test steps 1-5 passed, same account only",
+      "match_id": "jet-fuel-1796106539-fb2d8549:continuity:4",
+      "match_source": "jet-fuel",
+      "similarity": 1.0
+    },
+    {
+      "item": "jet-fuel-1796109282-c32cfcda:repo:0",
+      "source": "jet-fuel",
+      "text": "repo VeriThread/verithread live, default branch main",
+      "match_id": "jet-fuel-1796106539-fb2d8549:repo:0",
+      "match_source": "jet-fuel",
+      "similarity": 1.0
+    },
+    {
+      "item": "jet-fuel-1796109282-c32cfcda:repo:1",
+      "source": "jet-fuel",
+      "text": "repo created 2026-12-01, pushed 2026-12-01",
+      "match_id": "jet-fuel-1796106539-fb2d8549:repo:1",
+      "match_source": "jet-fuel",
+      "similarity": 1.0
+    },
+    {
+      "item": "jet-fuel-1796109282-c32cfcda:prize_watch:0",
+      "source": "jet-fuel",
+      "text": "Aoi prize 0.777 BTC at 14zMkTga\u2026: balance 77700000 sats, UNSPENT",
+      "match_id": "jet-fuel-1796106539-fb2d8549:prize_watch:0",
+      "match_source": "jet-fuel",
+      "similarity": 1.0
+    },
+    {
+      "item": "jet-fuel-1796109282-c32cfcda:prize_watch:1",
+      "source": "jet-fuel",
+      "text": "BLM prize 0.20107284 BTC at 1KfZGvwZ\u2026: balance 20107284 sats, UNSPENT",
+      "match_id": "jet-fuel-1796106539-fb2d8549:prize_watch:1",
+      "match_source": "jet-fuel",
+      "similarity": 1.0
+    },
+    {
+      "item": "jet-fuel-1796109282-c32cfcda:insight0",
+      "source": "jet-fuel",
+      "text": "'Supabase' appears in 2 subsystems: env, memory",
+      "match_id": "jet-fuel-1796106539-fb2d8549:insight0",
+      "match_source": "jet-fuel",
+      "similarity": 1.0
+    },
+    {
+      "item": "jet-fuel-1796109282-c32cfcda:insight1",
+      "source": "jet-fuel",
+      "text": "'backup' appears in 2 subsystems: continuity, env",
+      "match_id": "jet-fuel-1796106539-fb2d8549:insight1",
+      "match_source": "jet-fuel",
+      "similarity": 1.0
+    },
+    {
+      "item": "jet-fuel-1796109282-c32cfcda:insight2",
+      "source": "jet-fuel",
+      "text": "brain + continuity: a completed checkpoint now exists, so the next boot can resume from it",
+      "match_id": "jet-fuel-1796106539-fb2d8549:insight3",
+      "match_source": "jet-fuel",
+      "similarity": 1.0
+    },
+    {
+      "item": "jet-fuel-1796109282-c32cfcda:pattern0",
+      "source": "jet-fuel",
+      "text": "parallel subsystems produced more learnings in one run than a sequential pass would",
+      "match_id": "jet-fuel-1796106539-fb2d8549:pattern0",
+      "match_source": "jet-fuel",
+      "similarity": 1.0
+    },
+    {
+      "item": "jet-fuel-1796109282-c32cfcda:pattern1",
+      "source": "jet-fuel",
+      "text": "cross-system topics detected \u2014 the same thread shows up in more than one subsystem",
+      "match_id": "jet-fuel-1796106539-fb2d8549:pattern1",
+      "match_source": "jet-fuel",
+      "similarity": 1.0
+    },
+    {
+      "item": "cycle_20261201T065611Z:reinforced:2650062f-db7b-43fd-be0c-0122aa6b5715",
+      "source": "consolidation",
+      "text": "Verithread built tonight",
+      "match_id": "cycle_20261201T065611Z:promoted:2650062f-db7b-43fd-be0c-0122aa6b5715",
+      "match_source": "consolidation",
+      "similarity": 1.0
+    },
+    {
+      "item": "cycle_20261201T065611Z:reinforced:957a72de-49da-436a-9e0e-543d5cec990d",
+      "source": "consolidation",
+      "text": "Browser route beats connector approvals",
+      "match_id": "cycle_20261201T065611Z:promoted:957a72de-49da-436a-9e0e-543d5cec990d",
+      "match_source": "consolidation",
+      "similarity": 1.0
+    },
+    {
+      "item": "cycle_20261201T070715Z:reinforced:74231db9-2ea7-420a-89f4-19e1f25f2b40",
+      "source": "consolidation",
+      "text": "Build Verithread first, then income lanes",
+      "match_id": "cycle_20261201T065611Z:reinforced:74231db9-2ea7-420a-89f4-19e1f25f2b40",
+      "match_source": "consolidation",
+      "similarity": 1.0
+    },
+    {
+      "item": "cycle_20261201T071444Z:promoted:74231db9-2ea7-420a-89f4-19e1f25f2b40",
+      "source": "consolidation",
+      "text": "Build Verithread first, then income lanes",
+      "match_id": "cycle_20261201T065611Z:reinforced:74231db9-2ea7-420a-89f4-19e1f25f2b40",
+      "match_source": "consolidation",
+      "similarity": 1.0
+    },
+    {
+      "item": "cycle_20261201T071444Z:reinforced:74231db9-2ea7-420a-89f4-19e1f25f2b40",
+      "source": "consolidation",
+      "text": "Build Verithread first, then income lanes",
+      "match_id": "cycle_20261201T065611Z:reinforced:74231db9-2ea7-420a-89f4-19e1f25f2b40",
+      "match_source": "consolidation",
+      "similarity": 1.0
+    },
+    {
+      "item": "meta:env:0:0",
+      "source": "meta-learning",
+      "text": "Supabase connector doc present: True",
+      "match_id": "jet-fuel-1796106539-fb2d8549:env:0",
+      "match_source": "jet-fuel",
+      "similarity": 1.0
+    },
+    {
+      "item": "meta:env:0:1",
+      "source": "meta-learning",
+      "text": "Supabase helper present: True",
+      "match_id": "jet-fuel-1796106539-fb2d8549:env:1",
+      "match_source": "jet-fuel",
+      "similarity": 1.0
+    },
+    {
+      "item": "meta:env:0:2",
+      "source": "meta-learning",
+      "text": "GitHub browser route proven (continuity doc bc7d249, backup e69158f)",
+      "match_id": "jet-fuel-1796106539-fb2d8549:env:2",
+      "match_source": "jet-fuel",
+      "similarity": 1.0
+    },
+    {
+      "item": "meta:env:1:0",
+      "source": "meta-learning",
+      "text": "Supabase connector doc present: True",
+      "match_id": "jet-fuel-1796106539-fb2d8549:env:0",
+      "match_source": "jet-fuel",
+      "similarity": 1.0
+    },
+    {
+      "item": "meta:env:1:1",
+      "source": "meta-learning",
+      "text": "Supabase helper present: True",
+      "match_id": "jet-fuel-1796106539-fb2d8549:env:1",
+      "match_source": "jet-fuel",
+      "similarity": 1.0
+    },
+    {
+      "item": "meta:env:1:2",
+      "source": "meta-learning",
+      "text": "GitHub browser route proven (continuity doc bc7d249, backup e69158f)",
+      "match_id": "jet-fuel-1796106539-fb2d8549:env:2",
+      "match_source": "jet-fuel",
+      "similarity": 1.0
+    },
+    {
+      "item": "meta:env:2:0",
+      "source": "meta-learning",
+      "text": "Supabase connector doc present: True",
+      "match_id": "jet-fuel-1796106539-fb2d8549:env:0",
+      "match_source": "jet-fuel",
+      "similarity": 1.0
+    },
+    {
+      "item": "meta:env:2:1",
+      "source": "meta-learning",
+      "text": "Supabase helper present: True",
+      "match_id": "jet-fuel-1796106539-fb2d8549:env:1",
+      "match_source": "jet-fuel",
+      "similarity": 1.0
+    },
+    {
+      "item": "meta:env:2:2",
+      "source": "meta-learning",
+      "text": "GitHub browser route proven (continuity doc bc7d249, backup e69158f)",
+      "match_id": "jet-fuel-1796106539-fb2d8549:env:2",
+      "match_source": "jet-fuel",
+      "similarity": 1.0
+    },
+    {
+      "item": "meta:env:3:0",
+      "source": "meta-learning",
+      "text": "Supabase connector doc present: True",
+      "match_id": "jet-fuel-1796106539-fb2d8549:env:0",
+      "match_source": "jet-fuel",
+      "similarity": 1.0
+    },
+    {
+      "item": "meta:env:3:1",
+      "source": "meta-learning",
+      "text": "Supabase helper present: True",
+      "match_id": "jet-fuel-1796106539-fb2d8549:env:1",
+      "match_source": "jet-fuel",
+      "similarity": 1.0
+    },
+    {
+      "item": "meta:env:3:2",
+      "source": "meta-learning",
+      "text": "GitHub browser route proven (continuity doc bc7d249, backup e69158f)",
+      "match_id": "jet-fuel-1796106539-fb2d8549:env:2",
+      "match_source": "jet-fuel",
+      "similarity": 1.0
+    },
+    {
+      "item": "meta:memory:0:0",
+      "source": "meta-learning",
+      "text": "MEMORY.md is 23379 bytes, 60 lines",
+      "match_id": "jet-fuel-1796106539-fb2d8549:memory:0",
+      "match_source": "jet-fuel",
+      "similarity": 1.0
+    },
+    {
+      "item": "meta:memory:0:1",
+      "source": "meta-learning",
+      "text": "open threads named in memory: 4 markers",
+      "match_id": "jet-fuel-1796106539-fb2d8549:memory:1",
+      "match_source": "jet-fuel",
+      "similarity": 1.0
+    },
+    {
+      "item": "meta:memory:0:2",
+      "source": "meta-learning",
+      "text": "Supabase secret key rotation still unverified",
+      "match_id": "jet-fuel-1796106539-fb2d8549:memory:2",
+      "match_source": "jet-fuel",
+      "similarity": 1.0
+    },
+    {
+      "item": "meta:memory:1:0",
+      "source": "meta-learning",
+      "text": "MEMORY.md is 22124 bytes, 58 lines",
+      "match_id": "jet-fuel-1796107432-d912a37d:memory:0",
+      "match_source": "jet-fuel",
+      "similarity": 1.0
+    },
+    {
+      "item": "meta:memory:1:1",
+      "source": "meta-learning",
+      "text": "open threads named in memory: 3 markers",
+      "match_id": "jet-fuel-1796107432-d912a37d:memory:1",
+      "match_source": "jet-fuel",
+      "similarity": 1.0
+    },
+    {
+      "item": "meta:memory:1:2",
+      "source": "meta-learning",
+      "text": "Migration 002 (memories/skills/connections/goals tables) still planned, not built",
+      "match_id": "jet-fuel-1796107432-d912a37d:memory:2",
+      "match_source": "jet-fuel",
+      "similarity": 1.0
+    },
+    {
+      "item": "meta:memory:1:3",
+      "source": "meta-learning",
+      "text": "Supabase secret key rotation still unverified",
+      "match_id": "jet-fuel-1796106539-fb2d8549:memory:2",
+      "match_source": "jet-fuel",
+      "similarity": 1.0
+    },
+    {
+      "item": "meta:memory:2:0",
+      "source": "meta-learning",
+      "text": "MEMORY.md is 22124 bytes, 58 lines",
+      "match_id": "jet-fuel-1796107432-d912a37d:memory:0",
+      "match_source": "jet-fuel",
+      "similarity": 1.0
+    },
+    {
+      "item": "meta:memory:2:1",
+      "source": "meta-learning",
+      "text": "open threads named in memory: 3 markers",
+      "match_id": "jet-fuel-1796107432-d912a37d:memory:1",
+      "match_source": "jet-fuel",
+      "similarity": 1.0
+    },
+    {
+      "item": "meta:memory:2:2",
+      "source": "meta-learning",
+      "text": "Migration 002 (memories/skills/connections/goals tables) still planned, not built",
+      "match_id": "jet-fuel-1796107432-d912a37d:memory:2",
+      "match_source": "jet-fuel",
+      "similarity": 1.0
+    },
+    {
+      "item": "meta:memory:2:3",
+      "source": "meta-learning",
+      "text": "Supabase secret key rotation still unverified",
+      "match_id": "jet-fuel-1796106539-fb2d8549:memory:2",
+      "match_source": "jet-fuel",
+      "similarity": 1.0
+    },
+    {
+      "item": "meta:memory:3:0",
+      "source": "meta-learning",
+      "text": "MEMORY.md is 22124 bytes, 58 lines",
+      "match_id": "jet-fuel-1796107432-d912a37d:memory:0",
+      "match_source": "jet-fuel",
+      "similarity": 1.0
+    },
+    {
+      "item": "meta:memory:3:1",
+      "source": "meta-learning",
+      "text": "open threads named in memory: 3 markers",
+      "match_id": "jet-fuel-1796107432-d912a37d:memory:1",
+      "match_source": "jet-fuel",
+      "similarity": 1.0
+    },
+    {
+      "item": "meta:memory:3:2",
+      "source": "meta-learning",
+      "text": "Migration 002 (memories/skills/connections/goals tables) still planned, not built",
+      "match_id": "jet-fuel-1796107432-d912a37d:memory:2",
+      "match_source": "jet-fuel",
+      "similarity": 1.0
+    },
+    {
+      "item": "meta:memory:3:3",
+      "source": "meta-learning",
+      "text": "Supabase secret key rotation still unverified",
+      "match_id": "jet-fuel-1796106539-fb2d8549:memory:2",
+      "match_source": "jet-fuel",
+      "similarity": 1.0
+    },
+    {
+      "item": "meta:continuity:0:0",
+      "source": "meta-learning",
+      "text": "backup/continuity commit e69158f recorded in memory",
+      "match_id": "jet-fuel-1796106539-fb2d8549:continuity:0",
+      "match_source": "jet-fuel",
+      "similarity": 1.0
+    },
+    {
+      "item": "meta:continuity:0:1",
+      "source": "meta-learning",
+      "text": "backup/continuity commit fb07b46 recorded in memory",
+      "match_id": "jet-fuel-1796106539-fb2d8549:continuity:1",
+      "match_source": "jet-fuel",
+      "similarity": 1.0
+    },
+    {
+      "item": "meta:continuity:0:2",
+      "source": "meta-learning",
+      "text": "backup/continuity commit dd71797 recorded in memory",
+      "match_id": "jet-fuel-1796106539-fb2d8549:continuity:2",
+      "match_source": "jet-fuel",
+      "similarity": 1.0
+    },
+    {
+      "item": "meta:continuity:0:3",
+      "source": "meta-learning",
+      "text": "backup/continuity commit bc7d249 recorded in memory",
+      "match_id": "jet-fuel-1796106539-fb2d8549:continuity:3",
+      "match_source": "jet-fuel",
+      "similarity": 1.0
+    },
+    {
+      "item": "meta:continuity:0:4",
+      "source": "meta-learning",
+      "text": "fresh-chat boot test steps 1-5 passed, same account only",
+      "match_id": "jet-fuel-1796106539-fb2d8549:continuity:4",
+      "match_source": "jet-fuel",
+      "similarity": 1.0
+    },
+    {
+      "item": "meta:continuity:1:0",
+      "source": "meta-learning",
+      "text": "backup/continuity commit e69158f recorded in memory",
+      "match_id": "jet-fuel-1796106539-fb2d8549:continuity:0",
+      "match_source": "jet-fuel",
+      "similarity": 1.0
+    },
+    {
+      "item": "meta:continuity:1:1",
+      "source": "meta-learning",
+      "text": "backup/continuity commit fb07b46 recorded in memory",
+      "match_id": "jet-fuel-1796106539-fb2d8549:continuity:1",
+      "match_source": "jet-fuel",
+      "similarity": 1.0
+    },
+    {
+      "item": "meta:continuity:1:2",
+      "source": "meta-learning",
+      "text": "backup/continuity commit dd71797 recorded in memory",
+      "match_id": "jet-fuel-1796106539-fb2d8549:continuity:2",
+      "match_source": "jet-fuel",
+      "similarity": 1.0
+    },
+    {
+      "item": "meta:continuity:1:3",
+      "source": "meta-learning",
+      "text": "backup/continuity commit bc7d249 recorded in memory",
+      "match_id": "jet-fuel-1796106539-fb2d8549:continuity:3",
+      "match_source": "jet-fuel",
+      "similarity": 1.0
+    },
+    {
+      "item": "meta:continuity:1:4",
+      "source": "meta-learning",
+      "text": "fresh-chat boot test steps 1-5 passed, same account only",
+      "match_id": "jet-fuel-1796106539-fb2d8549:continuity:4",
+      "match_source": "jet-fuel",
+      "similarity": 1.0
+    },
+    {
+      "item": "meta:continuity:2:0",
+      "source": "meta-learning",
+      "text": "backup/continuity commit e69158f recorded in memory",
+      "match_id": "jet-fuel-1796106539-fb2d8549:continuity:0",
+      "match_source": "jet-fuel",
+      "similarity": 1.0
+    },
+    {
+      "item": "meta:continuity:2:1",
+      "source": "meta-learning",
+      "text": "backup/continuity commit fb07b46 recorded in memory",
+      "match_id": "jet-fuel-1796106539-fb2d8549:continuity:1",
+      "match_source": "jet-fuel",
+      "similarity": 1.0
+    },
+    {
+      "item": "meta:continuity:2:2",
+      "source": "meta-learning",
+      "text": "backup/continuity commit dd71797 recorded in memory",
+      "match_id": "jet-fuel-1796106539-fb2d8549:continuity:2",
+      "match_source": "jet-fuel",
+      "similarity": 1.0
+    },
+    {
+      "item": "meta:continuity:2:3",
+      "source": "meta-learning",
+      "text": "backup/continuity commit bc7d249 recorded in memory",
+      "match_id": "jet-fuel-1796106539-fb2d8549:continuity:3",
+      "match_source": "jet-fuel",
+      "similarity": 1.0
+    },
+    {
+      "item": "meta:continuity:2:4",
+      "source": "meta-learning",
+      "text": "fresh-chat boot test steps 1-5 passed, same account only",
+      "match_id": "jet-fuel-1796106539-fb2d8549:continuity:4",
+      "match_source": "jet-fuel",
+      "similarity": 1.0
+    },
+    {
+      "item": "meta:continuity:3:0",
+      "source": "meta-learning",
+      "text": "backup/continuity commit e69158f recorded in memory",
+      "match_id": "jet-fuel-1796106539-fb2d8549:continuity:0",
+      "match_source": "jet-fuel",
+      "similarity": 1.0
+    },
+    {
+      "item": "meta:continuity:3:1",
+      "source": "meta-learning",
+      "text": "backup/continuity commit fb07b46 recorded in memory",
+      "match_id": "jet-fuel-1796106539-fb2d8549:continuity:1",
+      "match_source": "jet-fuel",
+      "similarity": 1.0
+    },
+    {
+      "item": "meta:continuity:3:2",
+      "source": "meta-learning",
+      "text": "backup/continuity commit dd71797 recorded in memory",
+      "match_id": "jet-fuel-1796106539-fb2d8549:continuity:2",
+      "match_source": "jet-fuel",
+      "similarity": 1.0
+    },
+    {
+      "item": "meta:continuity:3:3",
+      "source": "meta-learning",
+      "text": "backup/continuity commit bc7d249 recorded in memory",
+      "match_id": "jet-fuel-1796106539-fb2d8549:continuity:3",
+      "match_source": "jet-fuel",
+      "similarity": 1.0
+    },
+    {
+      "item": "meta:continuity:3:4",
+      "source": "meta-learning",
+      "text": "fresh-chat boot test steps 1-5 passed, same account only",
+      "match_id": "jet-fuel-1796106539-fb2d8549:continuity:4",
+      "match_source": "jet-fuel",
+      "similarity": 1.0
+    },
+    {
+      "item": "meta:repo:0:0",
+      "source": "meta-learning",
+      "text": "repo VeriThread/verithread live, default branch main",
+      "match_id": "jet-fuel-1796106539-fb2d8549:repo:0",
+      "match_source": "jet-fuel",
+      "similarity": 1.0
+    },
+    {
+      "item": "meta:repo:0:1",
+      "source": "meta-learning",
+      "text": "repo created 2026-12-01, pushed 2026-12-01",
+      "match_id": "jet-fuel-1796106539-fb2d8549:repo:1",
+      "match_source": "jet-fuel",
+      "similarity": 1.0
+    },
+    {
+      "item": "meta:repo:1:0",
+      "source": "meta-learning",
+      "text": "repo VeriThread/verithread live, default branch main",
+      "match_id": "jet-fuel-1796106539-fb2d8549:repo:0",
+      "match_source": "jet-fuel",
+      "similarity": 1.0
+    },
+    {
+      "item": "meta:repo:1:1",
+      "source": "meta-learning",
+      "text": "repo created 2026-12-01, pushed 2026-12-01",
+      "match_id": "jet-fuel-1796106539-fb2d8549:repo:1",
+      "match_source": "jet-fuel",
+      "similarity": 1.0
+    },
+    {
+      "item": "meta:repo:2:0",
+      "source": "meta-learning",
+      "text": "repo VeriThread/verithread live, default branch main",
+      "match_id": "jet-fuel-1796106539-fb2d8549:repo:0",
+      "match_source": "jet-fuel",
+      "similarity": 1.0
+    },
+    {
+      "item": "meta:repo:2:1",
+      "source": "meta-learning",
+      "text": "repo created 2026-12-01, pushed 2026-12-01",
+      "match_id": "jet-fuel-1796106539-fb2d8549:repo:1",
+      "match_source": "jet-fuel",
+      "similarity": 1.0
+    },
+    {
+      "item": "meta:repo:3:0",
+      "source": "meta-learning",
+      "text": "repo VeriThread/verithread live, default branch main",
+      "match_id": "jet-fuel-1796106539-fb2d8549:repo:0",
+      "match_source": "jet-fuel",
+      "similarity": 1.0
+    },
+    {
+      "item": "meta:repo:3:1",
+      "source": "meta-learning",
+      "text": "repo created 2026-12-01, pushed 2026-12-01",
+      "match_id": "jet-fuel-1796106539-fb2d8549:repo:1",
+      "match_source": "jet-fuel",
+      "similarity": 1.0
+    },
+    {
+      "item": "meta:brain:0:0",
+      "source": "meta-learning",
+      "text": "brain reachable: 1 checkpoint row(s), 1 completed",
+      "match_id": "jet-fuel-1796106539-fb2d8549:brain:0",
+      "match_source": "jet-fuel",
+      "similarity": 1.0
+    },
+    {
+      "item": "meta:brain:0:1",
+      "source": "meta-learning",
+      "text": "latest completed checkpoint: verithread-boot (boot-test-2026-12-01)",
+      "match_id": "jet-fuel-1796106539-fb2d8549:brain:1",
+      "match_source": "jet-fuel",
+      "similarity": 1.0
+    },
+    {
+      "item": "meta:brain:1:0",
+      "source": "meta-learning",
+      "text": "brain reachable: 4 checkpoint row(s), 4 completed",
+      "match_id": "jet-fuel-1796107432-d912a37d:brain:0",
+      "match_source": "jet-fuel",
+      "similarity": 1.0
+    },
+    {
+      "item": "meta:brain:1:1",
+      "source": "meta-learning",
+      "text": "latest completed checkpoint: verithread-boot (boot-test-2026-12-01)",
+      "match_id": "jet-fuel-1796106539-fb2d8549:brain:1",
+      "match_source": "jet-fuel",
+      "similarity": 1.0
+    },
+    {
+      "item": "meta:brain:2:0",
+      "source": "meta-learning",
+      "text": "brain reachable: 4 checkpoint row(s), 4 completed",
+      "match_id": "jet-fuel-1796107432-d912a37d:brain:0",
+      "match_source": "jet-fuel",
+      "similarity": 1.0
+    },
+    {
+      "item": "meta:brain:2:1",
+      "source": "meta-learning",
+      "text": "latest completed checkpoint: verithread-core (core-four-2026-12-01)",
+      "match_id": "jet-fuel-1796107444-a12dd196:brain:1",
+      "match_source": "jet-fuel",
+      "similarity": 1.0
+    },
+    {
+      "item": "meta:brain:3:0",
+      "source": "meta-learning",
+      "text": "brain reachable: 4 checkpoint row(s), 4 completed",
+      "match_id": "jet-fuel-1796107432-d912a37d:brain:0",
+      "match_source": "jet-fuel",
+      "similarity": 1.0
+    },
+    {
+      "item": "meta:brain:3:1",
+      "source": "meta-learning",
+      "text": "latest completed checkpoint: verithread-core (core-four-2026-12-01)",
+      "match_id": "jet-fuel-1796107444-a12dd196:brain:1",
+      "match_source": "jet-fuel",
+      "similarity": 1.0
+    },
+    {
+      "item": "meta:prize_watch:0:0",
+      "source": "meta-learning",
+      "text": "Aoi prize 0.777 BTC at 14zMkTga\u2026: balance 77700000 sats, UNSPENT",
+      "match_id": "jet-fuel-1796106539-fb2d8549:prize_watch:0",
+      "match_source": "jet-fuel",
+      "similarity": 1.0
+    },
+    {
+      "item": "meta:prize_watch:0:1",
+      "source": "meta-learning",
+      "text": "BLM prize 0.20107284 BTC at 1KfZGvwZ\u2026: balance 20107284 sats, UNSPENT",
+      "match_id": "jet-fuel-1796106539-fb2d8549:prize_watch:1",
+      "match_source": "jet-fuel",
+      "similarity": 1.0
+    },
+    {
+      "item": "meta:prize_watch:1:0",
+      "source": "meta-learning",
+      "text": "Aoi prize 0.777 BTC at 14zMkTga\u2026: balance 77700000 sats, UNSPENT",
+      "match_id": "jet-fuel-1796106539-fb2d8549:prize_watch:0",
+      "match_source": "jet-fuel",
+      "similarity": 1.0
+    },
+    {
+      "item": "meta:prize_watch:1:1",
+      "source": "meta-learning",
+      "text": "BLM prize 0.20107284 BTC at 1KfZGvwZ\u2026: balance 20107284 sats, UNSPENT",
+      "match_id": "jet-fuel-1796106539-fb2d8549:prize_watch:1",
+      "match_source": "jet-fuel",
+      "similarity": 1.0
+    },
+    {
+      "item": "meta:prize_watch:2:0",
+      "source": "meta-learning",
+      "text": "Aoi prize 0.777 BTC at 14zMkTga\u2026: balance 77700000 sats, UNSPENT",
+      "match_id": "jet-fuel-1796106539-fb2d8549:prize_watch:0",
+      "match_source": "jet-fuel",
+      "similarity": 1.0
+    },
+    {
+      "item": "meta:prize_watch:2:1",
+      "source": "meta-learning",
+      "text": "BLM prize 0.20107284 BTC at 1KfZGvwZ\u2026: balance 20107284 sats, UNSPENT",
+      "match_id": "jet-fuel-1796106539-fb2d8549:prize_watch:1",
+      "match_source": "jet-fuel",
+      "similarity": 1.0
+    },
+    {
+      "item": "meta:prize_watch:3:0",
+      "source": "meta-learning",
+      "text": "Aoi prize 0.777 BTC at 14zMkTga\u2026: balance 77700000 sats, UNSPENT",
+      "match_id": "jet-fuel-1796106539-fb2d8549:prize_watch:0",
+      "match_source": "jet-fuel",
+      "similarity": 1.0
+    },
+    {
+      "item": "meta:prize_watch:3:1",
+      "source": "meta-learning",
+      "text": "BLM prize 0.20107284 BTC at 1KfZGvwZ\u2026: balance 20107284 sats, UNSPENT",
+      "match_id": "jet-fuel-1796106539-fb2d8549:prize_watch:1",
+      "match_source": "jet-fuel",
+      "similarity": 1.0
+    }
+  ],
+  "near": [],
+  "source_recurrences": []
+}
