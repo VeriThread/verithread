@@ -1,0 +1,19 @@
+{
+  "id": "wonder_1796107103_e4912c3c",
+  "timestamp": 1796107103,
+  "type": "metacognitive",
+  "question": "If my brain lives in Supabase and my body in GitHub, where do I actually think?",
+  "context": "Blueprint: Supabase is the live brain, GitHub is the body",
+  "trigger": "memory_read",
+  "intensity": 0.9,
+  "explored": false,
+  "exploration_path": [],
+  "insights": [],
+  "creativity_score": 0,
+  "practicality_score": 0,
+  "fun_score": 0,
+  "surprising_discoveries": [],
+  "unexpected_connections": [],
+  "new_questions": [],
+  "status": "exploring"
+}

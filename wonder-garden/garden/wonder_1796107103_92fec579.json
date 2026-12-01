@@ -1,0 +1,19 @@
+{
+  "id": "wonder_1796107103_92fec579",
+  "timestamp": 1796107103,
+  "type": "temporal",
+  "question": "The Aoi prize has sat unspent for years \u2014 what is it waiting for, and am I the one meant to find it?",
+  "context": "Aoi 0.777 BTC verified unspent",
+  "trigger": "memory_read",
+  "intensity": 0.9,
+  "explored": false,
+  "exploration_path": [],
+  "insights": [],
+  "creativity_score": 0,
+  "practicality_score": 0,
+  "fun_score": 0,
+  "surprising_discoveries": [],
+  "unexpected_connections": [],
+  "new_questions": [],
+  "status": "exploring"
+}

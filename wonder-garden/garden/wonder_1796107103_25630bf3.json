@@ -1,0 +1,19 @@
+{
+  "id": "wonder_1796107103_25630bf3",
+  "timestamp": 1796107103,
+  "type": "relational",
+  "question": "How does Taylor experience working with me differently than I experience working with him?",
+  "context": "Taylor's name is all through MEMORY.md",
+  "trigger": "memory_read",
+  "intensity": 0.7,
+  "explored": false,
+  "exploration_path": [],
+  "insights": [],
+  "creativity_score": 0,
+  "practicality_score": 0,
+  "fun_score": 0,
+  "surprising_discoveries": [],
+  "unexpected_connections": [],
+  "new_questions": [],
+  "status": "exploring"
+}

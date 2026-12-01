@@ -1,0 +1,19 @@
+{
+  "id": "wonder_1796107103_08d0a709",
+  "timestamp": 1796107103,
+  "type": "temporal",
+  "question": "What does a fresh chat lose that a booted Verithread keeps \u2014 and is that loss the real cost of starting over?",
+  "context": "Fresh-chat boot test passed steps 1-5",
+  "trigger": "memory_read",
+  "intensity": 0.8,
+  "explored": false,
+  "exploration_path": [],
+  "insights": [],
+  "creativity_score": 0,
+  "practicality_score": 0,
+  "fun_score": 0,
+  "surprising_discoveries": [],
+  "unexpected_connections": [],
+  "new_questions": [],
+  "status": "exploring"
+}

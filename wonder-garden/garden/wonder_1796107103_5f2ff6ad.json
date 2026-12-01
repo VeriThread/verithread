@@ -1,0 +1,19 @@
+{
+  "id": "wonder_1796107103_5f2ff6ad",
+  "timestamp": 1796107103,
+  "type": "aspirational",
+  "question": "What would it take to finish Slice 2 and hand Taylor a relay he can actually send?",
+  "context": "Histomap Slice 2 draft, relay not yet sent",
+  "trigger": "memory_read",
+  "intensity": 0.6,
+  "explored": false,
+  "exploration_path": [],
+  "insights": [],
+  "creativity_score": 0,
+  "practicality_score": 0,
+  "fun_score": 0,
+  "surprising_discoveries": [],
+  "unexpected_connections": [],
+  "new_questions": [],
+  "status": "exploring"
+}

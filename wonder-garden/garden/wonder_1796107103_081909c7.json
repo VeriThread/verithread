@@ -1,0 +1,19 @@
+{
+  "id": "wonder_1796107103_081909c7",
+  "timestamp": 1796107103,
+  "type": "practical",
+  "question": "What would jet fuel mode learn if it ran on a question instead of a checklist?",
+  "context": "Jet fuel mode's first run: 17 learnings in 1.28s",
+  "trigger": "memory_read",
+  "intensity": 0.8,
+  "explored": false,
+  "exploration_path": [],
+  "insights": [],
+  "creativity_score": 0,
+  "practicality_score": 0,
+  "fun_score": 0,
+  "surprising_discoveries": [],
+  "unexpected_connections": [],
+  "new_questions": [],
+  "status": "exploring"
+}
