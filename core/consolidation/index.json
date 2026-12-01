@@ -1,0 +1,42 @@
+[
+  {
+    "cycle_id": "cycle_20261201T065611Z",
+    "timestamp": "2026-12-01T06:56:11.585703+00:00",
+    "counts": {
+      "promoted": 2,
+      "reinforced": 3,
+      "associated": 2,
+      "pruned": 0
+    }
+  },
+  {
+    "cycle_id": "cycle_20261201T070715Z",
+    "timestamp": "2026-12-01T07:07:15.299327+00:00",
+    "counts": {
+      "promoted": 0,
+      "reinforced": 1,
+      "associated": 0,
+      "pruned": 0
+    }
+  },
+  {
+    "cycle_id": "cycle_20261201T071444Z",
+    "timestamp": "2026-12-01T07:14:44.177808+00:00",
+    "counts": {
+      "promoted": 1,
+      "reinforced": 1,
+      "associated": 0,
+      "pruned": 0
+    }
+  },
+  {
+    "cycle_id": "cycle_20261201T091737Z",
+    "timestamp": "2026-12-01T09:17:37.115002+00:00",
+    "counts": {
+      "promoted": 0,
+      "reinforced": 1,
+      "associated": 0,
+      "pruned": 0
+    }
+  }
+]
