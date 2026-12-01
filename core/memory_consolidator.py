@@ -5,7 +5,10 @@ Runs consolidation cycles over the Supabase `memories` table:
   * reinforce high-salience memories, with diminishing returns
     (boost shrinks as salience approaches 1.0);
   * promote memories that reach the long-term threshold (salience >= 0.85)
-    — promotion is a report-level status, since the table has no tier column;
+    or that get used a lot (access_count >= 3) — promotion writes the
+    `tier` column (Migration 003), it is not just a report label;
+  * reinforce high-salience memories, with diminishing returns, and count
+    every touch: access_count +1 and last_accessed_at = now on each cycle;
   * build associations between memories (semantic / temporal / causal /
     emotional) from keyword overlap, recorded as new memory rows of kind
     "association" naming both linked memories;
@@ -28,6 +31,7 @@ HELPER = os.path.expanduser(
 OUT_DIR = os.path.expanduser("~/workspace/verithread-core/consolidation")
 
 LONG_TERM = 0.85        # salience at/above this is long-term (promoted)
+PROMOTE_ACCESSES = 3    # or this many touches promotes a memory, any salience
 REINFORCE_MIN = 0.7     # only reinforce memories this salient or higher
 REINFORCE_STEP = 0.05   # base boost, scaled by (1 - salience): diminishing returns
 PRUNE_MAX = 0.5         # only consider pruning below this salience
@@ -65,9 +69,20 @@ def fetch_memories():
     return run_helper("read", "memories", "--limit", "100")
 
 
+def update_row(mem_id, fields):
+    run_helper("update", "memories", "id", mem_id, stdin_obj=fields)
+
+
+def touch(mem_id, access_count):
+    """Count one use: access_count +1, last_accessed_at = now."""
+    update_row(mem_id, {
+        "access_count": (access_count or 0) + 1,
+        "last_accessed_at": datetime.now(timezone.utc).isoformat(),
+    })
+
+
 def update_salience(mem_id, salience):
-    run_helper("update", "memories", "id", mem_id,
-               stdin_obj={"salience": round(salience, 3)})
+    update_row(mem_id, {"salience": round(salience, 3)})
 
 
 def insert_association(mem_a, mem_b, assoc_type, shared):
@@ -94,9 +109,10 @@ def tokens(text):
 
 
 def age_days(mem):
-    created = datetime.fromisoformat(
-        mem["created_at"].replace("Z", "+00:00"))
-    return (datetime.now(timezone.utc) - created).total_seconds() / 86400
+    # Staleness is time since last use, not since creation (Migration 003).
+    stamp = mem.get("last_accessed_at") or mem["created_at"]
+    seen = datetime.fromisoformat(stamp.replace("Z", "+00:00"))
+    return (datetime.now(timezone.utc) - seen).total_seconds() / 86400
 
 
 def assoc_type(mem_a, mem_b, shared):
@@ -141,10 +157,14 @@ def run_cycle():
         "skipped": [],
     }
 
-    # Reinforce high-salience memories (diminishing returns) and promote
-    # any that reach the long-term threshold.
+    # Reinforce high-salience memories (diminishing returns), count the
+    # touch, and promote any that reach the long-term threshold — by
+    # salience, or by being used a lot (access_count >= 3).
     for mem in base:
         sal = mem["salience"]
+        accesses = mem.get("access_count") or 0
+        tier = mem.get("tier") or "short-term"
+        touched = False
         if sal >= REINFORCE_MIN:
             boost = REINFORCE_STEP * (1 - sal)
             new_sal = min(0.99, sal + boost)
@@ -154,10 +174,15 @@ def run_cycle():
                     "id": mem["id"], "title": mem["title"],
                     "from": sal, "to": round(new_sal, 3)})
                 sal = new_sal
-            if sal >= LONG_TERM:
+            touch(mem["id"], accesses)
+            touched = True
+            accesses += 1
+            if tier != "long-term" and (sal >= LONG_TERM or accesses >= PROMOTE_ACCESSES):
+                update_row(mem["id"], {"tier": "long-term"})
                 report["promoted"].append({
                     "id": mem["id"], "title": mem["title"],
-                    "salience": round(sal, 3), "tier": "long-term"})
+                    "salience": round(sal, 3), "tier": "long-term",
+                    "reason": "salience" if sal >= LONG_TERM else "access_count"})
         elif sal < PRUNE_MAX and age_days(mem) > PRUNE_AGE_DAYS:
             # Soft-prune: lower toward the floor, never delete, never
             # touch salience >= 0.8 (guarded above by the sal < 0.5 test).
