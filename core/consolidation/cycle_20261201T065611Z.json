@@ -1,0 +1,73 @@
+{
+  "cycle_id": "cycle_20261201T065611Z",
+  "timestamp": "2026-12-01T06:56:11.585703+00:00",
+  "memories_seen": 3,
+  "promoted": [
+    {
+      "id": "2650062f-db7b-43fd-be0c-0122aa6b5715",
+      "title": "Verithread built tonight",
+      "salience": 0.905,
+      "tier": "long-term"
+    },
+    {
+      "id": "957a72de-49da-436a-9e0e-543d5cec990d",
+      "title": "Browser route beats connector approvals",
+      "salience": 0.905,
+      "tier": "long-term"
+    }
+  ],
+  "reinforced": [
+    {
+      "id": "2650062f-db7b-43fd-be0c-0122aa6b5715",
+      "title": "Verithread built tonight",
+      "from": 0.9,
+      "to": 0.905
+    },
+    {
+      "id": "957a72de-49da-436a-9e0e-543d5cec990d",
+      "title": "Browser route beats connector approvals",
+      "from": 0.9,
+      "to": 0.905
+    },
+    {
+      "id": "74231db9-2ea7-420a-89f4-19e1f25f2b40",
+      "title": "Build Verithread first, then income lanes",
+      "from": 0.8,
+      "to": 0.81
+    }
+  ],
+  "associated": [
+    {
+      "id": "3f8efb68-0051-4b7b-9fd6-828470121741",
+      "type": "temporal",
+      "between": [
+        "Verithread built tonight",
+        "Browser route beats connector approvals"
+      ],
+      "shared_keywords": [
+        "github",
+        "verithread"
+      ]
+    },
+    {
+      "id": "ec718490-af05-4767-8784-f7b1cd3b2ddc",
+      "type": "temporal",
+      "between": [
+        "Verithread built tonight",
+        "Build Verithread first, then income lanes"
+      ],
+      "shared_keywords": [
+        "2026",
+        "verithread"
+      ]
+    }
+  ],
+  "pruned": [],
+  "skipped": [],
+  "counts": {
+    "promoted": 2,
+    "reinforced": 3,
+    "associated": 2,
+    "pruned": 0
+  }
+}
