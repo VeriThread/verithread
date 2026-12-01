@@ -1,11 +1,12 @@
 #!/usr/bin/env python3
 """Warden -> Verithread archive importer (one-way, batched, resumable).
 
-Reads the Warden brain (Supabase project pxbjuhtnmvfywbwmdkdr) with a
-service_role key supplied ONCE via stdin — the key is never written to
-disk, memory, or logs — and inserts rows into Verithread's Migration
-004/005 archive tables via the custom.supabase helper (whose credential
-is injected by the connector).
+Reads the Warden brain (Supabase project pxbjuhtnmvfywbwmdkdr) with the
+credential from the registered connection custom.warden-supabase,
+applied as a surrogate by dynamic_credentials — the key is never read
+from stdin, never written to disk, memory, or logs — and inserts rows
+into Verithread's Migration 004/005 archive tables via the
+custom.supabase helper (whose credential is injected by the connector).
 
 Rules:
 - Provenance preserved: every archive row carries warden_id (the original
@@ -24,8 +25,11 @@ Rules:
   tables are empty anyway (verified 2026-12-01 02:31 EST, count 0/0).
 
 Usage:
-    cat warden_key.txt | python3 warden_importer.py [--dry-run]
+    python3 warden_importer.py [--dry-run]
     [--tables memories,knowledge,capabilities,projects,services,guardrails,sessions,messages,identity,proofs,semantic]
+
+    The Warden credential comes from the registered connection
+    custom.warden-supabase (Secure Vault); no key on stdin, no key file.
 """
 import json
 import os
@@ -39,6 +43,7 @@ sys.path.insert(0, "/opt/muse/skills/custom-connector-setup/bin")
 from dynamic_credentials import add_surrogate_to_request
 
 WARDEN_BASE = "https://pxbjuhtnmvfywbwmdkdr.supabase.co/rest/v1/"
+WARDEN_HOST = "pxbjuhtnmvfywbwmdkdr.supabase.co"
 VERITHREAD_BASE = "https://ebyfldgxvvsfaccrjbxj.supabase.co/rest/v1/"
 HELPER = os.path.expanduser("~/workspace/custom-connectors/custom.supabase/bin/supabase.py")
 STATE_PATH = os.path.expanduser("~/workspace/verithread-core/import/state.json")
@@ -106,11 +111,10 @@ TABLES = {
 
 
 def warden_get(token, path):
-    req = urllib.request.Request(
-        WARDEN_BASE + path,
-        headers={"apikey": token, "Authorization": "Bearer " + token,
-                 "Accept": "application/json"},
-    )
+    req = urllib.request.Request(WARDEN_BASE + path,
+                                 headers={"Accept": "application/json"})
+    add_surrogate_to_request(req, "custom.warden-supabase",
+                             allowed_hosts=[WARDEN_HOST])
     with urllib.request.urlopen(req, timeout=60) as resp:
         return json.load(resp)
 
@@ -118,9 +122,10 @@ def warden_get(token, path):
 def warden_count(token, table, id_col):
     req = urllib.request.Request(
         WARDEN_BASE + f"{table}?select={id_col}&limit=0",
-        headers={"apikey": token, "Authorization": "Bearer " + token,
-                 "Prefer": "count=exact"},
+        headers={"Accept": "application/json", "Prefer": "count=exact"},
     )
+    add_surrogate_to_request(req, "custom.warden-supabase",
+                             allowed_hosts=[WARDEN_HOST])
     with urllib.request.urlopen(req, timeout=30) as resp:
         return int(resp.headers.get("Content-Range", "*/0").split("/")[-1])
 
@@ -291,10 +296,8 @@ def main():
     for a in sys.argv[1:]:
         if a.startswith("--tables="):
             only = a.split("=", 1)[1].split(",")
-    token = sys.stdin.read().strip()
-    if not token:
-        print("no Warden key on stdin — refusing to run", file=sys.stderr)
-        sys.exit(2)
+    token = None  # credential comes from the custom.warden-supabase
+    # connection via add_surrogate_to_request; nothing on stdin.
 
     os.makedirs(REPORT_DIR, exist_ok=True)
     state = {}
