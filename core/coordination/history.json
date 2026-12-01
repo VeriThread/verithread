@@ -116,5 +116,241 @@
     ],
     "critical_override": null,
     "deferral": "critical subsystems disagree: brain=REJECT, memory=EXECUTE"
+  },
+  {
+    "decision_id": "decision_1796111427_48b815f7",
+    "timestamp": "2026-12-01T07:50:27.296675+00:00",
+    "question": "Should importer round 2 run now (sessions, messages, identity, proofs, semantic)?",
+    "decision": "defer",
+    "confidence": 0.57,
+    "consensus": 0.57,
+    "scores": {
+      "EXECUTE": 0.57,
+      "REJECT": 0.225,
+      "UNCERTAIN": 0.05
+    },
+    "factors": [
+      {
+        "subsystem": "brain",
+        "verdict": "REJECT",
+        "confidence": 0.9,
+        "influence": 0.225,
+        "reasoning": "round-2 archive tables do not exist yet (warden_sessions_archive, warden_semantic_memories_archive return 404 PGRST205); Migration 005 not yet applied by Taylor \u2014 inserts would fail"
+      },
+      {
+        "subsystem": "memory",
+        "verdict": "EXECUTE",
+        "confidence": 0.9,
+        "influence": 0.18,
+        "reasoning": "round-1 archive verified exact (7,957 rows, counts match source); nothing stale"
+      },
+      {
+        "subsystem": "repo",
+        "verdict": "EXECUTE",
+        "confidence": 0.9,
+        "influence": 0.135,
+        "reasoning": "importer updated with stable id ordering + id-set diff, saved to GitHub commit 6925c72; Migration 005 file on GitHub 3dba738"
+      },
+      {
+        "subsystem": "continuity",
+        "verdict": "EXECUTE",
+        "confidence": 0.85,
+        "influence": 0.128,
+        "reasoning": "round-1 checkpoint warden-import saved 02:44 EST; handoff/state current"
+      },
+      {
+        "subsystem": "env",
+        "verdict": "EXECUTE",
+        "confidence": 0.85,
+        "influence": 0.128,
+        "reasoning": "Warden key available transiently; helper whitelist extended to round-2 tables"
+      },
+      {
+        "subsystem": "prize_watch",
+        "verdict": "UNCERTAIN",
+        "confidence": 0.5,
+        "influence": 0.05,
+        "reasoning": "no signal \u2014 prize watch has no data on the archive import"
+      }
+    ],
+    "critical_override": null,
+    "deferral": "critical subsystems disagree: brain=REJECT, memory=EXECUTE"
+  },
+  {
+    "decision_id": "decision_1796111427_bfb009d5",
+    "timestamp": "2026-12-01T07:50:27.297591+00:00",
+    "question": "Should the CEX-DEX spread monitor be built?",
+    "decision": "execute",
+    "confidence": 0.785,
+    "consensus": 0.785,
+    "scores": {
+      "EXECUTE": 0.785,
+      "REJECT": 0.0,
+      "UNCERTAIN": 0.05
+    },
+    "factors": [
+      {
+        "subsystem": "brain",
+        "verdict": "EXECUTE",
+        "confidence": 0.9,
+        "influence": 0.225,
+        "reasoning": "brain reachable, latest checkpoint warden-import minutes old"
+      },
+      {
+        "subsystem": "memory",
+        "verdict": "EXECUTE",
+        "confidence": 0.85,
+        "influence": 0.17,
+        "reasoning": "Dec 9 reading notes name it the top adaptation candidate; $0 infra, free public feeds, no keys needed"
+      },
+      {
+        "subsystem": "repo",
+        "verdict": "EXECUTE",
+        "confidence": 0.9,
+        "influence": 0.135,
+        "reasoning": "verithread repo at 42 commits; new module fits core/ pattern (stdlib only)"
+      },
+      {
+        "subsystem": "continuity",
+        "verdict": "EXECUTE",
+        "confidence": 0.85,
+        "influence": 0.128,
+        "reasoning": "handoff and continuity current; build is reversible, no side effects"
+      },
+      {
+        "subsystem": "env",
+        "verdict": "EXECUTE",
+        "confidence": 0.85,
+        "influence": 0.128,
+        "reasoning": "no keys, no spend, no external writes \u2014 free WebSocket order books only"
+      },
+      {
+        "subsystem": "prize_watch",
+        "verdict": "UNCERTAIN",
+        "confidence": 0.5,
+        "influence": 0.05,
+        "reasoning": "no signal \u2014 prize watch tracks puzzle prizes, not exchange spreads"
+      }
+    ],
+    "critical_override": "critical subsystems agree on EXECUTE; overriding dissent from prize_watch",
+    "deferral": null
+  },
+  {
+    "decision_id": "decision_1796111427_a0f16f04",
+    "timestamp": "2026-12-01T07:50:27.298391+00:00",
+    "question": "Should TheWarden reading continue to Dec 10?",
+    "decision": "execute",
+    "confidence": 0.795,
+    "consensus": 0.795,
+    "scores": {
+      "EXECUTE": 0.795,
+      "REJECT": 0.0,
+      "UNCERTAIN": 0.05
+    },
+    "factors": [
+      {
+        "subsystem": "brain",
+        "verdict": "EXECUTE",
+        "confidence": 0.9,
+        "influence": 0.225,
+        "reasoning": "brain reachable; reading notes are the incorporation path for GitHub material"
+      },
+      {
+        "subsystem": "memory",
+        "verdict": "EXECUTE",
+        "confidence": 0.9,
+        "influence": 0.18,
+        "reasoning": "Dec 9 notes complete (27 files); Dec 10 is the defined next step"
+      },
+      {
+        "subsystem": "env",
+        "verdict": "EXECUTE",
+        "confidence": 0.9,
+        "influence": 0.135,
+        "reasoning": "raw GitHub read route proven (Dec 8, Dec 9); no keys or writes needed"
+      },
+      {
+        "subsystem": "repo",
+        "verdict": "EXECUTE",
+        "confidence": 0.85,
+        "influence": 0.128,
+        "reasoning": "reading notes live in verithread-memory-import/workspace/; repo at 42 commits"
+      },
+      {
+        "subsystem": "continuity",
+        "verdict": "EXECUTE",
+        "confidence": 0.85,
+        "influence": 0.128,
+        "reasoning": "continuity current; reading is read-only, no side effects"
+      },
+      {
+        "subsystem": "prize_watch",
+        "verdict": "UNCERTAIN",
+        "confidence": 0.5,
+        "influence": 0.05,
+        "reasoning": "no signal \u2014 reading does not touch prize state"
+      }
+    ],
+    "critical_override": "critical subsystems agree on EXECUTE; overriding dissent from prize_watch",
+    "deferral": null
+  },
+  {
+    "decision_id": "decision_1796111427_0553d1fb",
+    "timestamp": "2026-12-01T07:50:27.304477+00:00",
+    "question": "Should the nightly brain sync run?",
+    "decision": "execute",
+    "confidence": 0.895,
+    "consensus": 0.895,
+    "scores": {
+      "EXECUTE": 0.895,
+      "REJECT": 0.0,
+      "UNCERTAIN": 0.0
+    },
+    "factors": [
+      {
+        "subsystem": "brain",
+        "verdict": "EXECUTE",
+        "confidence": 0.95,
+        "influence": 0.237,
+        "reasoning": "brain reachable, latest completed checkpoint warden-import minutes old; 10 completed checkpoints"
+      },
+      {
+        "subsystem": "memory",
+        "verdict": "EXECUTE",
+        "confidence": 0.9,
+        "influence": 0.18,
+        "reasoning": "5 memories, all long-term tier, mean salience 0.88; consolidator cycle 3 done"
+      },
+      {
+        "subsystem": "repo",
+        "verdict": "EXECUTE",
+        "confidence": 0.9,
+        "influence": 0.135,
+        "reasoning": "repo at 42 commits, migrations folder clean (001-005)"
+      },
+      {
+        "subsystem": "env",
+        "verdict": "EXECUTE",
+        "confidence": 0.9,
+        "influence": 0.135,
+        "reasoning": "connector healthy, browser route proven; sync job scheduled 04:17 EST"
+      },
+      {
+        "subsystem": "continuity",
+        "verdict": "EXECUTE",
+        "confidence": 0.85,
+        "influence": 0.128,
+        "reasoning": "handoff saved, latest.json current"
+      },
+      {
+        "subsystem": "prize_watch",
+        "verdict": "EXECUTE",
+        "confidence": 0.8,
+        "influence": 0.08,
+        "reasoning": "both prizes unspent (verified 01:44 EST); no changes to watch"
+      }
+    ],
+    "critical_override": null,
+    "deferral": null
   }
 ]
