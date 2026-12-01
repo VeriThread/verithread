@@ -59,7 +59,8 @@ def subsystem_brain():
         f"brain reachable: {len(rows)} checkpoint row(s), {len(completed)} completed",
     ]
     if completed:
-        latest = completed[-1]
+        # read-checkpoints returns newest first, so [0] is the latest.
+        latest = completed[0]
         learnings.append(
             f"latest completed checkpoint: {latest.get('job_name')} "
             f"({latest.get('idempotency_key')})")
