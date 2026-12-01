@@ -1,0 +1,298 @@
+{
+  "generation": 2,
+  "domains": {
+    "env": {
+      "records": [
+        {
+          "timestamp": 1796108169.2246945,
+          "learnings": 3,
+          "insights": 4,
+          "texts": [
+            "Supabase connector doc present: True",
+            "Supabase helper present: True",
+            "GitHub browser route proven (continuity doc bc7d249, backup e69158f)"
+          ]
+        },
+        {
+          "timestamp": 1796108169.2274392,
+          "learnings": 3,
+          "insights": 4,
+          "texts": [
+            "Supabase connector doc present: True",
+            "Supabase helper present: True",
+            "GitHub browser route proven (continuity doc bc7d249, backup e69158f)"
+          ]
+        },
+        {
+          "timestamp": 1796108169.2576497,
+          "learnings": 3,
+          "insights": 3,
+          "texts": [
+            "Supabase connector doc present: True",
+            "Supabase helper present: True",
+            "GitHub browser route proven (continuity doc bc7d249, backup e69158f)"
+          ]
+        },
+        {
+          "timestamp": 1796108169.31421,
+          "learnings": 3,
+          "insights": 3,
+          "texts": [
+            "Supabase connector doc present: True",
+            "Supabase helper present: True",
+            "GitHub browser route proven (continuity doc bc7d249, backup e69158f)"
+          ]
+        }
+      ],
+      "learning_rate": 0.5,
+      "strategy": "adaptive"
+    },
+    "memory": {
+      "records": [
+        {
+          "timestamp": 1796108169.2257488,
+          "learnings": 3,
+          "insights": 4,
+          "texts": [
+            "MEMORY.md is 23379 bytes, 60 lines",
+            "open threads named in memory: 4 markers",
+            "Supabase secret key rotation still unverified"
+          ]
+        },
+        {
+          "timestamp": 1796108169.227781,
+          "learnings": 4,
+          "insights": 4,
+          "texts": [
+            "MEMORY.md is 22124 bytes, 58 lines",
+            "open threads named in memory: 3 markers",
+            "Migration 002 (memories/skills/connections/goals tables) still planned, not built",
+            "Supabase secret key rotation still unverified"
+          ]
+        },
+        {
+          "timestamp": 1796108169.2666655,
+          "learnings": 4,
+          "insights": 3,
+          "texts": [
+            "MEMORY.md is 22124 bytes, 58 lines",
+            "open threads named in memory: 3 markers",
+            "Migration 002 (memories/skills/connections/goals tables) still planned, not built",
+            "Supabase secret key rotation still unverified"
+          ]
+        },
+        {
+          "timestamp": 1796108169.3055947,
+          "learnings": 4,
+          "insights": 3,
+          "texts": [
+            "MEMORY.md is 22124 bytes, 58 lines",
+            "open threads named in memory: 3 markers",
+            "Migration 002 (memories/skills/connections/goals tables) still planned, not built",
+            "Supabase secret key rotation still unverified"
+          ]
+        }
+      ],
+      "learning_rate": 0.5,
+      "strategy": "adaptive"
+    },
+    "continuity": {
+      "records": [
+        {
+          "timestamp": 1796108169.2260263,
+          "learnings": 5,
+          "insights": 4,
+          "texts": [
+            "backup/continuity commit e69158f recorded in memory",
+            "backup/continuity commit fb07b46 recorded in memory",
+            "backup/continuity commit dd71797 recorded in memory",
+            "backup/continuity commit bc7d249 recorded in memory",
+            "fresh-chat boot test steps 1-5 passed, same account only"
+          ]
+        },
+        {
+          "timestamp": 1796108169.228125,
+          "learnings": 5,
+          "insights": 4,
+          "texts": [
+            "backup/continuity commit e69158f recorded in memory",
+            "backup/continuity commit fb07b46 recorded in memory",
+            "backup/continuity commit dd71797 recorded in memory",
+            "backup/continuity commit bc7d249 recorded in memory",
+            "fresh-chat boot test steps 1-5 passed, same account only"
+          ]
+        },
+        {
+          "timestamp": 1796108169.275684,
+          "learnings": 5,
+          "insights": 3,
+          "texts": [
+            "backup/continuity commit e69158f recorded in memory",
+            "backup/continuity commit fb07b46 recorded in memory",
+            "backup/continuity commit dd71797 recorded in memory",
+            "backup/continuity commit bc7d249 recorded in memory",
+            "fresh-chat boot test steps 1-5 passed, same account only"
+          ]
+        },
+        {
+          "timestamp": 1796108169.3214903,
+          "learnings": 5,
+          "insights": 3,
+          "texts": [
+            "backup/continuity commit e69158f recorded in memory",
+            "backup/continuity commit fb07b46 recorded in memory",
+            "backup/continuity commit dd71797 recorded in memory",
+            "backup/continuity commit bc7d249 recorded in memory",
+            "fresh-chat boot test steps 1-5 passed, same account only"
+          ]
+        }
+      ],
+      "learning_rate": 0.6,
+      "strategy": "aggressive"
+    },
+    "repo": {
+      "records": [
+        {
+          "timestamp": 1796108169.2264194,
+          "learnings": 2,
+          "insights": 4,
+          "texts": [
+            "repo VeriThread/verithread live, default branch main",
+            "repo created 2026-12-01, pushed 2026-12-01"
+          ]
+        },
+        {
+          "timestamp": 1796108169.2285855,
+          "learnings": 2,
+          "insights": 4,
+          "texts": [
+            "repo VeriThread/verithread live, default branch main",
+            "repo created 2026-12-01, pushed 2026-12-01"
+          ]
+        },
+        {
+          "timestamp": 1796108169.28283,
+          "learnings": 2,
+          "insights": 3,
+          "texts": [
+            "repo VeriThread/verithread live, default branch main",
+            "repo created 2026-12-01, pushed 2026-12-01"
+          ]
+        },
+        {
+          "timestamp": 1796108169.3298404,
+          "learnings": 2,
+          "insights": 3,
+          "texts": [
+            "repo VeriThread/verithread live, default branch main",
+            "repo created 2026-12-01, pushed 2026-12-01"
+          ]
+        }
+      ],
+      "learning_rate": 0.5,
+      "strategy": "adaptive"
+    },
+    "brain": {
+      "records": [
+        {
+          "timestamp": 1796108169.2267087,
+          "learnings": 2,
+          "insights": 4,
+          "texts": [
+            "brain reachable: 1 checkpoint row(s), 1 completed",
+            "latest completed checkpoint: verithread-boot (boot-test-2026-12-01)"
+          ]
+        },
+        {
+          "timestamp": 1796108169.249738,
+          "learnings": 2,
+          "insights": 4,
+          "texts": [
+            "brain reachable: 4 checkpoint row(s), 4 completed",
+            "latest completed checkpoint: verithread-boot (boot-test-2026-12-01)"
+          ]
+        },
+        {
+          "timestamp": 1796108169.2900913,
+          "learnings": 2,
+          "insights": 3,
+          "texts": [
+            "brain reachable: 4 checkpoint row(s), 4 completed",
+            "latest completed checkpoint: verithread-core (core-four-2026-12-01)"
+          ]
+        },
+        {
+          "timestamp": 1796108169.3406286,
+          "learnings": 2,
+          "insights": 3,
+          "texts": [
+            "brain reachable: 4 checkpoint row(s), 4 completed",
+            "latest completed checkpoint: verithread-core (core-four-2026-12-01)"
+          ]
+        }
+      ],
+      "learning_rate": 0.5,
+      "strategy": "adaptive"
+    },
+    "prize_watch": {
+      "records": [
+        {
+          "timestamp": 1796108169.2269924,
+          "learnings": 2,
+          "insights": 4,
+          "texts": [
+            "Aoi prize 0.777 BTC at 14zMkTga\u2026: balance 77700000 sats, UNSPENT",
+            "BLM prize 0.20107284 BTC at 1KfZGvwZ\u2026: balance 20107284 sats, UNSPENT"
+          ]
+        },
+        {
+          "timestamp": 1796108169.2397478,
+          "learnings": 2,
+          "insights": 4,
+          "texts": [
+            "Aoi prize 0.777 BTC at 14zMkTga\u2026: balance 77700000 sats, UNSPENT",
+            "BLM prize 0.20107284 BTC at 1KfZGvwZ\u2026: balance 20107284 sats, UNSPENT"
+          ]
+        },
+        {
+          "timestamp": 1796108169.297848,
+          "learnings": 2,
+          "insights": 3,
+          "texts": [
+            "Aoi prize 0.777 BTC at 14zMkTga\u2026: balance 77700000 sats, UNSPENT",
+            "BLM prize 0.20107284 BTC at 1KfZGvwZ\u2026: balance 20107284 sats, UNSPENT"
+          ]
+        },
+        {
+          "timestamp": 1796108169.3486683,
+          "learnings": 2,
+          "insights": 3,
+          "texts": [
+            "Aoi prize 0.777 BTC at 14zMkTga\u2026: balance 77700000 sats, UNSPENT",
+            "BLM prize 0.20107284 BTC at 1KfZGvwZ\u2026: balance 20107284 sats, UNSPENT"
+          ]
+        }
+      ],
+      "learning_rate": 0.5,
+      "strategy": "adaptive"
+    }
+  },
+  "strategies": {
+    "aggressive": {
+      "uses": 1,
+      "wins": 1
+    },
+    "conservative": {
+      "uses": 0,
+      "wins": 0
+    },
+    "balanced": {
+      "uses": 0,
+      "wins": 0
+    },
+    "adaptive": {
+      "uses": 5,
+      "wins": 0
+    }
+  }
+}
