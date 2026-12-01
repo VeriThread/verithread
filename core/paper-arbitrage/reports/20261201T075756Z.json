@@ -1,0 +1,131 @@
+{
+  "run_id": "paper-20261201T075756Z",
+  "generated_at_utc": "2026-12-01T07:57:56.618254+00:00",
+  "module": "paper_arbitrage.py",
+  "paper_only": true,
+  "disclaimer": "PAPER ONLY \u2014 no funds moved, no orders placed, no wallet involved, nothing broadcast. Simulated results are not profit.",
+  "live_reads": {
+    "aave_flashloan_premium_total_raw": 5,
+    "aave_fee_bps": 5.0,
+    "aave_fee_source": "chain",
+    "aave_pool_base": "0xA238Dd80C259a72e81d7e4664a9801593F98d1c5",
+    "aave_fee_note": "On-chain FLASHLOAN_PREMIUM_TOTAL() = 5, PercentageMath /10000 -> 0.05% = 5 bps. Fallback, if used, is the conservative 9 bps.",
+    "gas_price_gwei": 0.006,
+    "gas_source": "chain",
+    "block_time_s": 0.2,
+    "latest_block": null,
+    "block_time_source": "fallback (RemoteDisconnected)",
+    "poll_window_600_blocks": {
+      "blocks": 600,
+      "block_time_s": 0.2,
+      "window_seconds": 120.0,
+      "window_minutes": 2.0,
+      "blocks_for_20min": 6000
+    },
+    "poll_window_6000_blocks": {
+      "blocks": 6000,
+      "block_time_s": 0.2,
+      "window_seconds": 1200.0,
+      "window_minutes": 20.0,
+      "blocks_for_20min": 6000
+    }
+  },
+  "assumptions": {
+    "dex_pool_fee_bps": 5.0,
+    "cex_taker_fee_bps": 10.0,
+    "slippage_bps": 10.0,
+    "gas_units": 500000,
+    "note": "Pool fee, taker fee, slippage and gas units are explicit assumptions, not measurements. Change them and the net changes \u2014 that is the point."
+  },
+  "size_usd": 10000.0,
+  "threshold_bps": 50.0,
+  "spread_report_id": "spread-20261201T075757Z",
+  "simulations": [
+    {
+      "asset": "ETH",
+      "size_usd": 10000.0,
+      "spread_bps_observed": 2.0,
+      "gross_gain_usd": 2.0,
+      "aave_fee_bps": 5.0,
+      "aave_fee_usd": 5.0,
+      "dex_pool_fee_bps": 5.0,
+      "dex_pool_fee_usd": 5.0,
+      "cex_taker_fee_bps": 10.0,
+      "cex_taker_fee_usd": 10.0,
+      "slippage_bps": 10.0,
+      "slippage_usd": 10.0,
+      "gas_units": 500000,
+      "gas_price_gwei": 0.006,
+      "gas_eth": 3e-06,
+      "eth_price_usd": 1699.28,
+      "gas_usd": 0.0051,
+      "total_cost_usd": 30.0051,
+      "net_usd": -28.0051,
+      "net_bps": -28.01,
+      "breakeven_spread_bps": 30.01,
+      "profitable": false,
+      "verdict": "PAPER LOSS \u2014 fees and gas ate the spread",
+      "spread_sign": "DEX cheaper than CEX",
+      "observed_spread_bps": -2.0,
+      "above_threshold": false
+    },
+    {
+      "asset": "BTC",
+      "size_usd": 10000.0,
+      "spread_bps_observed": 3.82,
+      "gross_gain_usd": 3.82,
+      "aave_fee_bps": 5.0,
+      "aave_fee_usd": 5.0,
+      "dex_pool_fee_bps": 5.0,
+      "dex_pool_fee_usd": 5.0,
+      "cex_taker_fee_bps": 10.0,
+      "cex_taker_fee_usd": 10.0,
+      "slippage_bps": 10.0,
+      "slippage_usd": 10.0,
+      "gas_units": 500000,
+      "gas_price_gwei": 0.006,
+      "gas_eth": 3e-06,
+      "eth_price_usd": 1699.28,
+      "gas_usd": 0.0051,
+      "total_cost_usd": 30.0051,
+      "net_usd": -26.1851,
+      "net_bps": -26.19,
+      "breakeven_spread_bps": 30.01,
+      "profitable": false,
+      "verdict": "PAPER LOSS \u2014 fees and gas ate the spread",
+      "spread_sign": "DEX dearer than CEX",
+      "observed_spread_bps": 3.82,
+      "above_threshold": false
+    }
+  ],
+  "risk": {
+    "action": "Paper-simulate a flash-loan round trip from observed spreads (no funds, no orders)",
+    "composite": 0.035,
+    "risk_level": "negligible",
+    "verdict": "proceed",
+    "breakdown": {
+      "spend": {
+        "score": 0.0,
+        "weight": 0.15
+      },
+      "pact": {
+        "score": 0.0,
+        "weight": 0.3
+      },
+      "operational": {
+        "score": 0.1,
+        "weight": 0.2
+      },
+      "trust": {
+        "score": 0.0,
+        "weight": 0.2
+      },
+      "learning": {
+        "score": 0.1,
+        "weight": 0.15
+      }
+    },
+    "mitigations": {},
+    "reasoning": "Composite risk 0.035 (negligible). Riskiest: operational=0.1, learning=0.1. Verdict: proceed."
+  }
+}
