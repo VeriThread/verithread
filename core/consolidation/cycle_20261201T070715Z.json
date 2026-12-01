@@ -1,0 +1,23 @@
+{
+  "cycle_id": "cycle_20261201T070715Z",
+  "timestamp": "2026-12-01T07:07:15.299327+00:00",
+  "memories_seen": 3,
+  "promoted": [],
+  "reinforced": [
+    {
+      "id": "74231db9-2ea7-420a-89f4-19e1f25f2b40",
+      "title": "Build Verithread first, then income lanes",
+      "from": 0.81,
+      "to": 0.82
+    }
+  ],
+  "associated": [],
+  "pruned": [],
+  "skipped": [],
+  "counts": {
+    "promoted": 0,
+    "reinforced": 1,
+    "associated": 0,
+    "pruned": 0
+  }
+}
