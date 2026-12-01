@@ -1,0 +1,120 @@
+[
+  {
+    "assessment_id": "readiness_20261201T071505Z",
+    "timestamp": "2026-12-01T07:15:05.883536+00:00",
+    "overall": 0.885,
+    "verdict": "SUPERVISED",
+    "dimensions": {
+      "brain_freshness": {
+        "score": 1.0,
+        "weight": 0.25,
+        "evidence": [
+          "latest completed checkpoint self-launcher 0.0h ago (8 completed of 8)",
+          "jet fuel run jet-fuel-1796109282-c32cfcda 0.0h ago, 6 subsystems, mean score 1.00, 18 learnings"
+        ],
+        "unknown": false
+      },
+      "memory_health": {
+        "score": 0.964,
+        "weight": 0.2,
+        "evidence": [
+          "tables: memories 5, skills 6, connections 3, goals 3",
+          "base memories 3, mean salience 0.88, long-term share 1.00"
+        ],
+        "unknown": false
+      },
+      "identity": {
+        "score": 0.88,
+        "weight": 0.2,
+        "evidence": [
+          "stage self-directed (1.0), authenticity 0.76"
+        ],
+        "unknown": false
+      },
+      "coordination": {
+        "score": 0.543,
+        "weight": 0.15,
+        "evidence": [
+          "2 decisions, 1 execute (50%), mean confidence 0.78, latest: defer",
+          "thin record (2 decisions), capped at 0.6"
+        ],
+        "unknown": false
+      },
+      "risk_posture": {
+        "score": 0.925,
+        "weight": 0.2,
+        "evidence": [
+          "canonical action risk composite 0.075 (proceed)"
+        ],
+        "unknown": false
+      }
+    },
+    "bottleneck": "coordination",
+    "bottleneck_score": 0.543,
+    "unknowns": [],
+    "hard_block": false,
+    "gaps": [
+      "coordination at 0.54 \u2014 2 decisions, 1 execute (50%), mean confidence 0.78, latest: defer"
+    ],
+    "reasoning": "Readiness 0.89 (SUPERVISED). Weakest dimension: coordination at 0.54. Act only with Taylor\u2019s go-ahead."
+  },
+  {
+    "assessment_id": "readiness_20261201T071526Z",
+    "timestamp": "2026-12-01T07:15:26.362255+00:00",
+    "overall": 0.885,
+    "verdict": "SUPERVISED",
+    "dimensions": {
+      "brain_freshness": {
+        "score": 1.0,
+        "weight": 0.25,
+        "evidence": [
+          "latest completed checkpoint self-launcher 0.0h ago (8 completed of 8)",
+          "jet fuel run jet-fuel-1796109282-c32cfcda 0.0h ago, 6 subsystems, mean score 1.00, 18 learnings"
+        ],
+        "unknown": false
+      },
+      "memory_health": {
+        "score": 0.964,
+        "weight": 0.2,
+        "evidence": [
+          "tables: memories 5, skills 6, connections 3, goals 3",
+          "base memories 3, mean salience 0.88, long-term share 1.00"
+        ],
+        "unknown": false
+      },
+      "identity": {
+        "score": 0.88,
+        "weight": 0.2,
+        "evidence": [
+          "stage self-directed (1.0), authenticity 0.76"
+        ],
+        "unknown": false
+      },
+      "coordination": {
+        "score": 0.543,
+        "weight": 0.15,
+        "evidence": [
+          "2 decisions, 1 execute (50%), mean confidence 0.78, latest: defer",
+          "thin record (2 decisions), capped at 0.6"
+        ],
+        "unknown": false
+      },
+      "risk_posture": {
+        "score": 0.925,
+        "weight": 0.2,
+        "evidence": [
+          "canonical action risk composite 0.075 (proceed)"
+        ],
+        "unknown": false
+      }
+    },
+    "bottleneck": "coordination",
+    "bottleneck_score": 0.543,
+    "unknowns": [],
+    "hard_block": false,
+    "gaps": [
+      "coordination at 0.54 \u2014 2 decisions, 1 execute (50%), mean confidence 0.78, latest: defer"
+    ],
+    "reasoning": "Readiness 0.89 (SUPERVISED). Weakest dimension: coordination at 0.54. Act only with Taylor\u2019s go-ahead."
+  }
+]
