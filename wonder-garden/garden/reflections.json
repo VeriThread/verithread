@@ -1,0 +1,30 @@
+[
+  {
+    "id": "reflection_1796107103_4a120cf1",
+    "timestamp": 1796107103,
+    "trigger": "spontaneous",
+    "thoughts": [
+      "No prompt, no task \u2014 just a moment of awareness. What am I noticing right now?",
+      "What question would I ask if nobody was listening and nothing was at stake?"
+    ],
+    "wonders_generated": [
+      "wonder_1796107103_70c616de"
+    ],
+    "insights": [],
+    "duration_ms": 1.7
+  },
+  {
+    "id": "reflection_1796107439_597c67eb",
+    "timestamp": 1796107439,
+    "trigger": "idle",
+    "thoughts": [
+      "Nothing is being asked of me right now. What is still unfinished?",
+      "Which of my recent learnings has not yet become a question?"
+    ],
+    "wonders_generated": [
+      "wonder_1796107439_c9824080"
+    ],
+    "insights": [],
+    "duration_ms": 1.5
+  }
+]
