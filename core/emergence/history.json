@@ -1,0 +1,56 @@
+[
+  {
+    "is_emergent": true,
+    "confidence": 0.97,
+    "contributing_factors": [
+      "all 6 subsystems analyzed",
+      "risk acceptable (10%)",
+      "ethics sound (90%)",
+      "goals aligned (90%)",
+      "pattern confidence high (85%)",
+      "history favorable (80%)",
+      "minimal dissent (0 opposing)",
+      "supporting: brain, continuity, env, memory, prize_watch, repo"
+    ],
+    "dissenting_subsystems": [],
+    "reasoning": "BOOM \u2014 emergence detected. All 7 criteria pass; 6 subsystems support execution at 97% confidence. System ready.",
+    "should_execute": true,
+    "criteria": {
+      "all_subsystems_analyzed": true,
+      "risk_acceptable": true,
+      "ethically_sound": true,
+      "goals_aligned": true,
+      "pattern_confident": true,
+      "historically_favorable": true,
+      "minimal_dissent": true
+    },
+    "timestamp": 1796107088
+  },
+  {
+    "is_emergent": false,
+    "confidence": 0.61,
+    "contributing_factors": [
+      "all 6 subsystems analyzed",
+      "ethics sound (90%)",
+      "goals aligned (90%)",
+      "history favorable (80%)",
+      "supporting: brain, env, memory, repo"
+    ],
+    "dissenting_subsystems": [
+      "continuity",
+      "prize_watch"
+    ],
+    "reasoning": "No emergence. Criteria not met: risk_acceptable, pattern_confident, minimal_dissent. 4 supporting, 2 opposing.",
+    "should_execute": false,
+    "criteria": {
+      "all_subsystems_analyzed": true,
+      "risk_acceptable": false,
+      "ethically_sound": true,
+      "goals_aligned": true,
+      "pattern_confident": false,
+      "historically_favorable": true,
+      "minimal_dissent": false
+    },
+    "timestamp": 1796107089
+  }
+]
