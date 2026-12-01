@@ -177,6 +177,22 @@ Gas is sponsored, not funded. Verified against Coinbase's own docs
   the $15k is a one-time credit grant or a monthly allowance, and whether
   Taylor's CDP account holds credits. Until verified, this plan budgets as
   if sponsorship is billed at cost + 7% (§6).
+- **Paymaster address (verified on-chain 2026-12-01 03:10 EST):** the CDP
+  `VerifyingPaymaster` on Base is
+  `0x2faeb0760d4230ef2ac21496bb4f0b47d634fd4c` (Basescan: verified contract,
+  1,368 txs, ~2 years old). EntryPoint deposit 43.8476 ETH (~$74.5k) is the
+  **shared CDP pool, not Taylor's balance**. The address is NOT written in
+  the Warden repo (it only holds a `CDP_PAYMASTER_URL` placeholder); it was
+  resolved from the S40 deploy transaction's UserOperationEvent. The same
+  transaction records the Warden's smart wallet
+  `0x378252db72b35dc94b708c7f1fe7f4ae81c8d008` and owner EOA
+  `0x9358D67164258370B0C07C37d3BF15A4c97b8Ab3`. **Taylor's ~$10k of free gas
+  is his CDP account credit balance, off-chain in the CDP console — no
+  "$10k" figure exists in the repo, and it cannot be verified from the
+  repo or the chain; confirm it in the CDP console in the morning.**
+  Discrepancy flagged: the Warden executor header says FlashSwapV3 is
+  `0x00558d`, but the S40 deploy doc records `0x8feB9324f78022D7ae5fAa501240B5533B2859db`
+  — the header looks stale; trust the deploy doc, verify on-chain before use.
 - **What runs out looks like:** credits exhausted, a policy cap hit, or a
   paymaster rejection. In every case the executor **stops** — it never
   falls back to paying gas from a funded wallet without Taylor's explicit
