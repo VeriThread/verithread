@@ -1,0 +1,19 @@
+{
+  "id": "wonder_1796107439_c9824080",
+  "timestamp": 1796107439,
+  "type": "metacognitive",
+  "question": "What have I learned lately that I have not yet asked a question about?",
+  "context": "Idle reflection \u2014 no task in front of me",
+  "trigger": "idle",
+  "intensity": 0.6,
+  "explored": false,
+  "exploration_path": [],
+  "insights": [],
+  "creativity_score": 0,
+  "practicality_score": 0,
+  "fun_score": 0,
+  "surprising_discoveries": [],
+  "unexpected_connections": [],
+  "new_questions": [],
+  "status": "exploring"
+}
