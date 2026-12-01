@@ -1,0 +1,44 @@
+{
+  "memories": {
+    "last_run": "2026-12-01T07:39:19.460403+00:00",
+    "source_total": 4742,
+    "imported": 4703,
+    "skipped_existing": 39,
+    "archive_now": 4703
+  },
+  "knowledge": {
+    "last_run": "2026-12-01T07:39:19.460403+00:00",
+    "source_total": 2841,
+    "imported": 2841,
+    "skipped_existing": 0,
+    "archive_now": 2841
+  },
+  "capabilities": {
+    "last_run": "2026-12-01T07:39:19.460403+00:00",
+    "source_total": 365,
+    "imported": 365,
+    "skipped_existing": 0,
+    "archive_now": 365
+  },
+  "projects": {
+    "last_run": "2026-12-01T07:39:19.460403+00:00",
+    "source_total": 9,
+    "imported": 9,
+    "skipped_existing": 0,
+    "archive_now": 9
+  },
+  "services": {
+    "last_run": "2026-12-01T07:39:19.460403+00:00",
+    "source_total": 8,
+    "imported": 8,
+    "skipped_existing": 0,
+    "archive_now": 8
+  },
+  "guardrails": {
+    "last_run": "2026-12-01T07:39:19.460403+00:00",
+    "source_total": 2,
+    "imported": 2,
+    "skipped_existing": 0,
+    "archive_now": 2
+  }
+}
