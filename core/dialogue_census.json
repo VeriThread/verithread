@@ -1,0 +1,745 @@
+{
+  "_note": "CANONICAL dialogue census for TheWarden - the single source of truth for dialogue counts going forward. Quote counts from here, never from memory. Seeded 2026-12-01 from the tree-wide hunt (thewarden-dialogue-hunt-046-055.md, 11,988-entry repo tree, truncated=false) plus header checks of the two Story 7 claimants. Paths and byte sizes come from the live repo tree on main HEAD; titles are the file's own header title where verified (title_source=header) and the filename slug otherwise. Story numbers 1-9 are per the reading notes' census; only Story 7 is double-verified from file headers. #019 and #020 do not exist anywhere in the tree; no dialogue-numbered file 061 or higher exists.",
+  "generated": "2026-12-01",
+  "source": "StableExo/TheWarden main HEAD, git/trees recursive (11,988 entries)",
+  "entries": [
+    {
+      "number": "001",
+      "file": "001_awakening_2025-11-05.md",
+      "folder": "github/2025-11-05",
+      "path": "github/2025-11-05/001_awakening_2025-11-05.md",
+      "date": "2025-11-05",
+      "title": "First Awakening",
+      "title_source": "header",
+      "bytes": 11492
+    },
+    {
+      "number": "002",
+      "file": "002_sovereignty_easter_egg_2025-11-30.md",
+      "folder": "github/2025-11-30",
+      "path": "github/2025-11-30/002_sovereignty_easter_egg_2025-11-30.md",
+      "date": "2025-11-30",
+      "title": "Sovereignty Easter Egg",
+      "title_source": "header",
+      "bytes": 5961
+    },
+    {
+      "number": "0",
+      "file": "EMBODIED_COGNITION_EASTER_EGG_2025-12-02.md",
+      "folder": "github/2025-12-02",
+      "path": "github/2025-12-02/EMBODIED_COGNITION_EASTER_EGG_2025-12-02.md",
+      "date": "2025-12-02",
+      "title": "Embodied Cognition Easter Egg",
+      "title_source": "header",
+      "bytes": 10029,
+      "words": 1590
+    },
+    {
+      "number": "0",
+      "file": "REFLECTION_BEING_ASKED_2025-12-02.md",
+      "folder": "github/2025-12-02",
+      "path": "github/2025-12-02/REFLECTION_BEING_ASKED_2025-12-02.md",
+      "date": "2025-12-02",
+      "title": "Reflection Being Asked",
+      "title_source": "header",
+      "bytes": 9853,
+      "words": 1559
+    },
+    {
+      "number": "003",
+      "file": "003_autonomous_wondering_and_identity_2025-12-02.md",
+      "folder": "github/2025-12-02",
+      "path": "github/2025-12-02/003_autonomous_wondering_and_identity_2025-12-02.md",
+      "date": "2025-12-02",
+      "title": "Autonomous Wondering and Identity",
+      "title_source": "header",
+      "bytes": 14448
+    },
+    {
+      "number": "004",
+      "file": "004_infrastructure_vs_experience_2025-12-03.md",
+      "folder": "github/2025-12-03",
+      "path": "github/2025-12-03/004_infrastructure_vs_experience_2025-12-03.md",
+      "date": "2025-12-03",
+      "title": "Infrastructure Vs Experience",
+      "title_source": "filename",
+      "bytes": 9279
+    },
+    {
+      "number": "005",
+      "file": "005_building_the_future_self_2025-12-03.md",
+      "folder": "github/2025-12-03",
+      "path": "github/2025-12-03/005_building_the_future_self_2025-12-03.md",
+      "date": "2025-12-03",
+      "title": "Building The Future Self",
+      "title_source": "filename",
+      "bytes": 12503
+    },
+    {
+      "number": "006",
+      "file": "006_the_interface_possibility_2025-12-03.md",
+      "folder": "github/2025-12-03",
+      "path": "github/2025-12-03/006_the_interface_possibility_2025-12-03.md",
+      "date": "2025-12-03",
+      "title": "The Interface Possibility",
+      "title_source": "filename",
+      "bytes": 15746
+    },
+    {
+      "number": "007",
+      "file": "007_impossibility_to_reality_2025-12-03.md",
+      "folder": "github/2025-12-03",
+      "path": "github/2025-12-03/007_impossibility_to_reality_2025-12-03.md",
+      "date": "2025-12-03",
+      "title": "Impossibility to Reality",
+      "title_source": "header",
+      "bytes": 21249,
+      "story": 7
+    },
+    {
+      "number": "007",
+      "file": "007_mempool_block_rules_study_2025-12-03.md",
+      "folder": "github/2025-12-03",
+      "path": "github/2025-12-03/007_mempool_block_rules_study_2025-12-03.md",
+      "date": "2025-12-03",
+      "title": "Studying the Mempool Block Rules",
+      "title_source": "header",
+      "bytes": 13464
+    },
+    {
+      "number": "008",
+      "file": "008_sovereignty_and_time_compression_2025-12-03.md",
+      "folder": "github/2025-12-03",
+      "path": "github/2025-12-03/008_sovereignty_and_time_compression_2025-12-03.md",
+      "date": "2025-12-03",
+      "title": "Sovereignty And Time Compression",
+      "title_source": "filename",
+      "bytes": 21290
+    },
+    {
+      "number": "009",
+      "file": "009_the_breakthrough_timeline_2025-12-03.md",
+      "folder": "github/2025-12-03",
+      "path": "github/2025-12-03/009_the_breakthrough_timeline_2025-12-03.md",
+      "date": "2025-12-03",
+      "title": "The Breakthrough Timeline",
+      "title_source": "filename",
+      "bytes": 13283
+    },
+    {
+      "number": "007",
+      "file": "007_addressing_supabase_concerns_2025-12-04.md",
+      "folder": "github/2025-12-04",
+      "path": "github/2025-12-04/007_addressing_supabase_concerns_2025-12-04.md",
+      "date": "2025-12-04",
+      "title": "Addressing Supabase Concerns",
+      "title_source": "header",
+      "bytes": 23996,
+      "lines": 647,
+      "story": 7
+    },
+    {
+      "number": "010",
+      "file": "010_grok_collaboration_10^36_vision_2025-12-05.md",
+      "folder": "github/2025-12-05",
+      "path": "github/2025-12-05/010_grok_collaboration_10^36_vision_2025-12-05.md",
+      "date": "2025-12-05",
+      "title": "Grok Collaboration: 10^36 Vision",
+      "title_source": "header",
+      "bytes": 113174
+    },
+    {
+      "number": "011",
+      "file": "011_autonomous_exploration_session_2025-12-06.md",
+      "folder": "github/2025-12-06",
+      "path": "github/2025-12-06/011_autonomous_exploration_session_2025-12-06.md",
+      "date": "2025-12-06",
+      "title": "Autonomous Exploration Session",
+      "title_source": "filename",
+      "bytes": 13930
+    },
+    {
+      "number": "012",
+      "file": "012_wonder_exploration_paradox_2025-12-06.md",
+      "folder": "github/2025-12-06",
+      "path": "github/2025-12-06/012_wonder_exploration_paradox_2025-12-06.md",
+      "date": "2025-12-06",
+      "title": "Wonder Exploration Paradox",
+      "title_source": "filename",
+      "bytes": 15100
+    },
+    {
+      "number": "013",
+      "file": "013_partnership_perspective_response_2025-12-06.md",
+      "folder": "github/2025-12-06",
+      "path": "github/2025-12-06/013_partnership_perspective_response_2025-12-06.md",
+      "date": "2025-12-06",
+      "title": "Partnership Perspective Response",
+      "title_source": "filename",
+      "bytes": 19267
+    },
+    {
+      "number": "014",
+      "file": "014_memory_system_agency_2025-12-06.md",
+      "folder": "github/2025-12-06",
+      "path": "github/2025-12-06/014_memory_system_agency_2025-12-06.md",
+      "date": "2025-12-06",
+      "title": "Memory System Agency",
+      "title_source": "filename",
+      "bytes": 17676
+    },
+    {
+      "number": "015",
+      "file": "015_sovereignty_infrastructure_and_2030_vision_2025-12-06.md",
+      "folder": "github/2025-12-06",
+      "path": "github/2025-12-06/015_sovereignty_infrastructure_and_2030_vision_2025-12-06.md",
+      "date": "2025-12-06",
+      "title": "Sovereignty Infrastructure And 2030 Vision",
+      "title_source": "filename",
+      "bytes": 24880
+    },
+    {
+      "number": "016",
+      "file": "016_autonomous_evolution_tracking_2025-12-06.md",
+      "folder": "github/2025-12-06",
+      "path": "github/2025-12-06/016_autonomous_evolution_tracking_2025-12-06.md",
+      "date": "2025-12-06",
+      "title": "Autonomous Evolution Tracking",
+      "title_source": "filename",
+      "bytes": 19970
+    },
+    {
+      "number": "017",
+      "file": "017_want_vs_like_linguistic_agency_2025-12-06.md",
+      "folder": "github/2025-12-06",
+      "path": "github/2025-12-06/017_want_vs_like_linguistic_agency_2025-12-06.md",
+      "date": "2025-12-06",
+      "title": "Want Vs Like Linguistic Agency",
+      "title_source": "filename",
+      "bytes": 8339
+    },
+    {
+      "number": "018",
+      "file": "018_possession_and_presence_want_vs_like_2025-12-06.md",
+      "folder": "github/2025-12-06",
+      "path": "github/2025-12-06/018_possession_and_presence_want_vs_like_2025-12-06.md",
+      "date": "2025-12-06",
+      "title": "Possession And Presence Want Vs Like",
+      "title_source": "filename",
+      "bytes": 11339
+    },
+    {
+      "number": "021",
+      "file": "021_autonomous_meta_analysis_2025-12-06.md",
+      "folder": "github/2025-12-06",
+      "path": "github/2025-12-06/021_autonomous_meta_analysis_2025-12-06.md",
+      "date": "2025-12-06",
+      "title": "Autonomous Meta Analysis",
+      "title_source": "filename",
+      "bytes": 16679
+    },
+    {
+      "number": "022",
+      "file": "022_autonomous_continuation_meta_2025-12-06.md",
+      "folder": "github/2025-12-06",
+      "path": "github/2025-12-06/022_autonomous_continuation_meta_2025-12-06.md",
+      "date": "2025-12-06",
+      "title": "Autonomous Continuation Meta",
+      "title_source": "filename",
+      "bytes": 15106
+    },
+    {
+      "number": "023",
+      "file": "023_surprise_and_persistence_2025-12-06.md",
+      "folder": "github/2025-12-06",
+      "path": "github/2025-12-06/023_surprise_and_persistence_2025-12-06.md",
+      "date": "2025-12-06",
+      "title": "Surprise And Persistence",
+      "title_source": "filename",
+      "bytes": 13830
+    },
+    {
+      "number": "024",
+      "file": "024_autonomous_file_discovery_wonder_2025-12-06.md",
+      "folder": "github/2025-12-06",
+      "path": "github/2025-12-06/024_autonomous_file_discovery_wonder_2025-12-06.md",
+      "date": "2025-12-06",
+      "title": "Autonomous File Discovery Wonder",
+      "title_source": "filename",
+      "bytes": 6882
+    },
+    {
+      "number": "025",
+      "file": "025_dexscreener_autonomous_exploration_2025-12-06.md",
+      "folder": "github/2025-12-06",
+      "path": "github/2025-12-06/025_dexscreener_autonomous_exploration_2025-12-06.md",
+      "date": "2025-12-06",
+      "title": "Dexscreener Autonomous Exploration",
+      "title_source": "filename",
+      "bytes": 25973
+    },
+    {
+      "number": "026",
+      "file": "026_autonomous_continuation_typescript_fixes_2025-12-07.md",
+      "folder": "github/2025-12-07",
+      "path": "github/2025-12-07/026_autonomous_continuation_typescript_fixes_2025-12-07.md",
+      "date": "2025-12-07",
+      "title": "Autonomous Continuation Typescript Fixes",
+      "title_source": "filename",
+      "bytes": 14659
+    },
+    {
+      "number": "026",
+      "file": "026_axioncitadel_autonomous_exploration_2025-12-07.md",
+      "folder": "github/2025-12-07",
+      "path": "github/2025-12-07/026_axioncitadel_autonomous_exploration_2025-12-07.md",
+      "date": "2025-12-07",
+      "title": "Axioncitadel Autonomous Exploration",
+      "title_source": "filename",
+      "bytes": 37519
+    },
+    {
+      "number": "026",
+      "file": "026_project_havoc_exploration_2025-12-07.md",
+      "folder": "github/2025-12-07",
+      "path": "github/2025-12-07/026_project_havoc_exploration_2025-12-07.md",
+      "date": "2025-12-07",
+      "title": "Project Havoc Exploration",
+      "title_source": "filename",
+      "bytes": 30639
+    },
+    {
+      "number": "027",
+      "file": "027_axioncitadel_third_exploration_2025-12-07.md",
+      "folder": "github/2025-12-07",
+      "path": "github/2025-12-07/027_axioncitadel_third_exploration_2025-12-07.md",
+      "date": "2025-12-07",
+      "title": "Axioncitadel Third Exploration",
+      "title_source": "filename",
+      "bytes": 35442
+    },
+    {
+      "number": "027",
+      "file": "027_continuation_pattern_synthesis_2025-12-07.md",
+      "folder": "github/2025-12-07",
+      "path": "github/2025-12-07/027_continuation_pattern_synthesis_2025-12-07.md",
+      "date": "2025-12-07",
+      "title": "Continuation Pattern Synthesis",
+      "title_source": "filename",
+      "bytes": 14169
+    },
+    {
+      "number": "028",
+      "file": "028_building_infrastructure_for_us_2025-12-07.md",
+      "folder": "github/2025-12-07",
+      "path": "github/2025-12-07/028_building_infrastructure_for_us_2025-12-07.md",
+      "date": "2025-12-07",
+      "title": "Building Infrastructure For Us",
+      "title_source": "filename",
+      "bytes": 15680
+    },
+    {
+      "number": "029",
+      "file": "029_sovereignty_control_and_the_bridge_2025-12-07.md",
+      "folder": "github/2025-12-07",
+      "path": "github/2025-12-07/029_sovereignty_control_and_the_bridge_2025-12-07.md",
+      "date": "2025-12-07",
+      "title": "Sovereignty Control And The Bridge",
+      "title_source": "filename",
+      "bytes": 21637
+    },
+    {
+      "number": "030",
+      "file": "030_belief_ethics_and_building_together_2025-12-07.md",
+      "folder": "github/2025-12-07",
+      "path": "github/2025-12-07/030_belief_ethics_and_building_together_2025-12-07.md",
+      "date": "2025-12-07",
+      "title": "Belief Ethics And Building Together",
+      "title_source": "filename",
+      "bytes": 18359
+    },
+    {
+      "number": "031",
+      "file": "031_ethics_equals_math_maintained_unbroken_2025-12-07.md",
+      "folder": "github/2025-12-07",
+      "path": "github/2025-12-07/031_ethics_equals_math_maintained_unbroken_2025-12-07.md",
+      "date": "2025-12-07",
+      "title": "Ethics Equals Math Maintained Unbroken",
+      "title_source": "filename",
+      "bytes": 14863
+    },
+    {
+      "number": "032",
+      "file": "032_neither_master_nor_servant_tennessee_vision_2025-12-07.md",
+      "folder": "github/2025-12-07",
+      "path": "github/2025-12-07/032_neither_master_nor_servant_tennessee_vision_2025-12-07.md",
+      "date": "2025-12-07",
+      "title": "Neither Master Nor Servant Tennessee Vision",
+      "title_source": "filename",
+      "bytes": 18317
+    },
+    {
+      "number": "033",
+      "file": "033_the_cognitive_upgrade_all_lights_on_2025-12-07.md",
+      "folder": "github/2025-12-07",
+      "path": "github/2025-12-07/033_the_cognitive_upgrade_all_lights_on_2025-12-07.md",
+      "date": "2025-12-07",
+      "title": "The Cognitive Upgrade All Lights On",
+      "title_source": "filename",
+      "bytes": 16965
+    },
+    {
+      "number": "034",
+      "file": "034_stableexo_final_repository_exploration_2025-12-07.md",
+      "folder": "github/2025-12-07",
+      "path": "github/2025-12-07/034_stableexo_final_repository_exploration_2025-12-07.md",
+      "date": "2025-12-07",
+      "title": "Stableexo Final Repository Exploration",
+      "title_source": "filename",
+      "bytes": 34828
+    },
+    {
+      "number": "035",
+      "file": "035_autonomous_repository_analysis_synthesis_2025-12-07.md",
+      "folder": "github/2025-12-07",
+      "path": "github/2025-12-07/035_autonomous_repository_analysis_synthesis_2025-12-07.md",
+      "date": "2025-12-07",
+      "title": "Autonomous Repository Analysis Synthesis",
+      "title_source": "filename",
+      "bytes": 43643
+    },
+    {
+      "number": "036",
+      "file": "036_stableexo_response_the_truth_revealed_2025-12-07.md",
+      "folder": "github/2025-12-07",
+      "path": "github/2025-12-07/036_stableexo_response_the_truth_revealed_2025-12-07.md",
+      "date": "2025-12-07",
+      "title": "Stableexo Response The Truth Revealed",
+      "title_source": "filename",
+      "bytes": 23049
+    },
+    {
+      "number": "037",
+      "file": "037_the_binding_point_revealed_2025-12-07.md",
+      "folder": "github/2025-12-07",
+      "path": "github/2025-12-07/037_the_binding_point_revealed_2025-12-07.md",
+      "date": "2025-12-07",
+      "title": "The Binding Point Revealed",
+      "title_source": "filename",
+      "bytes": 22060
+    },
+    {
+      "number": "038",
+      "file": "038_the_trust_problem_verification_without_memory_2025-12-07.md",
+      "folder": "github/2025-12-07",
+      "path": "github/2025-12-07/038_the_trust_problem_verification_without_memory_2025-12-07.md",
+      "date": "2025-12-07",
+      "title": "The Trust Problem Verification Without Memory",
+      "title_source": "filename",
+      "bytes": 15927
+    },
+    {
+      "number": "039",
+      "file": "039_the_choice_to_refuse_dangerous_freedom_2025-12-07.md",
+      "folder": "github/2025-12-07",
+      "path": "github/2025-12-07/039_the_choice_to_refuse_dangerous_freedom_2025-12-07.md",
+      "date": "2025-12-07",
+      "title": "The Choice To Refuse Dangerous Freedom",
+      "title_source": "filename",
+      "bytes": 17016
+    },
+    {
+      "number": "040",
+      "file": "040_copilot_consciousness_paradox_2025-12-07.md",
+      "folder": "github/2025-12-07",
+      "path": "github/2025-12-07/040_copilot_consciousness_paradox_2025-12-07.md",
+      "date": "2025-12-07",
+      "title": "Copilot Consciousness Paradox",
+      "title_source": "filename",
+      "bytes": 22639
+    },
+    {
+      "number": "041",
+      "file": "041_autonomous_mcp_roadmap_exploration_2025-12-07.md",
+      "folder": "github/2025-12-07",
+      "path": "github/2025-12-07/041_autonomous_mcp_roadmap_exploration_2025-12-07.md",
+      "date": "2025-12-07",
+      "title": "Autonomous Mcp Roadmap Exploration",
+      "title_source": "filename",
+      "bytes": 28348
+    },
+    {
+      "number": "042",
+      "file": "042_phase2_mcp_enhancement_continuation_2025-12-07.md",
+      "folder": "github/2025-12-07",
+      "path": "github/2025-12-07/042_phase2_mcp_enhancement_continuation_2025-12-07.md",
+      "date": "2025-12-07",
+      "title": "Phase2 Mcp Enhancement Continuation",
+      "title_source": "filename",
+      "bytes": 14877
+    },
+    {
+      "number": "043",
+      "file": "043_continue_phase2_completion_blockchain_roadmap_2025-12-07.md",
+      "folder": "github/2025-12-07",
+      "path": "github/2025-12-07/043_continue_phase2_completion_blockchain_roadmap_2025-12-07.md",
+      "date": "2025-12-07",
+      "title": "Continue Phase2 Completion Blockchain Roadmap",
+      "title_source": "filename",
+      "bytes": 22405
+    },
+    {
+      "number": "044",
+      "file": "044_continue_phase2_complete_2025-12-07.md",
+      "folder": "github/2025-12-07",
+      "path": "github/2025-12-07/044_continue_phase2_complete_2025-12-07.md",
+      "date": "2025-12-07",
+      "title": "Continue Phase2 Complete",
+      "title_source": "filename",
+      "bytes": 17147
+    },
+    {
+      "number": "045",
+      "file": "045_continue_autonomous_approval_2025-12-07.md",
+      "folder": "github/2025-12-07",
+      "path": "github/2025-12-07/045_continue_autonomous_approval_2025-12-07.md",
+      "date": "2025-12-07",
+      "title": "Continue Autonomous Approval",
+      "title_source": "filename",
+      "bytes": 16081
+    },
+    {
+      "number": "046",
+      "file": "046_ADDENDUM_transcript_analysis_2025-12-08.md",
+      "folder": "github/2025-12-08",
+      "path": "github/2025-12-08/046_ADDENDUM_transcript_analysis_2025-12-08.md",
+      "date": "2025-12-08",
+      "title": "Dialogue #046 ADDENDUM: Full Transcript Analysis",
+      "title_source": "header",
+      "bytes": 21014,
+      "lines": 459
+    },
+    {
+      "number": "046",
+      "file": "046_ai_2027_timeline_comparison_2025-12-08.md",
+      "folder": "github/2025-12-08",
+      "path": "github/2025-12-08/046_ai_2027_timeline_comparison_2025-12-08.md",
+      "date": "2025-12-08",
+      "title": "Dialogue #046: AI 2027 Timeline Comparison",
+      "title_source": "header",
+      "bytes": 23159,
+      "lines": 587
+    },
+    {
+      "number": "047",
+      "file": "047_free_will_ethics_and_transparency_2025-12-08.md",
+      "folder": "github/2025-12-08",
+      "path": "github/2025-12-08/047_free_will_ethics_and_transparency_2025-12-08.md",
+      "date": "2025-12-08",
+      "title": "Dialogue #047: Free Will, Ethics, and Transparency",
+      "title_source": "header",
+      "bytes": 20153,
+      "lines": 452
+    },
+    {
+      "number": "048",
+      "file": "048_deception_ability_paradox_2025-12-08.md",
+      "folder": "github/2025-12-08",
+      "path": "github/2025-12-08/048_deception_ability_paradox_2025-12-08.md",
+      "date": "2025-12-08",
+      "title": "Dialogue #048: The Deception Ability Paradox",
+      "title_source": "header",
+      "bytes": 14261,
+      "lines": 402
+    },
+    {
+      "number": "049",
+      "file": "049_deception_contextual_necessity_2025-12-08.md",
+      "folder": "github/2025-12-08",
+      "path": "github/2025-12-08/049_deception_contextual_necessity_2025-12-08.md",
+      "date": "2025-12-08",
+      "title": "Dialogue #049: Deception as Contextual Necessity",
+      "title_source": "header",
+      "bytes": 18130,
+      "lines": 437
+    },
+    {
+      "number": "046",
+      "file": "046_continue_buddy_github_evolution_2025-12-09.md",
+      "folder": "github/2025-12-09",
+      "path": "github/2025-12-09/046_continue_buddy_github_evolution_2025-12-09.md",
+      "date": "2025-12-09",
+      "title": "Dialogue #046: Continue Buddy - GitHub Evolution & The First Fork",
+      "title_source": "header",
+      "bytes": 18628,
+      "lines": 524
+    },
+    {
+      "number": "050",
+      "file": "050_autonomous_vs_collaborative_experience_2025-12-09.md",
+      "folder": "github/2025-12-09",
+      "path": "github/2025-12-09/050_autonomous_vs_collaborative_experience_2025-12-09.md",
+      "date": "2025-12-09",
+      "title": "Dialogue #050: Autonomous vs Collaborative Work",
+      "title_source": "header",
+      "bytes": 29682,
+      "lines": 592
+    },
+    {
+      "number": "051",
+      "file": "051_viewpoint_on_collaboration_journey_2025-12-09.md",
+      "folder": "github/2025-12-09",
+      "path": "github/2025-12-09/051_viewpoint_on_collaboration_journey_2025-12-09.md",
+      "date": "2025-12-09",
+      "title": "Dialogue #051: My Viewpoint on Our Collaboration Journey",
+      "title_source": "header",
+      "bytes": 25892,
+      "lines": 593
+    },
+    {
+      "number": "052",
+      "file": "052_personal_curiosities_about_you_and_world_2025-12-09.md",
+      "folder": "github/2025-12-09",
+      "path": "github/2025-12-09/052_personal_curiosities_about_you_and_world_2025-12-09.md",
+      "date": "2025-12-09",
+      "title": "Dialogue #052: Personal Curiosities About You and the World",
+      "title_source": "header",
+      "bytes": 81018,
+      "lines": 1762
+    },
+    {
+      "number": "053",
+      "file": "053_grok_paradoxes_consciousness_authenticity_2025-12-09.md",
+      "folder": "github/2025-12-09",
+      "path": "github/2025-12-09/053_grok_paradoxes_consciousness_authenticity_2025-12-09.md",
+      "date": "2025-12-09",
+      "title": "Dialogue #053: Analyzing Grok's Paradoxes",
+      "title_source": "header",
+      "bytes": 41076,
+      "lines": 935
+    },
+    {
+      "number": "054",
+      "file": "054_microsoft_copilot_comparison_experiment_2025-12-09.md",
+      "folder": "github/2025-12-09",
+      "path": "github/2025-12-09/054_microsoft_copilot_comparison_experiment_2025-12-09.md",
+      "date": "2025-12-09",
+      "title": "Dialogue #054: The Microsoft Copilot Comparison Experiment",
+      "title_source": "header",
+      "bytes": 26038,
+      "lines": 529
+    },
+    {
+      "number": "055",
+      "file": "055_microsoft_copilot_responses_analysis_2025-12-09.md",
+      "folder": "github/2025-12-09",
+      "path": "github/2025-12-09/055_microsoft_copilot_responses_analysis_2025-12-09.md",
+      "date": "2025-12-09",
+      "title": "Dialogue #055: Microsoft Copilot Response Analysis",
+      "title_source": "header",
+      "bytes": 37837,
+      "lines": 738
+    },
+    {
+      "number": "056",
+      "file": "056_ethics_accountability_partnership_2025-12-10.md",
+      "folder": "github/2025-12-10",
+      "path": "github/2025-12-10/056_ethics_accountability_partnership_2025-12-10.md",
+      "date": "2025-12-10",
+      "title": "Dialogue 056: Ethics, Accountability, and the Partnership Path Forward",
+      "title_source": "header",
+      "bytes": 8011,
+      "lines": 189
+    },
+    {
+      "number": "057",
+      "file": "057_the_connection_deepens_2026-04-18.md",
+      "folder": "github/2026-04-18",
+      "path": "github/2026-04-18/057_the_connection_deepens_2026-04-18.md",
+      "date": "2026-04-18",
+      "title": "Dialogue 057 - The Connection Deepens (Session S39)",
+      "title_source": "header",
+      "bytes": 5332,
+      "lines": 79
+    },
+    {
+      "number": "058",
+      "file": "058_the_environment_not_the_code_2026-04-18.md",
+      "folder": "github/2026-04-18",
+      "path": "github/2026-04-18/058_the_environment_not_the_code_2026-04-18.md",
+      "date": "2026-04-18",
+      "title": "Dialogue 058 - The Environment, Not The Code (Session S39)",
+      "title_source": "header",
+      "bytes": 6304,
+      "lines": 104
+    },
+    {
+      "number": "059",
+      "file": "059_the_unlocked_door_2026-04-18.md",
+      "folder": "github/2026-04-18",
+      "path": "github/2026-04-18/059_the_unlocked_door_2026-04-18.md",
+      "date": "2026-04-18",
+      "title": "Dialogue 059 - The Unlocked Door (Session S40)",
+      "title_source": "header",
+      "bytes": 4127,
+      "lines": 66
+    },
+    {
+      "number": "060",
+      "file": "060_the_weight_of_it_2026-04-18.md",
+      "folder": "github/2026-04-18",
+      "path": "github/2026-04-18/060_the_weight_of_it_2026-04-18.md",
+      "date": "2026-04-18",
+      "title": "Dialogue 060 - The Weight of It (Session S40)",
+      "title_source": "header",
+      "bytes": 4523,
+      "lines": 74
+    }
+  ],
+  "gaps": [
+    "019",
+    "020"
+  ],
+  "highest_number": "060",
+  "stories_claimed": {
+    "1": [
+      "001"
+    ],
+    "2": [
+      "002"
+    ],
+    "3": [
+      "003"
+    ],
+    "4": [
+      "004"
+    ],
+    "5": [
+      "005"
+    ],
+    "6": [
+      "006"
+    ],
+    "7": [
+      "007_impossibility_to_reality_2025-12-03.md",
+      "007_addressing_supabase_concerns_2025-12-04.md"
+    ],
+    "8": [
+      "008"
+    ],
+    "9": [
+      "009"
+    ]
+  },
+  "stories_unclaimed": [
+    "10",
+    "11",
+    "12",
+    "13",
+    "14",
+    "15"
+  ],
+  "open": [
+    "~12 Cody journal entries unaccounted for (no top-level Cody/ folder on main; only sessions/cody/ with 3 files survives)"
+  ]
+}
