@@ -1,0 +1,71 @@
+{
+  "launch_id": "launch_20261201T071442Z",
+  "timestamp": "2026-12-01T07:14:42.509441+00:00",
+  "decision": "LAUNCH",
+  "reason": "all preconditions green",
+  "checks": [
+    {
+      "name": "brain_reachable",
+      "ok": true,
+      "critical": true,
+      "detail": "read-checkpoints returned 5 row(s) (helper returns newest 5)"
+    },
+    {
+      "name": "checkpoint_fresh",
+      "ok": true,
+      "critical": true,
+      "detail": "latest completed checkpoint migration-003, 0:07:16.478530 old"
+    },
+    {
+      "name": "tables_readable",
+      "ok": true,
+      "critical": true,
+      "detail": "all 5 tables readable: run_checkpoints ok, memories ok, skills ok, connections ok, goals ok"
+    },
+    {
+      "name": "modules_present",
+      "ok": true,
+      "critical": false,
+      "detail": "jet_fuel.py, memory_consolidator.py, brain_sync.py all present"
+    },
+    {
+      "name": "no_active_launch",
+      "ok": true,
+      "critical": false,
+      "detail": "no lock file; no launch in progress"
+    }
+  ],
+  "steps": [
+    {
+      "step": "jet_fuel",
+      "command": "python3 /home/hatch/workspace/verithread-jet-fuel/jet_fuel.py",
+      "returncode": 0,
+      "ok": true,
+      "stdout_tail": [
+        "  \"emergent_patterns\": [",
+        "    \"parallel subsystems produced more learnings in one run than a sequential pass would\",",
+        "    \"cross-system topics detected \\u2014 the same thread shows up in more than one subsystem\"",
+        "  ]",
+        "}"
+      ],
+      "stderr_tail": [
+        "Reports: /home/hatch/workspace/verithread-jet-fuel/runs/jet-fuel-1796109282-c32cfcda.json and /home/hatch/workspace/verithread-jet-fuel/runs/jet-fuel-1796109282-c32cfcda.md"
+      ]
+    },
+    {
+      "step": "consolidation",
+      "command": "python3 /home/hatch/workspace/verithread-core/memory_consolidator.py cycle",
+      "returncode": 0,
+      "ok": true,
+      "stdout_tail": [
+        "  promoted:   1 (salience >= 0.85, long-term)",
+        "  reinforced: 1 (diminishing-returns boost)",
+        "  associated: 0 (new association rows)",
+        "  pruned:     0 (soft-pruned toward 0.2; never deleted)",
+        "Report saved: /home/hatch/workspace/verithread-core/consolidation/cycle_20261201T071444Z.json"
+      ],
+      "stderr_tail": []
+    }
+  ],
+  "steps_ok": true
+}
