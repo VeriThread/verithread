@@ -1,0 +1,74 @@
+{
+  "run_id": "jet-fuel-1796107432-d912a37d",
+  "mode": "JET FUEL MODE \u2014 Verithread",
+  "started_at": "2026-12-01T06:43:52.872467+00:00",
+  "ended_at": "2026-12-01T06:43:53.915400+00:00",
+  "duration_seconds": 1.04,
+  "subsystems": {
+    "env": {
+      "status": "running",
+      "learnings": [
+        "Supabase connector doc present: True",
+        "Supabase helper present: True",
+        "GitHub browser route proven (continuity doc bc7d249, backup e69158f)"
+      ],
+      "score": 1.0
+    },
+    "memory": {
+      "status": "running",
+      "learnings": [
+        "MEMORY.md is 22124 bytes, 58 lines",
+        "open threads named in memory: 3 markers",
+        "Migration 002 (memories/skills/connections/goals tables) still planned, not built",
+        "Supabase secret key rotation still unverified"
+      ],
+      "score": 1.0
+    },
+    "continuity": {
+      "status": "running",
+      "learnings": [
+        "backup/continuity commit e69158f recorded in memory",
+        "backup/continuity commit fb07b46 recorded in memory",
+        "backup/continuity commit dd71797 recorded in memory",
+        "backup/continuity commit bc7d249 recorded in memory",
+        "fresh-chat boot test steps 1-5 passed, same account only"
+      ],
+      "score": 1.0
+    },
+    "repo": {
+      "status": "running",
+      "learnings": [
+        "repo VeriThread/verithread live, default branch main",
+        "repo created 2026-12-01, pushed 2026-12-01"
+      ],
+      "score": 1.0
+    },
+    "prize_watch": {
+      "status": "running",
+      "learnings": [
+        "Aoi prize 0.777 BTC at 14zMkTga\u2026: balance 77700000 sats, UNSPENT",
+        "BLM prize 0.20107284 BTC at 1KfZGvwZ\u2026: balance 20107284 sats, UNSPENT"
+      ],
+      "score": 1.0
+    },
+    "brain": {
+      "status": "running",
+      "learnings": [
+        "brain reachable: 4 checkpoint row(s), 4 completed",
+        "latest completed checkpoint: verithread-boot (boot-test-2026-12-01)"
+      ],
+      "score": 1.0
+    }
+  },
+  "total_learnings": 18,
+  "cross_system_insights": [
+    "'Supabase' appears in 2 subsystems: env, memory",
+    "'backup' appears in 2 subsystems: continuity, env",
+    "'boot' appears in 2 subsystems: brain, continuity",
+    "brain + continuity: a completed checkpoint now exists, so the next boot can resume from it"
+  ],
+  "emergent_patterns": [
+    "parallel subsystems produced more learnings in one run than a sequential pass would",
+    "cross-system topics detected \u2014 the same thread shows up in more than one subsystem"
+  ]
+}
