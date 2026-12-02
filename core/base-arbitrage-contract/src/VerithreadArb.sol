@@ -99,7 +99,6 @@ interface ISwapRouter {
         address tokenOut;
         uint24 fee;
         address recipient;
-        uint256 deadline;
         uint256 amountIn;
         uint256 amountOutMinimum;
         uint160 sqrtPriceLimitX96;
@@ -324,7 +323,6 @@ contract VerithreadArb is IFlashLoanSimpleReceiver {
                 tokenOut: route.tokenMid,
                 fee: route.feeLeg1,
                 recipient: address(this),
-                deadline: route.deadline,
                 amountIn: amount,
                 amountOutMinimum: route.amountOutMinLeg1,
                 sqrtPriceLimitX96: 0
@@ -339,7 +337,6 @@ contract VerithreadArb is IFlashLoanSimpleReceiver {
                 tokenOut: asset,
                 fee: route.feeLeg2,
                 recipient: address(this),
-                deadline: route.deadline,
                 amountIn: amountOut1,
                 amountOutMinimum: route.amountOutMinLeg2,
                 sqrtPriceLimitX96: 0
