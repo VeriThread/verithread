@@ -104,13 +104,54 @@ enqueue -> policy-check -> idempotency key -> cost gate
   cap, slippage within limit, consecutive-revert breaker (< 3), and
   per-trade approval present when `REQUIRE_APPROVAL_FOR_LIVE` (the approved
   idempotency key must be listed in the policy's
-  `approved_idempotency_keys`).
+  `approved_idempotency_keys`), and daily loss cap not reached (today's
+  accumulated realized loss below `daily_loss_cap_usd`).
 - **Fail-closed:** if the policy store is missing or unreadable, or no
   policy applies, the decision is **dry-run and never broadcasts**.
 - **Revert-on-loss, twice:** off-chain, the executor only submits when the
   simulated net clears the minimum profit after ALL costs; on-chain, the
   contract's `_settle` reverts if the balance does not clear
   residual + amount owed + minProfit.
+
+## Daily loss cap (Stage 1 gate (d))
+
+The policy key `daily_loss_cap_usd` is now **enforced**, not just
+configured. It was the one gap in the Stage 1 (d) verification
+(`dryrun-cap-killswitch-2026-12-01.md` §2): the field existed, but
+nothing checked it.
+
+- **Accumulator:** `~/workspace/verithread-core/live-executor/daily_loss.jsonl`
+  (JSONL, same shape as the ledger), keyed by UTC date. One line per
+  realized outcome: `date`, `ts`, `idempotency_key`, `net_usd`
+  (negative when the trade lost money), `source`. A reverted trade
+  records its realized loss as the gas burned; a settled trade records
+  its actual profit/loss.
+- **How it gets fed:** the executor cannot know a trade's realized net
+  at submit time (it is only known from the bundler receipt, after the
+  fact), so `record_realized_outcome(net_usd, idempotency_key)` is
+  called by the operator / settlement step after a broadcast trade
+  settles — never by `broadcast()` itself. Each entry carries the
+  idempotency key so it can be joined back to the ledger's broadcast
+  record. The ledger's `netProfitUsd` is a *simulated* net and is never
+  used as a realized loss.
+- **The check** (`policy_check`, check 10, after the per-trade
+  approval check): today's accumulated realized loss must be below
+  `daily_loss_cap_usd`, or the trade is refused (dry-run, miss reason
+  `policy`). At or above the cap blocks; below it allows. The default
+  cap is **$0, which means no trading until the operator sets a
+  positive cap** — any policy that lifts `dry_run` must also set a
+  positive `daily_loss_cap_usd`, or every trade is refused.
+- **Fail-closed:** a missing accumulator file means nothing was lost
+  yet ($0, allowed). An unreadable or corrupt accumulator (bad JSON,
+  wrong shape, missing date, non-numeric net) blocks every trade
+  (dry-run, fail-safe). A missing or non-numeric cap is treated as $0.
+- **Visibility:** `status` prints `realized loss today` next to the cap
+  (or `UNREADABLE` with the reason, when the accumulator cannot be read).
+
+This closes Stage 1 gate (d) item 1 (the Stage 3 prerequisite). The
+`status` and `dry-run` commands are unchanged; the per-trade spend cap,
+the DRY_RUN guarantee, the kill switch, and the broadcast gating are
+unchanged.
 
 ## Stage flag — broadcast is not a toggle
 

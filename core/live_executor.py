@@ -236,6 +236,7 @@ USER_AGENT = "Verithread-live-executor/1.0 (dry-run first, no key)"
 # live-executor/reports/ is the committed copy — see README).
 DEFAULT_REPORT_DIR = os.path.expanduser("~/workspace/verithread-core/live-executor/reports")
 DEFAULT_LEDGER_PATH = os.path.expanduser("~/workspace/verithread-core/live-executor/ledger.jsonl")
+DEFAULT_DAILY_LOSS_PATH = os.path.expanduser("~/workspace/verithread-core/live-executor/daily_loss.jsonl")
 DEFAULT_QUEUE_PATH = os.path.expanduser("~/workspace/verithread-core/live-executor/queue.jsonl")
 DEFAULT_POLICY_PATH = os.path.expanduser("~/workspace/verithread-core/live-executor/policy.json")
 
@@ -841,7 +842,8 @@ def enqueue(candidate: dict, queue_path: str = DEFAULT_QUEUE_PATH):
 
 
 def policy_check(candidate: dict, sim: dict, policy, policy_source: str,
-                 consecutive_reverts: int = 0):
+                 consecutive_reverts: int = 0,
+                 daily_loss_path: str = DEFAULT_DAILY_LOSS_PATH):
     """Check a candidate against the guardrail policy.
 
     Returns (allowed, reason). `allowed` is True ONLY when every check
@@ -855,7 +857,12 @@ def policy_check(candidate: dict, sim: dict, policy, policy_source: str,
       6. gas price within the cap;
       7. slippage within the limit;
       8. consecutive-revert breaker not tripped;
-      9. per-trade approval present (when require_approval_for_live).
+      9. per-trade approval present (when require_approval_for_live);
+     10. daily loss cap not reached: today's accumulated realized
+         loss (from the daily-loss accumulator) must be below
+         daily_loss_cap_usd. A missing or non-numeric cap is treated
+         as $0 (no trading until set). An unreadable or corrupt
+         accumulator fails closed.
     """
     if policy is None:
         return False, f"policy store {policy_source} — fail-safe dry-run"
@@ -882,6 +889,20 @@ def policy_check(candidate: dict, sim: dict, policy, policy_source: str,
         if candidate.get("idempotency_key") not in approved:
             return False, ("no per-trade approval for this idempotency "
                            "key (REQUIRE_APPROVAL_FOR_LIVE)")
+    # 10. Daily loss cap (Stage 1 gate (d)). Today's accumulated
+    # realized loss must be below the cap. The default cap is $0, so
+    # no trading happens until the operator sets a positive cap.
+    cap = policy.get("daily_loss_cap_usd", DEFAULT_DAILY_LOSS_CAP_USD)
+    if not isinstance(cap, (int, float)) or isinstance(cap, bool):
+        return False, ("daily_loss_cap_usd is missing or not a number — "
+                       "fail-safe dry-run")
+    loss_today, loss_error = daily_loss_today(daily_loss_path)
+    if loss_error is not None:
+        return False, (f"daily-loss accumulator {loss_error} — "
+                       "fail-safe dry-run")
+    if loss_today >= cap:
+        return False, (f"daily loss cap reached: realized loss today "
+                       f"${loss_today} >= cap ${cap}")
     return True, "all policy checks passed"
 
 
@@ -1254,7 +1275,8 @@ def get_user_operation_receipt(bundler_url: str, user_op_hash: str):
 # ---------------------------------------------------------------------------
 def decide(candidate: dict, sim: dict, dry_run_result: dict,
            policy, policy_source: str, authorization=None,
-           consecutive_reverts: int = 0):
+           consecutive_reverts: int = 0,
+           daily_loss_path: str = DEFAULT_DAILY_LOSS_PATH):
     """Run the governance chokepoint for one candidate and return the
     decision record.
 
@@ -1272,7 +1294,7 @@ def decide(candidate: dict, sim: dict, dry_run_result: dict,
     candidate = dict(candidate)
     candidate["idempotency_key"] = key
     allowed, reason = policy_check(candidate, sim, policy, policy_source,
-                                   consecutive_reverts)
+                                   consecutive_reverts, daily_loss_path)
     decision = {
         "decision": "dry-run",
         "reason": reason,
@@ -1321,7 +1343,8 @@ def decide(candidate: dict, sim: dict, dry_run_result: dict,
 
 def broadcast(candidate: dict, sim: dict, dry_run_result: dict,
               authorization: Stage3Authorization, signed_user_op: dict,
-              policy, policy_source: str, consecutive_reverts: int = 0):
+              policy, policy_source: str, consecutive_reverts: int = 0,
+              daily_loss_path: str = DEFAULT_DAILY_LOSS_PATH):
     """Broadcast a PRE-SIGNED UserOperation for an authorized candidate.
 
     This is the ONLY broadcast path. It re-runs the full chokepoint
@@ -1332,7 +1355,8 @@ def broadcast(candidate: dict, sim: dict, dry_run_result: dict,
     Returns (user_op_hash, decision_record).
     """
     decision = decide(candidate, sim, dry_run_result, policy,
-                      policy_source, authorization, consecutive_reverts)
+                      policy_source, authorization, consecutive_reverts,
+                      daily_loss_path)
     if decision["decision"] != "authorized":
         raise NotAuthorized(
             f"broadcast refused: {decision['reason']}")
@@ -1411,6 +1435,91 @@ def append_ledger(entry: dict, ledger_path: str = DEFAULT_LEDGER_PATH):
         f.write(json.dumps(entry) + "\n")
 
 
+# ---------------------------------------------------------------------------
+# Daily-loss accumulator (live plan §5 / Stage 1 gate (d)).
+#
+# The ledger's netProfitUsd is a SIMULATED net — it is not a realized
+# loss, and a reverted trade's realized loss is the gas it burned, which
+# the ledger never records. So the accumulator is a separate JSONL file
+# (same shape as the ledger), keyed by UTC date, fed by realized
+# outcomes. The executor cannot know a trade's realized net at submit
+# time (it is only known from the bundler receipt, after the fact), so
+# record_realized_outcome() is called by the operator / settlement step
+# after a broadcast trade settles — never by broadcast() itself. Each
+# entry carries the idempotency key so it can be joined back to the
+# ledger's broadcast record.
+# ---------------------------------------------------------------------------
+def _utc_today():
+    """Today's UTC date as an ISO string (the accumulator's day key)."""
+    return datetime.now(timezone.utc).date().isoformat()
+
+
+def record_realized_outcome(net_usd: float, idempotency_key: str,
+                            source: str = "broadcast",
+                            daily_loss_path: str = DEFAULT_DAILY_LOSS_PATH,
+                            ts: str = None):
+    """Append one realized outcome to the daily-loss accumulator.
+
+    `net_usd` is the trade's REALIZED net in USD — negative when the
+    trade lost money. A reverted trade records its realized loss as
+    the gas burned (a negative net); a settled trade records its
+    actual profit/loss. Returns the entry written.
+    """
+    entry = {
+        "date": _utc_today(),
+        "ts": ts or datetime.now(timezone.utc).isoformat(),
+        "idempotency_key": idempotency_key,
+        "net_usd": net_usd,
+        "source": source,
+    }
+    os.makedirs(os.path.dirname(daily_loss_path), exist_ok=True)
+    with open(daily_loss_path, "a") as f:
+        f.write(json.dumps(entry) + "\n")
+    return entry
+
+
+def daily_loss_today(daily_loss_path: str = DEFAULT_DAILY_LOSS_PATH,
+                     date: str = None):
+    """Sum today's realized losses from the daily-loss accumulator.
+
+    Returns (loss_usd, error). `loss_usd` is the total realized loss
+    for the UTC `date` (a positive number; 0.0 when nothing was lost).
+    `error` is None on success. A missing accumulator file means
+    nothing was lost yet (0.0, None). Any other read failure, or a
+    corrupt line (bad JSON, wrong shape, missing date, non-numeric
+    net), is an error — the caller MUST fail closed on it.
+    """
+    date = date or _utc_today()
+    loss = 0.0
+    try:
+        with open(daily_loss_path) as f:
+            for line in f:
+                line = line.strip()
+                if not line:
+                    continue
+                try:
+                    entry = json.loads(line)
+                except json.JSONDecodeError as e:
+                    return 0.0, f"corrupt accumulator line ({e})"
+                if not isinstance(entry, dict):
+                    return 0.0, "corrupt accumulator line (not an object)"
+                if not isinstance(entry.get("date"), str):
+                    return 0.0, "corrupt accumulator line (date missing)"
+                net = entry.get("net_usd")
+                if not isinstance(net, (int, float)) or isinstance(net, bool):
+                    return 0.0, ("corrupt accumulator line (net_usd "
+                                  "missing or not a number)")
+                if entry["date"] != date:
+                    continue
+                if net < 0:
+                    loss += -net
+    except FileNotFoundError:
+        return 0.0, None
+    except OSError as e:
+        return 0.0, f"accumulator unreadable ({type(e).__name__}: {e})"
+    return round(loss, 4), None
+
+
 def run_summary(records):
     """Per-run summary over the decision records."""
     if not records:
@@ -1457,7 +1566,8 @@ def evaluate_candidate(spread_bps: float, size_usd: float, chain: str,
                        eth_price_usd: float, rpc_url: str = None,
                        block_number=None, policy=None,
                        policy_source: str = None,
-                       authorization=None, consecutive_reverts: int = 0):
+                       authorization=None, consecutive_reverts: int = 0,
+                       daily_loss_path: str = DEFAULT_DAILY_LOSS_PATH):
     """Evaluate one candidate end to end (dry-run by default).
 
     Returns (record, decision, sim, dry_run_result). The record is
@@ -1515,7 +1625,7 @@ def evaluate_candidate(spread_bps: float, size_usd: float, chain: str,
         "route_label": f"{asset}->{token_mid}->{asset}",
     }
     decision = decide(candidate, sim, dry, policy, policy_source,
-                      authorization, consecutive_reverts)
+                      authorization, consecutive_reverts, daily_loss_path)
     record = build_record(candidate, sim, dry, decision, block_number,
                           CHAIN_IDS[chain], contract_address, policy_source)
     return record, decision, sim, dry
@@ -1599,6 +1709,12 @@ def main(argv):
             print(f"  min_profit_usd: ${policy.get('min_profit_usd')} | "
                   f"max_trade_size_usd: ${policy.get('max_trade_size_usd')} | "
                   f"daily_loss_cap_usd: ${policy.get('daily_loss_cap_usd')}")
+            loss_today, loss_error = daily_loss_today()
+            if loss_error is not None:
+                print(f"  realized loss today: UNREADABLE ({loss_error}) — "
+                      f"trading is blocked until the accumulator is fixed")
+            else:
+                print(f"  realized loss today: ${loss_today}")
         print(f"  contract: NOT DEPLOYED (no Sepolia or mainnet deployment "
               f"has happened; see VerithreadArb.sol header)")
         print(f"  CDP paymaster (Base): {CDP_PAYMASTER_BASE}")
