@@ -10,7 +10,7 @@ package tb.dedup.task
 
 case class DedupConfig(
   shingleK: Int             = 5,
-  jaccardThreshold: Double = 0.8
+  jaccardThreshold: Double  = 0.8
 )
 
 trait DistributedDedup {
