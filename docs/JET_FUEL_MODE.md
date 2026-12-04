@@ -28,9 +28,9 @@ Core ideas:
 ## How to activate (in TheWarden)
 
 ```bash
-npm run jet-fuel                    # 5 minutes (default)
-npm run jet-fuel -- --duration=30    # 30 minutes
-npm run jet-fuel -- --duration=120   # 2 hours
+npm run jet-fuel                          # 5 minutes (default)
+npm run jet-fuel -- --duration=30         # 30 minutes
+npm run jet-fuel -- --duration=120        # 2 hours
 ```
 
 Output is saved to `.memory/jet-fuel/<session-id>/`: `execution.log`,
@@ -47,7 +47,7 @@ Output is saved to `.memory/jet-fuel/<session-id>/`: `execution.log`,
   2 cross-system insights. Treat them as simulation results, not measured
   real parallel execution.
 
-## How it maps to Muse/ Verithread work
+## How it maps to Muse / Verithread work
 
 - Muse's equivalent of jet fuel is parallel subagents: several workers at
   once, coordinated, with a shared memory (the brain) carrying learnings
