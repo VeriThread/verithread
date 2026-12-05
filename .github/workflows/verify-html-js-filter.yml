@@ -1,0 +1,165 @@
+# Verify html-js-filter — official Terminal-Bench verifier on a free GitHub-hosted runner.
+#
+# Staging copy. When reviewed, this file belongs at
+# .github/workflows/verify-html-js-filter.yml in VeriThread/verithread.
+#
+# What it does: downloads the 9 upstream task files from the public
+# Hugging Face dataset (harborframework/terminal-bench) at runtime,
+# verifies their byte sizes, builds the env and verifier images, and runs
+# the official verifier (rewardkit) against the repo's filter.py.
+# It never commits the upstream files and never prints test contents:
+# the verifier's full output goes to a log file that is uploaded as an
+# artifact, and only the summary (counts, check names, reward) is printed.
+name: Verify html-js-filter
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  verify:
+    name: Run official html-js-filter verifier
+    runs-on: ubuntu-latest
+    timeout-minutes: 180
+
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+
+      - name: Download upstream task files from Hugging Face
+        run: |
+          set -euo pipefail
+          mkdir -p hf-tests hf-env
+          base="https://huggingface.co/datasets/harborframework/terminal-bench/resolve/main/tasks/html-js-filter"
+          curl -fsSL "$base/tests/checks.py" -o hf-tests/checks.py
+          curl -fsSL "$base/tests/test.sh" -o hf-tests/test.sh
+          curl -fsSL "$base/tests/reward.toml" -o hf-tests/reward.toml
+          curl -fsSL "$base/tests/Dockerfile" -o hf-tests/Dockerfile
+          curl -fsSL "$base/tests/pyproject.toml" -o hf-tests/pyproject.toml
+          curl -fsSL "$base/tests/uv.lock" -o hf-tests/uv.lock
+          curl -fsSL "$base/environment/Dockerfile" -o hf-env/Dockerfile
+          curl -fsSL "$base/environment/pyproject.toml" -o hf-env/pyproject.toml
+          curl -fsSL "$base/environment/uv.lock" -o hf-env/uv.lock
+          echo "Downloaded 9 upstream files."
+
+      - name: Verify downloaded file sizes
+        run: |
+          set -euo pipefail
+          declare -A expected=(
+            [hf-tests/checks.py]=26584
+            [hf-tests/test.sh]=1566
+            [hf-tests/reward.toml]=100
+            [hf-tests/Dockerfile]=2272
+            [hf-tests/pyproject.toml]=399
+            [hf-tests/uv.lock]=151248
+            [hf-env/Dockerfile]=878
+            [hf-env/pyproject.toml]=154
+            [hf-env/uv.lock]=8700
+          )
+          for f in "${!expected[@]}"; do
+            actual="$(stat -c%s "$f")"
+            if [ "$actual" != "${expected[$f]}" ]; then
+              echo "::error::Size mismatch for $f: expected ${expected[$f]} bytes, got $actual"
+              exit 1
+            fi
+          done
+          echo "All 9 upstream files verified by byte size."
+
+      - name: Build environment image
+        run: docker build -t hjf-env hf-env
+
+      - name: Build verifier image
+        run: docker build -t hjf-verifier hf-tests
+
+      - name: Show disk and image sizes
+        run: |
+          df -h
+          docker images
+
+      - name: Run official verifier
+        run: |
+          set +e
+          mkdir -p verifier-out
+          docker run --rm \
+            -w /tmp/verifier-out \
+            -v "${{ github.workspace }}/terminal-bench-solving/html-js-filter/filter.py:/app/filter.py:ro" \
+            -v "${{ github.workspace }}/verifier-out:/tmp/verifier-out" \
+            hjf-verifier bash /tests/test.sh > verifier-output.log 2>&1
+          echo "$?" > verifier-exit-code.txt
+          set -e
+          echo "Verifier container exit code: $(cat verifier-exit-code.txt)"
+
+      - name: Print verifier summary only
+        if: always()
+        run: |
+          python3 - <<'PY'
+          import re
+          import sys
+          from pathlib import Path
+
+          # Prints ONLY the summary: counts, check names with verdicts, reward.
+          # Never prints raw log lines (the log may contain verifier payload text).
+          log = Path("verifier-output.log").read_text(errors="replace")
+          exit_code = Path("verifier-exit-code.txt").read_text().strip()
+
+          reward = None
+          m = re.search(r"reward\s*[:=]?\s+([0-9]+(?:\.[0-9]+)?)", log, re.IGNORECASE)
+          if m:
+              reward = m.group(1)
+
+          total = passed = failed = None
+          m = re.search(
+              r"tests?\s*[:=]?\s*(\d+)\s*,?\s*passed\s*[:=]?\s*(\d+)\s*,?\s*failed\s*[:=]?\s*(\d+)",
+              log,
+              re.IGNORECASE,
+          )
+          if m:
+              total, passed, failed = m.groups()
+          else:
+              m = re.search(r"(\d+)\s+passed.*?(\d+)\s+failed", log, re.IGNORECASE | re.DOTALL)
+              if m:
+                  passed, failed = m.groups()
+
+          checks = ["clean_html_unchanged", "filter_blocks_xss"]
+          verdicts = {}
+          for name in checks:
+              verdict = "unknown"
+              for line in log.splitlines():
+                  if name in line:
+                      low = line.lower()
+                      if "fail" in low:
+                          verdict = "FAILED"
+                          break
+                      if "pass" in low:
+                          verdict = "PASSED"
+                          break
+              verdicts[name] = verdict
+
+          print("html-js-filter verifier summary")
+          if total is not None:
+              print(f"tests: {total}, passed: {passed}, failed: {failed}")
+          elif passed is not None:
+              print(f"passed: {passed}, failed: {failed} (total not found)")
+          else:
+              print("tests: summary line not found in verifier output")
+          for name in checks:
+              print(f"{name}: {verdicts[name]}")
+          print(f"reward: {reward if reward is not None else 'not found'}")
+          print(f"verifier exit code: {exit_code}")
+
+          ok = reward in ("1", "1.0") and total is not None
+          sys.exit(0 if ok else 1)
+          PY
+
+      - name: Upload verifier output as artifact
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: html-js-filter-verifier-output
+          path: |
+            verifier-output.log
+            verifier-out/
+          if-no-files-found: warn
+          retention-days: 30
