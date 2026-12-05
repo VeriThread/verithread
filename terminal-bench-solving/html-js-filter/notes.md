@@ -124,6 +124,25 @@ survives unchanged.
   Sandbox left STOPPED (disk-only billing, filesystem kept, env
   image cached). Next: retry the pull later, or re-verify in the
   Codespace where both images built cleanly the first time.
+- **Daytona VM re-verify: BLOCKED before it started — no VM sandbox
+  exists, so no verifier result.** Taylor's call was to go straight
+  to a Linux VM sandbox (daytona-vm-large, 4 CPU / 8 GB / 10 GB) to
+  test whether the VM's network path to Microsoft's registry differs
+  from the container's. The API refused every VM snapshot: "Snapshot
+  daytona-vm-large is not available in region us" and the same in
+  eu; daytona-vm-medium, daytona-vm-small and daytona-vm all "not
+  available in region us" (all four VM snapshots are ACTIVE in the
+  snapshot list, but unavailable to this org in both regions). The
+  fallback — creating a custom LINUX_VM snapshot from ubuntu:22.04
+  via the SDK — failed with "Access denied": the registered key is
+  sandbox-scoped (write/delete sandboxes only) and cannot create
+  snapshots. No VM sandbox was created, nothing to stop, and the MCR
+  pull question is still unanswered on the VM path. The VM route
+  needs either a key with snapshot permissions (dashboard Keys page)
+  or an org/plan change; until then the re-verify options are retry
+  the MCR pull on the container sandbox, or run it in the Codespace
+  "ubiquitous tribble" where both images built cleanly the first
+  time.
 
 ## Learnings
 
