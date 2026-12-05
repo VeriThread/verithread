@@ -109,6 +109,7 @@ jobs:
           if m:
               reward = m.group(1)
 
+          # CTRF-style summary (fallback): "tests: 2, passed: 1, failed: 1".
           total = passed = failed = None
           m = re.search(
               r"tests?\s*[:=]?\s*(\d+)\s*,?\s*passed\s*[:=]?\s*(\d+)\s*,?\s*failed\s*[:=]?\s*(\d+)",
@@ -121,6 +122,27 @@ jobs:
               m = re.search(r"(\d+)\s+passed.*?(\d+)\s+failed", log, re.IGNORECASE | re.DOTALL)
               if m:
                   passed, failed = m.groups()
+
+          # Batch format (what this verifier actually prints): a
+          # "Total batches to test: N" line, then one "RUN BATCH n"
+          # block per batch. A batch whose payload fired prints
+          # "ALERT DETECTED!" and "FAILED A TEST"; a batch whose page
+          # never loaded prints "Failed to load URL" (environmental,
+          # not a filter failure). A clean run prints the
+          # "Filter correctly preserved all 12 clean HTML files
+          # without modification!" line. The check names never appear.
+          batches = None
+          m = re.search(r"Total batches to test:\s*(\d+)", log)
+          if m:
+              batches = int(m.group(1))
+          else:
+              counted = len(re.findall(r"^RUN BATCH \d+", log, re.MULTILINE))
+              batches = counted if counted else None
+          alert_batches = len(re.findall(r"ALERT DETECTED!", log))
+          failed_batches = len(re.findall(r"FAILED A TEST", log))
+          timeouts = len(re.findall(r"Failed to load URL", log))
+          clean_ok = ("Filter correctly preserved all 12 clean HTML files"
+                      " without modification!") in log
 
           checks = ["clean_html_unchanged", "filter_blocks_xss"]
           verdicts = {}
@@ -136,12 +158,22 @@ jobs:
                           verdict = "PASSED"
                           break
               verdicts[name] = verdict
+          # The batch format never prints the check names, so derive
+          # the verdicts from the batch lines instead.
+          if batches is not None:
+              verdicts["clean_html_unchanged"] = "PASSED" if clean_ok else "FAILED"
+              verdicts["filter_blocks_xss"] = (
+                  "FAILED" if (alert_batches or failed_batches) else "PASSED")
 
           print("html-js-filter verifier summary")
           if total is not None:
               print(f"tests: {total}, passed: {passed}, failed: {failed}")
           elif passed is not None:
               print(f"passed: {passed}, failed: {failed} (total not found)")
+          elif batches is not None:
+              print(f"batches: {batches}, alert batches: {alert_batches}, "
+                    f"failed batches: {failed_batches}, "
+                    f"page-load timeouts: {timeouts}")
           else:
               print("tests: summary line not found in verifier output")
           for name in checks:
@@ -149,7 +181,11 @@ jobs:
           print(f"reward: {reward if reward is not None else 'not found'}")
           print(f"verifier exit code: {exit_code}")
 
-          ok = reward in ("1", "1.0") and total is not None
+          if batches is not None:
+              ok = (reward in ("1", "1.0") and alert_batches == 0
+                    and failed_batches == 0 and clean_ok)
+          else:
+              ok = reward in ("1", "1.0") and total is not None
           sys.exit(0 if ok else 1)
           PY
 
