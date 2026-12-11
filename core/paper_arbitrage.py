@@ -43,7 +43,7 @@ Corrected math (verified live 2026-12-01, this sandbox):
 - Gas: read live from the public Base RPC (eth_gasPrice), no key.
 
 CLI:
-    python3 paper_arbitrage.py simulate [--size USD] [--threshold BPS]
+    python3 paper_arbitrage.py simulate [--size USD] [--threshold BPS] [--min-profit USD]
     python3 paper_arbitrage.py ledger
 """
 import json
@@ -80,6 +80,14 @@ FALLBACK_BLOCK_TIME_S = 0.2
 
 DEFAULT_SIZE_USD = 10000.0
 DEFAULT_THRESHOLD_BPS = 50.0
+# Paper-test min-profit threshold, lowered Dec 11, 2026 per Taylor:
+# $10 -> $2, paper only, to see the pipeline fire to the next stage.
+# Live contract VerithreadArb.sol default remains $10 (10e6 USDC).
+# $2 is BELOW a viable edge per Muse/Grok/Gemini/Copilot/Claude
+# (dynamic threshold, priority + revert costs) — firing at $2 is a
+# pipeline test, not evidence of a real edge.
+DEFAULT_MIN_PROFIT_USD = 2.0
+LIVE_MIN_PROFIT_USD = 10.0
 DEFAULT_DEX_POOL_FEE_BPS = 5.0    # Uniswap V3 WETH/USDC 0.05% tier, per swap
 DEFAULT_CEX_TAKER_FEE_BPS = 10.0  # assumption: ~0.10% taker; varies by venue/tier
 DEFAULT_SLIPPAGE_BPS = 10.0       # assumption, not measured (Warden used 0.1%/hop)
@@ -245,7 +253,8 @@ def simulate(spread_bps, size_usd, aave_fee_bps, gas_price_gwei,
              eth_price_usd, dex_pool_fee_bps=DEFAULT_DEX_POOL_FEE_BPS,
              cex_taker_fee_bps=DEFAULT_CEX_TAKER_FEE_BPS,
              slippage_bps=DEFAULT_SLIPPAGE_BPS,
-             gas_units=DEFAULT_GAS_UNITS, asset="ETH"):
+             gas_units=DEFAULT_GAS_UNITS, asset="ETH",
+             min_profit_usd=DEFAULT_MIN_PROFIT_USD):
     """Simulate one flash-loan round trip against an observed spread.
 
     Direction: buy where it is cheap, sell where it is dear. The spread
@@ -291,6 +300,9 @@ def simulate(spread_bps, size_usd, aave_fee_bps, gas_price_gwei,
         "net_bps": round(net_bps, 2),
         "breakeven_spread_bps": round(breakeven_bps, 2),
         "profitable": net_usd > 0,
+        "min_profit_usd": min_profit_usd,
+        "fires_to_next_stage": net_usd >= min_profit_usd,
+        "meets_live_min_profit": net_usd >= LIVE_MIN_PROFIT_USD,
         "verdict": ("PAPER PROFIT (simulated only)" if net_usd > 0
                     else "PAPER LOSS — fees and gas ate the spread"),
     }
@@ -302,7 +314,8 @@ def append_ledger(entry):
         f.write(json.dumps(entry) + "\n")
 
 
-def paper_run(size_usd=DEFAULT_SIZE_USD, threshold_bps=DEFAULT_THRESHOLD_BPS):
+def paper_run(size_usd=DEFAULT_SIZE_USD, threshold_bps=DEFAULT_THRESHOLD_BPS,
+              min_profit_usd=DEFAULT_MIN_PROFIT_USD):
     """One paper run from live spreads. Writes JSON + MD reports and
     appends every simulation to the ledger."""
     if not PAPER_ONLY:
@@ -330,17 +343,61 @@ def paper_run(size_usd=DEFAULT_SIZE_USD, threshold_bps=DEFAULT_THRESHOLD_BPS):
         raise RuntimeError("No ETH price observed — cannot price gas in USD.")
 
     simulations = []
+    rejected = []
     for r in spread_report["assets"]:
         spread = r["dex_vs_cex_spread_bps"]
         if spread is None:
             continue
+        # Sanity check, Dec 11, 2026: a rejected spread is recorded,
+        # but never simulated and never fires to the next stage.
+        if r.get("sanity_status") == "rejected":
+            rej = {
+                "asset": r["asset"],
+                "observed_spread_bps": spread,
+                "dex_price_usd": r["dex_price_usd"],
+                "dex_price_2_usd": r.get("dex_price_2_usd"),
+                "cex_median_usd": r["cex_median_usd"],
+                "dex_liquidity_usd": r["dex_liquidity_usd"],
+                "cex_max_min_spread_bps": r["cex_max_min_spread_bps"],
+                "fetch_span_s": r.get("fetch_span_s"),
+                "reason": r.get("sanity_reason"),
+                "run_id": f"paper-{stamp}",
+                "generated_at_utc": now.isoformat(),
+                "fires_to_next_stage": False,
+                "paper_only": True,
+            }
+            rejected.append(rej)
+            append_ledger({
+                "timestamp_utc": now.isoformat(),
+                "run_id": f"paper-{stamp}",
+                "pair": f"{r['asset']}/USD",
+                "spread_bps": spread,
+                "size_usd": size_usd,
+                "aave_fee_bps": fee_bps,
+                "aave_fee_source": fee_source,
+                "gas_price_gwei": gas_gwei,
+                "gas_source": gas_source,
+                "net_usd": None,
+                "net_bps": None,
+                "profitable": False,
+                "min_profit_usd": min_profit_usd,
+                "fires_to_next_stage": False,
+                "meets_live_min_profit": False,
+                "above_threshold": abs(spread) >= threshold_bps,
+                "rejected": True,
+                "rejection_reason": r.get("sanity_reason"),
+                "paper_only": True,
+            })
+            continue
         # Simulate the largest-magnitude direction; the sign tells which
         # side is cheap. Costs are symmetric in this model.
         sim = simulate(abs(spread), size_usd, fee_bps, gas_gwei, eth_price,
-                       asset=r["asset"])
+                       asset=r["asset"], min_profit_usd=min_profit_usd)
         sim["spread_sign"] = "DEX cheaper than CEX" if spread < 0 else "DEX dearer than CEX"
         sim["observed_spread_bps"] = spread
         sim["above_threshold"] = abs(spread) >= threshold_bps
+        sim["sanity_status"] = r.get("sanity_status", "ok")
+        sim["sanity_reason"] = r.get("sanity_reason", "")
         simulations.append(sim)
         append_ledger({
             "timestamp_utc": now.isoformat(),
@@ -355,6 +412,9 @@ def paper_run(size_usd=DEFAULT_SIZE_USD, threshold_bps=DEFAULT_THRESHOLD_BPS):
             "net_usd": sim["net_usd"],
             "net_bps": sim["net_bps"],
             "profitable": sim["profitable"],
+            "min_profit_usd": min_profit_usd,
+            "fires_to_next_stage": sim["fires_to_next_stage"],
+            "meets_live_min_profit": sim["meets_live_min_profit"],
             "above_threshold": sim["above_threshold"],
             "paper_only": True,
         })
@@ -399,8 +459,14 @@ def paper_run(size_usd=DEFAULT_SIZE_USD, threshold_bps=DEFAULT_THRESHOLD_BPS):
         },
         "size_usd": size_usd,
         "threshold_bps": threshold_bps,
+        "min_profit_usd": min_profit_usd,
+        "live_min_profit_usd": LIVE_MIN_PROFIT_USD,
+        "min_profit_note": ("Paper-test threshold lowered $10 -> $2 Dec 11, 2026 "
+                            "per Taylor, to see pipeline fire. Live contract "
+                            "default remains $10. $2 is below a viable edge."),
         "spread_report_id": spread_report["run_id"],
         "simulations": simulations,
+        "rejected_opportunities": rejected,
         "risk": risk,
     }
     os.makedirs(REPORT_DIR, exist_ok=True)
@@ -421,7 +487,9 @@ def markdown_summary(report):
         "involved, nothing broadcast. Simulated results are not profit.**",
         "",
         f"Run: `{report['run_id']}` — size ${report['size_usd']:,.0f} per "
-        f"simulation, threshold {report['threshold_bps']} bps.",
+        f"simulation, threshold {report['threshold_bps']} bps, "
+        f"paper min-profit ${report['min_profit_usd']} "
+        f"(live contract default ${report['live_min_profit_usd']}).",
         "",
         "## Live reads",
         "",
@@ -438,8 +506,8 @@ def markdown_summary(report):
         "",
         "## Simulations",
         "",
-        "| Asset | Spread | Gross | Aave fee | DEX fee | CEX fee | Slippage | Gas | Net | Verdict |",
-        "|---|---|---|---|---|---|---|---|---|---|",
+        "| Asset | Spread | Gross | Aave fee | DEX fee | CEX fee | Slippage | Gas | Net | Fires? | Verdict |",
+        "|---|---|---|---|---|---|---|---|---|---|---|",
     ]
     for s in report["simulations"]:
         lines.append(
@@ -447,8 +515,28 @@ def markdown_summary(report):
             f"${s['gross_gain_usd']} | ${s['aave_fee_usd']} | "
             f"${s['dex_pool_fee_usd']} | ${s['cex_taker_fee_usd']} | "
             f"${s['slippage_usd']} | ${s['gas_usd']} | "
-            f"**${s['net_usd']}** ({s['net_bps']} bps) | {s['verdict']} |"
+            f"**${s['net_usd']}** ({s['net_bps']} bps) | "
+            f"{'FIRES' if s['fires_to_next_stage'] else 'no'} | {s['verdict']} |"
         )
+    rejected = report.get("rejected_opportunities") or []
+    lines += [
+        "",
+        "## Rejected (sanity check)",
+        "",
+    ]
+    if rejected:
+        lines += [
+            "| Asset | Spread | DEX | DEX 2 | CEX median | Liquidity | Reason |",
+            "|---|---|---|---|---|---|---|",
+        ]
+        for r in rejected:
+            lines.append(
+                f"| {r['asset']} | {r['observed_spread_bps']} bps | "
+                f"{r['dex_price_usd']} | {r['dex_price_2_usd']} | "
+                f"{r['cex_median_usd']} | {r['dex_liquidity_usd']} | {r['reason']} |"
+            )
+    else:
+        lines.append("None — no spreads were rejected by the sanity check.")
     lines += [
         "",
         "## Assumptions (explicit, not measured)",
@@ -492,7 +580,7 @@ def ledger_summary():
 
 def main(argv):
     if len(argv) < 2:
-        print("usage: paper_arbitrage.py simulate [--size USD] [--threshold BPS] | ledger",
+        print("usage: paper_arbitrage.py simulate [--size USD] [--threshold BPS] [--min-profit USD] | ledger",
               file=sys.stderr)
         sys.exit(2)
     cmd = argv[1]
@@ -508,11 +596,14 @@ def main(argv):
     elif cmd == "simulate":
         size = DEFAULT_SIZE_USD
         threshold = DEFAULT_THRESHOLD_BPS
+        min_profit = DEFAULT_MIN_PROFIT_USD
         if "--size" in argv:
             size = float(argv[argv.index("--size") + 1])
         if "--threshold" in argv:
             threshold = float(argv[argv.index("--threshold") + 1])
-        report, json_path, md_path = paper_run(size, threshold)
+        if "--min-profit" in argv:
+            min_profit = float(argv[argv.index("--min-profit") + 1])
+        report, json_path, md_path = paper_run(size, threshold, min_profit)
         lr = report["live_reads"]
         print(f"Aave fee: {lr['aave_fee_bps']} bps ({lr['aave_fee_source']}) | "
               f"gas: {lr['gas_price_gwei']} gwei | "
@@ -520,7 +611,9 @@ def main(argv):
         for s in report["simulations"]:
             print(f"{s['asset']}: spread {s['observed_spread_bps']} bps | "
                   f"gross ${s['gross_gain_usd']} | costs ${s['total_cost_usd']} | "
-                  f"net ${s['net_usd']} ({s['net_bps']} bps) | {s['verdict']}")
+                  f"net ${s['net_usd']} ({s['net_bps']} bps) | "
+                  f"fires_to_next_stage={s['fires_to_next_stage']} "
+                  f"(min-profit ${s['min_profit_usd']}, live ${LIVE_MIN_PROFIT_USD}) | {s['verdict']}")
         print(f"report: {json_path}")
         print(f"summary: {md_path}")
         print("PAPER ONLY — no funds moved, no orders placed, no wallet involved.")
