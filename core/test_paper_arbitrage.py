@@ -1,9 +1,10 @@
 #!/usr/bin/env python3
-"""Unit tests for the live Aero fee path in paper_arbitrage.py.
+"""Unit tests for paper_arbitrage.py: live Aero fee path +
+exact-impact sizing (M1-full integration, Dec 11, 2026).
 
 Pure-function tests only — no RPC, no network, no files. The live
-fee reads themselves are exercised by the live paper run; these
-tests cover the resolution logic around them:
+reads themselves are exercised by the live paper run; these tests
+cover the logic around them:
 
 - resolve_leg_fees() (stress case) is unchanged: Aero legs at 8.3 bps.
 - resolve_leg_fees_live() overrides an Aero leg with its live read.
@@ -11,6 +12,10 @@ tests cover the resolution logic around them:
 - A pool with no live read attempted keeps the volatile case.
 - simulate() pays the live leg fees: atomic leg1+leg2, cex-dex leg1.
 - aero_pool_addresses() finds the four pinned Aero pools.
+- Exact-impact sizing (synthetic pool state): impact ex-fee and
+  growing with size, direction follows spread sign, partial fills
+  reported and never pass caps, unavailable state leaves the proxy
+  decision untouched, primary-pool mapping per asset.
 
 Run: python3 test_paper_arbitrage.py
 """
@@ -20,6 +25,7 @@ import sys
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import spread_monitor
 import paper_arbitrage as pa
+import swap_math_multitick as sm
 
 AERO_ETH_POOL = "0x4a7af46bc8abc00048c6c7920a1488daf568366c"
 
@@ -139,6 +145,99 @@ def test_block_number_survives_timestamp_read_failure():
     assert "fallback block time" in source, source
     assert "latest block is a chain read" in source, source
     assert rpc == "public (mainnet.base.org)", rpc
+
+
+# --- Exact-impact sizing (M1-full integration, synthetic, no network) ---
+ETH_POOL = {"name": "WETH/USDC 0.3% (synthetic)", "pool": "0x0",
+            "token0": "WETH", "token1": "USDC", "fee": 3000}
+ETH_PRICE = 1450.0
+
+
+def _synthetic_eth_state(liquidity=10 ** 18, ticks=None, fee_pips=3000):
+    # Spot raw price token1/token0 for $1450 WETH / USDC, decimals in.
+    import math
+    sqrt_p = int(sm.Q96 * math.sqrt(ETH_PRICE * 10 ** 6 / 10 ** 18))
+    tick = sm.get_tick_at_sqrt_ratio(sqrt_p)
+    return sm.SyntheticPoolState(sqrt_p, tick, liquidity, 10, fee_pips,
+                                 ticks or {})
+
+
+def _exact(state, spread=-60.0, liquidity_usd=71_000_000.0, **kw):
+    return pa.exact_impact_sizing(
+        spread, liquidity_usd, "atomic", 5.0, 0.0, ETH_PRICE,
+        asset="ETH", pool=ETH_POOL, venue="uniswap", state=state,
+        state_status="chain" if state else "error",
+        state_error=None if state else "synthetic fetch failure",
+        block=69250000, asset_price_usd=ETH_PRICE,
+        leg1_fee_bps=30.0, leg2_fee_bps=8.3, **kw)
+
+
+def test_exact_impact_excludes_fee_and_grows_with_size():
+    ex = _exact(_synthetic_eth_state())
+    impacts = [g["exact_impact_bps"] for g in ex["grid"]]
+    assert all(i is not None and i >= 0 for i in impacts), impacts
+    assert impacts == sorted(impacts), f"impact must grow with size: {impacts}"
+    # $100 impact is far below the 30 bps pool fee — the fee is NOT
+    # inside the impact figure (simulate() charges it separately).
+    assert impacts[0] < 1.0, impacts
+    assert impacts[-1] > impacts[0], impacts
+    # Proxy impact is reported next to exact for comparison.
+    assert all(g["proxy_impact_bps"] is not None for g in ex["grid"])
+
+
+def test_exact_sizing_direction_follows_spread_sign():
+    buy = _exact(_synthetic_eth_state(), spread=-60.0)
+    assert (buy["token_in"], buy["token_out"]) == ("USDC", "WETH"), buy
+    assert buy["zero_for_one"] is False  # USDC is token1 here
+    sell = _exact(_synthetic_eth_state(), spread=60.0)
+    assert (sell["token_in"], sell["token_out"]) == ("WETH", "USDC"), sell
+    assert sell["zero_for_one"] is True
+    for ex in (buy, sell):
+        for g in ex["grid"]:
+            if g["passes_caps"]:
+                assert g["exact_impact_bps"] <= 60.0 / 3.0, g
+                assert not g["partial_fill"], g
+
+
+def test_exact_partial_fill_reported_and_never_passes():
+    # Liquidity drops to zero just above spot; a large buy crosses
+    # into the empty range and cannot fully fill.
+    state0 = _synthetic_eth_state(liquidity=10 ** 16)
+    upper = (state0.tick // 10 + 2) * 10
+    state = _synthetic_eth_state(liquidity=10 ** 16,
+                                 ticks={upper: -(10 ** 16)})
+    ex = _exact(state, spread=-500.0)
+    partial = [g for g in ex["grid"] if g["partial_fill"]]
+    assert partial, f"expected a partial fill in grid: {ex['grid']}"
+    for g in partial:
+        assert g["amount_remaining_raw"] > 0, g
+        assert g["amount_remaining_usd"] > 0, g
+        assert not g["passes_caps"], g
+        assert any("partial fill" in r for r in g["cap_reasons"]), g
+    if ex["exact_optimal_size_usd"]:
+        assert not ex["exact_optimal_partial_fill"], ex
+
+
+def test_exact_unavailable_state_keeps_proxy_decision():
+    proxy_before = pa.optimal_size_usd(
+        60.0, 71_000_000.0, "atomic", 5.0, 0.0, ETH_PRICE, asset="ETH",
+        leg1_fee_bps=30.0, leg2_fee_bps=8.3)
+    ex = _exact(None)
+    assert ex["exact_optimal_size_usd"] == 0.0, ex
+    assert "UNAVAILABLE" in ex["recommendation"], ex
+    assert "does NOT change" in ex["decision_impact"], ex
+    proxy_after = pa.optimal_size_usd(
+        60.0, 71_000_000.0, "atomic", 5.0, 0.0, ETH_PRICE, asset="ETH",
+        leg1_fee_bps=30.0, leg2_fee_bps=8.3)
+    assert proxy_before == proxy_after
+
+
+def test_exact_pool_for_asset_mapping():
+    pool, venue = pa.exact_pool_for_asset("ETH")
+    assert venue == "uniswap" and pool["name"] == "WETH/USDC 0.3%", pool
+    pool, venue = pa.exact_pool_for_asset("BTC")
+    assert venue == "uniswap" and pool["name"] == "cbBTC/USDC 0.05%", pool
+    assert pa.exact_pool_for_asset("NOPE") == (None, None)
 
 
 def main():

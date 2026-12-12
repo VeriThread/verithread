@@ -51,13 +51,25 @@ a bounded bps tolerance on realistic amounts; assert ticks crossed
 and rounding direction. One subtlety found in calibration:
 QuoterV2 reports initializedTicksCrossed=1 even when
 sqrtPriceX96After stays in the SAME tick (it appears to count the
-tick the swap starts in). The parity gate therefore uses
-tickAfter == tickBefore (computed from the sqrt prices), NOT
-ticksCrossed == 0. A quote is only asserted when the price stays
-in-tick; a quote that moves to another tick is labelled
-"multi-tick region — single-tick model does not apply" and its
-deviation is recorded, not asserted. Full multi-tick SwapMath is
-M1-full, not this skeleton.
+tick the swap starts in). The single-tick parity gate therefore
+uses tickAfter == tickBefore (computed from the sqrt prices), NOT
+ticksCrossed == 0.
+
+Multi-tick parity (M1-full integration, Dec 11, 2026 evening):
+`check_multitick_parity()` / `run_multitick_matrix()` (CLI mode
+`multitick`) assert the full multi-tick model
+(swap_math_multitick.simulate_exact_input against LivePoolState at
+one pinned block) at sizes that cross initialized ticks, for the
+covered pools/sizes in MULTITICK_MATRIX. The gate there is exact:
+0 wei amountOut diff AND identical sqrtPriceX96After; partial-fill
+remainders are reported, never hidden. For those covered
+pools/sizes the old "multi-tick recorded, not asserted" labelling
+is RETIRED — they are asserted in `multitick` mode. The
+single-tick `matrix` mode still labels its own multi-tick rows
+"single-tick model does not apply" (that model genuinely does not
+apply there) and points at `multitick` mode for the assertion.
+The `unit` mode is unchanged and stays fast: 16 in-tick fixtures
+(8 Uniswap + 8 Aero), no multi-tick state fetch.
 
 QuoterV2 on Base (verified Dec 11, 2026, Uniswap docs + BaseScan):
 0x3d4e44Eb1374240CE5F1B871ab261CD16335B76a.
@@ -67,6 +79,7 @@ cbBTC: 0xcbb7c0000ab88b473b1f5afd9ef808440eed33bf (8 dec).
 
 CLI:
     python3 quoter_parity.py matrix [--eth-price USD] [--btc-price USD]
+    python3 quoter_parity.py multitick [--eth-price USD] [--btc-price USD]
     python3 quoter_parity.py unit
     python3 quoter_parity.py quote --pool ADDR --token-in ADDR \
         --token-out ADDR --amount N --fee F
@@ -80,6 +93,7 @@ from fractions import Fraction
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import spread_monitor
+import swap_math_multitick as sm
 from paper_arbitrage import (keccak256, _rpc_with_failover,
                              rpc_failover_status)
 
@@ -153,6 +167,20 @@ SIZE_FRACTIONS = [0.0001, 0.001, 0.01, 0.05, 0.10, 0.25, 0.50, 1.00]
 TARGET_NOTIONAL_USD = 10000.0
 UNIT_FIXTURES = {"USDC": 1000, "WETH": 10 ** 12, "cbBTC": 100, "NVDAc": 100}
 REPORT_DIR = os.path.expanduser("~/workspace/verithread-core/quoter-parity/reports")
+# Multi-tick parity coverage (M1-full integration, Dec 11, 2026):
+# (pool, venue, USD sizes, both directions). Sizes are chosen to
+# cross initialized ticks where the pool's spacing/positions allow
+# it; where a size stays in-tick it re-proves in-tick parity at
+# that size under the same exact gate. NVDAc (watch-only) and
+# cbBTC/WETH Aero are NOT covered here — see integration note.
+MULTITICK_MATRIX = [
+    (UNISWAP_POOLS[1], "uniswap", [10000, 100000, 500000]),   # WETH/USDC 0.05%
+    (UNISWAP_POOLS[0], "uniswap", [10000, 100000, 500000]),   # WETH/USDC 0.3%
+    (UNISWAP_POOLS[2], "uniswap", [10000, 50000, 100000]),    # cbBTC/USDC 0.05%
+    (UNISWAP_POOLS[3], "uniswap", [10000, 50000, 100000]),    # cbBTC/WETH 0.05%
+    (AERO_POOLS[0], "aero", [10000, 50000, 100000]),          # WETH/USDC Aero
+    (AERO_POOLS[1], "aero", [10000, 50000, 100000]),          # cbBTC/USDC Aero
+]
 
 
 def _selector(sig):
@@ -305,7 +333,8 @@ def check_aero_parity(pool, token_in, token_out, amount_in, block="latest"):
         verdict = "PASS" if passed else "FAIL"
     else:
         passed = None
-        verdict = "MULTI-TICK — single-tick model does not apply"
+        verdict = ("MULTI-TICK — single-tick model does not apply; "
+                   "asserted in multitick mode for covered pools/sizes")
     return {
         "pool": pool["name"], "pool_address": pool["pool"],
         "quoter": "dromos-metaquoter", "quoter_address": METAQUOTER,
@@ -345,7 +374,8 @@ def check_parity(pool, token_in, token_out, amount_in, block="latest"):
         verdict = "PASS" if passed else "FAIL"
     else:
         passed = None
-        verdict = "MULTI-TICK — single-tick model does not apply"
+        verdict = ("MULTI-TICK — single-tick model does not apply; "
+                   "asserted in multitick mode for covered pools/sizes")
     return {
         "pool": pool["name"], "pool_address": pool["pool"],
         "token_in": token_in, "token_out": token_out,
@@ -362,6 +392,239 @@ def check_parity(pool, token_in, token_out, amount_in, block="latest"):
         "gas_estimate": gas,
         "passed": passed, "verdict": verdict,
     }
+
+
+def _block_int(block):
+    """Normalize a block given as int, hex string, or 'latest' is
+    NOT accepted here — multi-tick state and the quoter call must
+    pin the SAME block, so 'latest' (which moves between calls)
+    is refused rather than silently unpinning the check."""
+    if isinstance(block, int):
+        return block
+    if isinstance(block, str) and block.startswith("0x"):
+        return int(block, 16)
+    raise ValueError(f"multi-tick parity needs a pinned block, got {block!r}")
+
+
+def check_multitick_parity(pool, venue, token_in, token_out, amount_in,
+                           block, state=None, quoter_fn=None):
+    """One multi-tick parity check: full SwapMath
+    (swap_math_multitick.simulate_exact_input against pool state
+    fetched once at the pinned block) vs the on-chain quoter at
+    the same block. Gate is exact at every size, in-tick or
+    crossing: 0 wei amountOut diff AND identical
+    sqrtPriceX96After. A partial fill is reported via
+    partial_fill / amount_remaining; it does not by itself fail
+    parity if the quoter returns the same partial result.
+
+    `state` may be injected (one LivePoolState reused across
+    sizes/directions, or a SyntheticPoolState in tests);
+    `quoter_fn(token_in, token_out, amount_in)` returning
+    (amount_out, sqrt_after, ticks_crossed) may be injected in
+    tests so no network is touched. RPC failures propagate to
+    the caller, which labels them errors — never fabricated."""
+    block_int = _block_int(block)
+    if token_in not in (pool["token0"], pool["token1"]) or \
+            token_out not in (pool["token0"], pool["token1"]) or \
+            token_in == token_out:
+        raise ValueError(f"{token_in}->{token_out} is not a direction of "
+                         f"{pool['name']} ({pool['token0']}/{pool['token1']})")
+    zero_for_one = token_in == pool["token0"]
+    if state is None:
+        state = sm.LivePoolState(pool["pool"], block_int)
+    sim = sm.simulate_exact_input(state, amount_in, zero_for_one)
+    if quoter_fn is not None:
+        amount_out_q, sqrt_after, ticks_crossed = quoter_fn(
+            token_in, token_out, amount_in)
+    elif venue == "uniswap":
+        amount_out_q, sqrt_after, ticks_crossed, _gas = quoter_quote(
+            TOKENS[token_in]["address"], TOKENS[token_out]["address"],
+            amount_in, pool["fee"], hex(block_int))
+    elif venue == "aero":
+        amount_out_q, sqrt_after, ticks_crossed = aero_metaquoter_quote(
+            pool["pool"], TOKENS[token_in]["address"],
+            amount_in, hex(block_int))
+    else:
+        raise ValueError(f"unknown venue {venue!r}")
+    diff_wei = amount_out_q - sim["amount_out"]
+    sqrt_match = sqrt_after == sim["sqrt_price_x96_after"]
+    passed = diff_wei == 0 and sqrt_match
+    verdict = "PASS" if passed else "FAIL"
+    if passed and sim["partial_fill"]:
+        verdict = "PASS (partial fill — remainder reported)"
+    return {
+        "pool": pool["name"], "pool_address": pool["pool"],
+        "venue": venue,
+        "quoter": ("dromos-metaquoter" if venue == "aero" else "quoter-v2"),
+        "token_in": token_in, "token_out": token_out,
+        "amount_in": amount_in,
+        "fee_pips": state.fee_pips, "fee_bps": state.fee_pips / 100.0,
+        "tick_spacing": state.tick_spacing,
+        "block": block_int,
+        "tick_before": state.tick, "tick_after": sim["tick_after"],
+        "local_initialized_crossed": len(sim["initialized_ticks_crossed"]),
+        "local_crossed_ticks": sim["initialized_ticks_crossed"],
+        "quoter_ticks_crossed": ticks_crossed,
+        "quoter_amount_out": amount_out_q,
+        "local_amount_out": sim["amount_out"],
+        "diff_wei": diff_wei,
+        "diff_bps": (round(abs(diff_wei) / amount_out_q * 10000, 4)
+                     if amount_out_q else None),
+        "sqrt_after_matches_local": sqrt_match,
+        "sqrt_price_x96_after_local": sim["sqrt_price_x96_after"],
+        "sqrt_price_x96_after_quoter": sqrt_after,
+        "partial_fill": sim["partial_fill"],
+        "amount_remaining": sim["amount_remaining"],
+        "amount_in_consumed": sim["amount_in_consumed"],
+        "fee_total": sim["fee_total"],
+        "steps": sim["steps"],
+        "passed": passed, "verdict": verdict,
+    }
+
+
+def _slot0_usd_prices(block):
+    """ETH/USD and BTC/USD derived from pool slot0 at the pinned
+    block (no external feed), for multi-tick matrix sizing."""
+    sqrt_eth, _, _ = pool_slot0_liquidity(UNISWAP_POOLS[1]["pool"], hex(block))
+    eth_usd = float(Fraction(sqrt_eth, Q96) ** 2 * 10 ** (18 - 6))
+    sqrt_btc, _, _ = pool_slot0_liquidity(UNISWAP_POOLS[2]["pool"], hex(block))
+    # cbBTC/USDC: token0=USDC, token1=cbBTC -> cbBTC per USDC; invert.
+    btc_per_usdc = Fraction(sqrt_btc, Q96) ** 2 * 10 ** (6 - 8)
+    btc_usd = float(1 / btc_per_usdc)
+    return eth_usd, btc_usd
+
+
+def run_multitick_matrix(eth_price=None, btc_price=None):
+    """Live multi-tick parity matrix: every MULTITICK_MATRIX pool,
+    both directions, every listed USD size, one pinned block,
+    pool state fetched once per pool. Every completed check is
+    asserted (0 wei + identical sqrtPriceX96After); RPC failures
+    are labelled errors, listed, and never counted as passes.
+    Writes JSON + MD reports next to the single-tick matrix
+    reports. This is its own mode so `unit` stays fast."""
+    if not PAPER_ONLY:
+        raise RuntimeError("PAPER_ONLY is False.")
+    now = datetime.now(timezone.utc)
+    stamp = now.strftime("%Y%m%dT%H%M%SZ")
+    block = _block_number()
+    if eth_price is None or btc_price is None:
+        eth_slot0, btc_slot0 = _slot0_usd_prices(block)
+        eth_price = eth_price if eth_price is not None else eth_slot0
+        btc_price = btc_price if btc_price is not None else btc_slot0
+        price_source = "slot0-derived at pinned block"
+    else:
+        price_source = "passed in"
+    results, errors = [], []
+    pool_states = {}
+    for pool, venue, sizes in MULTITICK_MATRIX:
+        try:
+            state = sm.LivePoolState(pool["pool"], block)
+        except Exception as e:
+            errors.append(f"{pool['name']} state: {type(e).__name__}: {e}")
+            continue
+        for usd in sizes:
+            for token_in, token_out in ((pool["token0"], pool["token1"]),
+                                        (pool["token1"], pool["token0"])):
+                amount = amount_for_notional(token_in, usd,
+                                             eth_price, btc_price)
+                try:
+                    r = check_multitick_parity(
+                        pool, venue, token_in, token_out, amount,
+                        block, state=state)
+                except Exception as e:
+                    errors.append(
+                        f"{pool['name']} {token_in}->{token_out} ${usd:,}: "
+                        f"{type(e).__name__}: {e}")
+                    continue
+                r["notional_usd"] = usd
+                results.append(r)
+        pool_states[pool["name"]] = {
+            "pool_address": pool["pool"], "venue": venue,
+            "tick": state.tick, "tick_spacing": state.tick_spacing,
+            "fee_pips": state.fee_pips, "fee_bps": state.fee_pips / 100.0,
+            "liquidity": state.liquidity,
+            "state_rpc_calls": state.rpc_calls,
+        }
+    passed = [r for r in results if r["passed"]]
+    failed = [r for r in results if not r["passed"]]
+    report = {
+        "run_id": f"quoter-parity-multitick-{stamp}",
+        "generated_at_utc": now.isoformat(),
+        "module": "quoter_parity.py (multitick mode)",
+        "paper_only": True,
+        "block": block,
+        "eth_price_usd": eth_price, "btc_price_usd": btc_price,
+        "price_source": price_source,
+        "gate": ("exact 0 wei amountOut diff AND identical "
+                 "sqrtPriceX96After at every size, in-tick or "
+                 "crossing initialized ticks; partial-fill "
+                 "remainders reported"),
+        "coverage": [
+            {"pool": p["name"], "venue": v, "sizes_usd": s}
+            for p, v, s in MULTITICK_MATRIX],
+        "not_covered": ("NVDAc/USDC Aero (watch-only) and "
+                        "cbBTC/WETH Aero are not in MULTITICK_MATRIX"),
+        "summary": {
+            "checks": len(results), "passed": len(passed),
+            "failed": len(failed), "errors": len(errors),
+            "max_abs_diff_wei": max((abs(r["diff_wei"]) for r in results),
+                                    default=None),
+            "max_local_crossed": max(
+                (r["local_initialized_crossed"] for r in results),
+                default=None),
+            "partial_fills": sum(1 for r in results if r["partial_fill"]),
+        },
+        "pool_states": pool_states,
+        "results": results,
+        "errors": errors,
+        "rpc_failover": rpc_failover_status(),
+    }
+    os.makedirs(REPORT_DIR, exist_ok=True)
+    json_path = os.path.join(REPORT_DIR, f"{stamp}-multitick.json")
+    md_path = os.path.join(REPORT_DIR, f"{stamp}-multitick.md")
+    with open(json_path, "w") as f:
+        json.dump(report, f, indent=2)
+    with open(md_path, "w") as f:
+        f.write(markdown_multitick_summary(report))
+    return report, json_path, md_path
+
+
+def markdown_multitick_summary(report):
+    s = report["summary"]
+    lines = [
+        f"# Quoter parity — multi-tick — {report['generated_at_utc']}",
+        "",
+        "> **PAPER ONLY — read-only Quoter calls, no funds, no orders, "
+        "no wallet, nothing broadcast.**",
+        "",
+        f"Block `{report['block']}` — ETH ${report['eth_price_usd']:,.2f}, "
+        f"BTC ${report['btc_price_usd']:,.2f} ({report['price_source']}). "
+        f"Gate: {report['gate']}.",
+        "",
+        f"Checks: **{s['checks']}** — passed **{s['passed']}**, "
+        f"failed **{s['failed']}**, errors **{s['errors']}**, "
+        f"max |diff| **{s['max_abs_diff_wei']} wei**, max initialized "
+        f"ticks crossed **{s['max_local_crossed']}**, partial fills "
+        f"**{s['partial_fills']}**.",
+        "",
+        report["not_covered"] + ".",
+        "",
+        "| Pool | Direction | Notional | Fee (bps) | Diff (wei) | Sqrt match | Crossed (local/quoter) | Partial | Verdict |",
+        "|---|---|---|---|---|---|---|---|---|",
+    ]
+    for r in report["results"]:
+        lines.append(
+            f"| {r['pool']} | {r['token_in']}->{r['token_out']} | "
+            f"${r['notional_usd']:,} | {r['fee_bps']} | {r['diff_wei']} | "
+            f"{r['sqrt_after_matches_local']} | "
+            f"{r['local_initialized_crossed']}/{r['quoter_ticks_crossed']} | "
+            f"{r['partial_fill']} | {r['verdict']} |")
+    if report["errors"]:
+        lines += ["", "## Errors (labelled, not passes)", ""]
+        lines += [f"- {e}" for e in report["errors"]]
+    lines += ["", "> PAPER ONLY — parity is a test, not a production "
+              "dependency.", ""]
+    return "\n".join(lines)
 
 
 def live_prices():
@@ -485,8 +748,11 @@ def run_parity_matrix(eth_price=None, btc_price=None, nvdac_price=None):
         "target_notional_usd": TARGET_NOTIONAL_USD,
         "quoter_v2_base": QUOTER_V2_BASE,
         "gate": ("unit fixtures <= 1 wei; realistic amounts bounded bps "
-                 "tolerance when in-tick; multi-tick quotes recorded, "
-                 "not asserted (single-tick model does not apply)"),
+                 "tolerance when in-tick; this single-tick matrix does "
+                 "not assert its multi-tick rows (single-tick model "
+                 "does not apply) — covered pools/sizes ARE asserted "
+                 "exactly (0 wei + identical sqrtPriceX96After) in "
+                 "`multitick` mode, see MULTITICK_MATRIX"),
         "note": ("QuoterV2 / Metaquoter report initializedTicksCrossed=1 "
                  "even when sqrtPriceX96After stays in the same tick; "
                  "the gate uses tickAfter == tickBefore, not "
@@ -563,7 +829,8 @@ def markdown_summary(report):
         f"Uniswap checks: **{report['summary']['checks']}** — asserted "
         f"in-tick **{report['summary']['asserted_in_tick']}**, passed "
         f"**{report['summary']['passed']}**, failed "
-        f"**{report['summary']['failed']}**, multi-tick recorded "
+        f"**{report['summary']['failed']}**, multi-tick (single-tick "
+        f"model n/a; asserted in multitick mode for covered pools/sizes) "
         f"**{report['summary']['multi_tick_recorded']}**.",
         "",
         f"Errors (both venues, all RPC flakes, listed below): "
@@ -573,7 +840,8 @@ def markdown_summary(report):
         f"— asserted in-tick "
         f"**{report['aero']['summary']['asserted_in_tick']}**, passed "
         f"**{report['aero']['summary']['passed']}**, failed "
-        f"**{report['aero']['summary']['failed']}**, multi-tick recorded "
+        f"**{report['aero']['summary']['failed']}**, multi-tick (single-tick "
+        f"model n/a; asserted in multitick mode for covered pools/sizes) "
         f"**{report['aero']['summary']['multi_tick_recorded']}**.",
         "",
         "| Pool | Direction | Amount in | Quoter out | Local out | Diff (wei) | Tick | Verdict |",
@@ -635,7 +903,8 @@ def markdown_summary(report):
 def main(argv):
     if len(argv) < 2:
         print("usage: quoter_parity.py matrix [--eth-price USD] [--btc-price USD] "
-              "[--nvdac-price USD] | unit | quote --pool ADDR --token-in SYM "
+              "[--nvdac-price USD] | multitick [--eth-price USD] "
+              "[--btc-price USD] | unit | quote --pool ADDR --token-in SYM "
               "--token-out SYM --amount N --fee F | aero-quote --pool ADDR "
               "--token-in SYM --amount N",
               file=sys.stderr)
@@ -666,6 +935,32 @@ def main(argv):
                       f"tick {r['tick_before']}->{r['tick_after']}: {r['verdict']}")
         print(f"report: {json_path}")
         print(f"summary: {md_path}")
+    elif cmd == "multitick":
+        eth_price = btc_price = None
+        if "--eth-price" in argv:
+            eth_price = float(argv[argv.index("--eth-price") + 1])
+        if "--btc-price" in argv:
+            btc_price = float(argv[argv.index("--btc-price") + 1])
+        report, json_path, md_path = run_multitick_matrix(eth_price, btc_price)
+        s = report["summary"]
+        print(f"block {report['block']}: multi-tick {s['passed']}/{s['checks']} "
+              f"passed (0 wei + sqrt exact), {s['failed']} failed, "
+              f"{s['errors']} errors, max crossed {s['max_local_crossed']}, "
+              f"partial fills {s['partial_fills']}")
+        for r in report["results"]:
+            if not r["passed"] or r["partial_fill"]:
+                print(f"  {r['pool']} {r['token_in']}->{r['token_out']} "
+                      f"${r['notional_usd']:,}: diff {r['diff_wei']} wei, "
+                      f"sqrt match {r['sqrt_after_matches_local']}, "
+                      f"crossed {r['local_initialized_crossed']}, "
+                      f"partial {r['partial_fill']} "
+                      f"(remaining {r['amount_remaining']}): {r['verdict']}")
+        for e in report["errors"]:
+            print(f"  ERROR {e}")
+        print(f"report: {json_path}")
+        print(f"summary: {md_path}")
+        if s["failed"] or s["errors"]:
+            sys.exit(1)
     elif cmd == "unit":
         block = _block_number()
         n_pass = n_tot = 0

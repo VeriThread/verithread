@@ -785,6 +785,251 @@ def optimal_size_usd(spread_bps, liquidity_usd, route, aave_fee_bps,
             "recommendation": rec, "size_cap_reason": ""}
 
 
+# ---------------------------------------------------------------------------
+# Exact-impact sizing (M1-full integration, Dec 11, 2026 evening)
+#
+# DECISION IMPACT — READ THIS: exact-impact sizing is reported
+# ALONGSIDE the constant-product proxy sizing above. It does NOT
+# replace it, and it does NOT change any trading decision:
+# optimal_size_usd, fires_to_next_stage, the $2 paper gate, the
+# 8.3 bps stress case and the live-fee route are all computed
+# exactly as before. Why not replace the proxy outright? The exact
+# simulation covers ONE leg (the primary pool) in ONE direction;
+# the second leg's depth, the direction actually taken on each
+# route, and CEX inventory are still unmodelled, so silently
+# swapping the sizing basis would change decisions on partial
+# evidence. Exact impact is the better measurement of leg-1 price
+# impact; promoting it to the decision basis is a separate,
+# explicit gate decision for Taylor.
+# ---------------------------------------------------------------------------
+def exact_pool_for_asset(asset):
+    """The primary (leg1) pool dict for an asset, from the watchlist
+    pinned pair address matched against quoter_parity's pinned
+    pools. Returns (pool_dict, venue) or (None, None). Addresses
+    come from config, never from a feed response."""
+    from quoter_parity import UNISWAP_POOLS, AERO_POOLS
+    cfg = next((a for a in spread_monitor.WATCHLIST
+                if a["asset"] == asset), None)
+    if cfg is None:
+        return None, None
+    addr = ((cfg.get("dex") or {}).get("pair_address") or "").lower()
+    for venue, pools in (("uniswap", UNISWAP_POOLS), ("aero", AERO_POOLS)):
+        for p in pools:
+            if p["pool"].lower() == addr:
+                return p, venue
+    return None, None
+
+
+def fetch_exact_pool_states(block):
+    """Fetch LivePoolState once per simulated asset's primary pool
+    at the run's pinned block. Returns {asset: {...}} with status
+    "chain" (state attached) or "error" (error labelled, state
+    None) — a failed fetch never fabricates a state and never
+    blocks the proxy sizing / decision path."""
+    import swap_math_multitick as sm
+    out = {}
+    for cfg in spread_monitor.WATCHLIST:
+        if cfg.get("watch_only") or cfg.get("dex_dex_only"):
+            continue
+        asset = cfg["asset"]
+        pool, venue = exact_pool_for_asset(asset)
+        if pool is None:
+            out[asset] = {"status": "error", "pool": None, "venue": None,
+                          "state": None, "block": block,
+                          "error": "primary pool not in pinned quoter pools"}
+            continue
+        try:
+            state = sm.LivePoolState(pool["pool"], block)
+            out[asset] = {"status": "chain", "pool": pool, "venue": venue,
+                          "state": state, "block": block, "error": None}
+        except Exception as e:
+            out[asset] = {"status": "error", "pool": pool, "venue": venue,
+                          "state": None, "block": block,
+                          "error": f"{type(e).__name__}: {e}"}
+    return out
+
+
+def _exact_amount_in_raw(token, size_usd, asset_price_usd, eth_price_usd):
+    """Raw base units for a USD size of `token` (USDC 6 dec,
+    WETH 18, cbBTC/NVDAc 8). Prices are observed, never invented;
+    a missing price raises so the caller labels it unavailable."""
+    if token == "USDC":
+        return int(size_usd * 10 ** 6)
+    if token == "WETH":
+        price = asset_price_usd or eth_price_usd
+        if not price:
+            raise ValueError("no ETH price observed for exact sizing")
+        return int(size_usd / price * 10 ** 18)
+    if token in ("cbBTC", "NVDAc"):
+        if not asset_price_usd:
+            raise ValueError(f"no {token} price observed for exact sizing")
+        return int(size_usd / asset_price_usd * 10 ** 8)
+    raise ValueError(f"unknown token {token} for exact sizing")
+
+
+def _raw_to_usd(token, raw, asset_price_usd, eth_price_usd):
+    if token == "USDC":
+        return raw / 10 ** 6
+    if token == "WETH":
+        return raw / 10 ** 18 * (asset_price_usd or eth_price_usd or 0.0)
+    return raw / 10 ** 8 * (asset_price_usd or 0.0)
+
+
+def exact_impact_bps(state, sim):
+    """Price impact of an exact simulation, in bps, EXCLUDING the
+    pool fee: actual amount_out vs the spot-price amount_out for
+    the fee-adjusted input actually consumed. Excluding the fee
+    matters — simulate() already charges the leg fees, so an
+    impact figure that included the fee would double-count it
+    when used as slippage. Partial fills are measured on the
+    filled portion only; the remainder is reported separately."""
+    from fractions import Fraction
+    effective_in = sim["amount_in_consumed"] - sim["fee_total"]
+    if effective_in <= 0 or sim["amount_out"] <= 0:
+        return None
+    spot_raw = Fraction(state.sqrt_price_x96, 2 ** 96) ** 2  # token1/token0
+    if sim["zero_for_one"]:
+        expected_out = effective_in * spot_raw
+    else:
+        expected_out = effective_in / spot_raw
+    if expected_out <= 0:
+        return None
+    return round(float((1 - Fraction(sim["amount_out"], 1) / expected_out)
+                       * 10000), 4)
+
+
+def exact_impact_sizing(spread_bps, liquidity_usd, route, aave_fee_bps,
+                        gas_price_gwei, eth_price_usd, asset="ETH",
+                        pool=None, venue=None, state=None,
+                        state_status="unavailable", state_error=None,
+                        block=None, asset_price_usd=None,
+                        min_profit_usd=DEFAULT_MIN_PROFIT_USD, **sim_kwargs):
+    """Grid-search size using exact multi-tick simulation of the
+    primary pool at each candidate size, reported ALONGSIDE the
+    proxy sizing (see decision-impact note above — this function
+    changes no decision). Direction follows the observed spread
+    sign: DEX cheaper (spread < 0) buys the asset with USDC;
+    DEX dearer sells the asset for USDC. Same caps as the proxy
+    (size <= 1% liquidity, impact <= 1/3 gross spread) plus:
+    a partial fill never passes — its remainder is reported.
+    Effective slippage = max(flat 10 bps floor, exact impact),
+    same convention as the proxy, so nets are comparable."""
+    import swap_math_multitick as sm
+    base = {
+        "asset": asset, "route": route, "spread_bps": spread_bps,
+        "liquidity_usd": liquidity_usd,
+        "pool": pool["name"] if pool else None,
+        "pool_address": pool["pool"] if pool else None,
+        "venue": venue, "block": block,
+        "state_status": state_status, "state_error": state_error,
+        "decision_impact": ("reported alongside proxy sizing; does NOT "
+                            "change optimal_size_usd, fires_to_next_stage, "
+                            "the $2 paper gate, the 8.3 bps stress case, "
+                            "or the live-fee route"),
+    }
+    if state is None or pool is None:
+        return {**base, "grid": [], "exact_optimal_size_usd": 0.0,
+                "exact_optimal_net_usd": None,
+                "exact_optimal_impact_bps": None,
+                "recommendation": ("EXACT-IMPACT UNAVAILABLE — no pool "
+                                   "state; proxy sizing/decision unchanged"),
+                "size_cap_reason": state_error or "no pool state fetched"}
+    asset_token = next((t for t in (pool["token0"], pool["token1"])
+                        if t != "USDC"), None)
+    if asset_token is None or "USDC" not in (pool["token0"], pool["token1"]):
+        return {**base, "grid": [], "exact_optimal_size_usd": 0.0,
+                "exact_optimal_net_usd": None,
+                "exact_optimal_impact_bps": None,
+                "recommendation": ("EXACT-IMPACT UNAVAILABLE — primary pool "
+                                   "is not a USDC pair; proxy unchanged"),
+                "size_cap_reason": "non-USDC primary pool"}
+    if spread_bps < 0:
+        token_in, token_out = "USDC", asset_token
+        direction = "buy asset on DEX (DEX cheaper than CEX)"
+    else:
+        token_in, token_out = asset_token, "USDC"
+        direction = "sell asset on DEX (DEX dearer than CEX)"
+    zero_for_one = token_in == pool["token0"]
+    base.update({"token_in": token_in, "token_out": token_out,
+                 "zero_for_one": zero_for_one, "direction": direction,
+                 "fee_pips": state.fee_pips,
+                 "fee_bps": state.fee_pips / 100.0,
+                 "tick_before": state.tick,
+                 "tick_spacing": state.tick_spacing})
+    spread_abs = abs(spread_bps)
+    grid, best = [], None
+    for size in SIZING_GRID_USD:
+        amount_in = _exact_amount_in_raw(token_in, size, asset_price_usd,
+                                         eth_price_usd)
+        sim = sm.simulate_exact_input(state, amount_in, zero_for_one)
+        impact = exact_impact_bps(state, sim)
+        reasons = []
+        if liquidity_usd is None:
+            reasons.append("liquidity unknown, cannot verify 1% depth cap")
+        elif size > MAX_DEPTH_FRACTION * liquidity_usd:
+            reasons.append(
+                f"size ${size:,.0f} > 1% of liquidity ${liquidity_usd:,.0f}")
+        if impact is None:
+            reasons.append("exact impact unmeasurable (no filled output)")
+        elif impact > MAX_IMPACT_FRACTION_OF_SPREAD * spread_abs:
+            reasons.append(
+                f"exact impact {impact} bps > 1/3 of spread {spread_abs} bps")
+        if sim["partial_fill"]:
+            reasons.append(
+                f"partial fill: {sim['amount_remaining']} raw units "
+                f"(~${_raw_to_usd(token_in, sim['amount_remaining'], asset_price_usd, eth_price_usd):,.2f}) "
+                "unfilled at pool price limit / exhausted liquidity")
+        eff_slippage = (max(DEFAULT_SLIPPAGE_BPS, impact)
+                        if impact is not None else DEFAULT_SLIPPAGE_BPS)
+        net_sim = simulate(spread_abs, size, aave_fee_bps, gas_price_gwei,
+                           eth_price_usd, asset=asset,
+                           min_profit_usd=min_profit_usd, route=route,
+                           slippage_bps=eff_slippage, **sim_kwargs)
+        row = {"size_usd": size, "amount_in_raw": amount_in,
+               "amount_out_raw": sim["amount_out"],
+               "exact_impact_bps": impact,
+               "proxy_impact_bps": estimate_impact_bps(size, liquidity_usd),
+               "effective_slippage_bps": eff_slippage,
+               "net_usd": net_sim["net_usd"], "net_bps": net_sim["net_bps"],
+               "breakeven_spread_bps": net_sim["breakeven_spread_bps"],
+               "partial_fill": sim["partial_fill"],
+               "amount_remaining_raw": sim["amount_remaining"],
+               "amount_remaining_usd": round(
+                   _raw_to_usd(token_in, sim["amount_remaining"],
+                               asset_price_usd, eth_price_usd), 4),
+               "initialized_ticks_crossed": len(
+                   sim["initialized_ticks_crossed"]),
+               "tick_after": sim["tick_after"], "steps": sim["steps"],
+               "passes_caps": not reasons, "cap_reasons": reasons}
+        grid.append(row)
+        if not reasons and (best is None or row["net_usd"] > best["net_usd"]):
+            best = row
+    if best is None:
+        all_reasons = sorted({r for g in grid for r in g["cap_reasons"]})
+        return {**base, "grid": grid, "exact_optimal_size_usd": 0.0,
+                "exact_optimal_net_usd": None,
+                "exact_optimal_impact_bps": None,
+                "recommendation": ("EXACT-IMPACT SKIP — no size passes "
+                                   "depth/exact-impact/partial-fill caps "
+                                   "(proxy decision unchanged)"),
+                "size_cap_reason": "; ".join(all_reasons) or "no passing size"}
+    if best["net_usd"] >= min_profit_usd:
+        rec = (f"EXACT-IMPACT size candidate ${best['size_usd']:,.0f} "
+               f"(net ${best['net_usd']}, exact impact "
+               f"{best['exact_impact_bps']} bps; reported alongside, "
+               "proxy decision unchanged)")
+    else:
+        rec = (f"EXACT-IMPACT best size ${best['size_usd']:,.0f} nets "
+               f"${best['net_usd']} (< ${min_profit_usd} paper min-profit) "
+               "— do not fire (proxy decision unchanged)")
+    return {**base, "grid": grid,
+            "exact_optimal_size_usd": best["size_usd"],
+            "exact_optimal_net_usd": best["net_usd"],
+            "exact_optimal_impact_bps": best["exact_impact_bps"],
+            "exact_optimal_partial_fill": best["partial_fill"],
+            "recommendation": rec, "size_cap_reason": ""}
+
+
 def append_ledger(entry):
     os.makedirs(os.path.dirname(LEDGER_PATH), exist_ok=True)
     with open(LEDGER_PATH, "a") as f:
@@ -823,6 +1068,17 @@ def paper_run(size_usd=DEFAULT_SIZE_USD, threshold_bps=DEFAULT_THRESHOLD_BPS,
     else:
         live_aero = {"fees": {}, "block": None,
                      "rpc": "no block read — live Aero fees not attempted"}
+
+    # Exact-impact sizing state (M1-full integration): primary-pool
+    # state fetched ONCE per pool at the run's pinned block, reused
+    # across sizes/routes/fee bases. Reported alongside the proxy
+    # sizing; changes no decision (see exact_impact_sizing). A
+    # failed fetch is labelled per asset and the run proceeds on
+    # the proxy exactly as before.
+    if latest_block is not None:
+        exact_states = fetch_exact_pool_states(latest_block)
+    else:
+        exact_states = {}
 
     # Observation leg (reuses spread_monitor's feed logic by import).
     spread_report, _, _ = spread_monitor.run_check(threshold_bps)
@@ -1003,6 +1259,46 @@ def paper_run(size_usd=DEFAULT_SIZE_USD, threshold_bps=DEFAULT_THRESHOLD_BPS,
                 sim["size_recommendation"] = sizing["recommendation"]
                 sim["size_cap_reason"] = sizing["size_cap_reason"]
                 sim["sizing_grid"] = sizing["grid"]
+                # Exact-impact sizing alongside the proxy (decision
+                # unchanged). Signed spread picks the direction.
+                _exact_entry = exact_states.get(r["asset"]) or {}
+                try:
+                    exact_sizing = exact_impact_sizing(
+                        spread, r["dex_liquidity_usd"], route_name,
+                        fee_bps, gas_gwei, eth_price, asset=r["asset"],
+                        pool=_exact_entry.get("pool"),
+                        venue=_exact_entry.get("venue"),
+                        state=_exact_entry.get("state"),
+                        state_status=_exact_entry.get(
+                            "status", "unavailable — no block read"),
+                        state_error=_exact_entry.get("error"),
+                        block=latest_block,
+                        asset_price_usd=(r["dex_price_usd"]
+                                         or r["cex_median_usd"]),
+                        min_profit_usd=min_profit_usd,
+                        leg1_fee_bps=f_leg1, leg2_fee_bps=f_leg2,
+                        leg_fee_sources=f_sources)
+                except Exception as e:
+                    exact_sizing = {
+                        "asset": r["asset"], "route": route_name,
+                        "state_status": "error",
+                        "state_error": f"{type(e).__name__}: {e}",
+                        "grid": [], "exact_optimal_size_usd": 0.0,
+                        "exact_optimal_net_usd": None,
+                        "exact_optimal_impact_bps": None,
+                        "recommendation": ("EXACT-IMPACT UNAVAILABLE — "
+                                           f"{type(e).__name__}: {e}; proxy "
+                                           "sizing/decision unchanged"),
+                        "decision_impact": ("reported alongside proxy "
+                                            "sizing; changes no decision"),
+                    }
+                sim["exact_impact_sizing"] = exact_sizing
+                sim["exact_optimal_size_usd"] = \
+                    exact_sizing["exact_optimal_size_usd"]
+                sim["exact_optimal_net_usd"] = \
+                    exact_sizing["exact_optimal_net_usd"]
+                sim["exact_optimal_impact_bps"] = \
+                    exact_sizing["exact_optimal_impact_bps"]
                 f_target.append(sim)
                 append_ledger({
                     "timestamp_utc": now.isoformat(),
@@ -1026,6 +1322,12 @@ def paper_run(size_usd=DEFAULT_SIZE_USD, threshold_bps=DEFAULT_THRESHOLD_BPS,
                     "breakeven_spread_bps": sim["breakeven_spread_bps"],
                     "optimal_size_usd": sim["optimal_size_usd"],
                     "optimal_net_usd": sim["optimal_net_usd"],
+                    "exact_optimal_size_usd": sim["exact_optimal_size_usd"],
+                    "exact_optimal_net_usd": sim["exact_optimal_net_usd"],
+                    "exact_optimal_impact_bps":
+                        sim["exact_optimal_impact_bps"],
+                    "exact_state_status":
+                        sim["exact_impact_sizing"].get("state_status"),
                     "profitable": sim["profitable"],
                     "min_profit_usd": min_profit_usd,
                     "fires_to_next_stage": sim["fires_to_next_stage"],
@@ -1146,6 +1448,36 @@ def paper_run(size_usd=DEFAULT_SIZE_USD, threshold_bps=DEFAULT_THRESHOLD_BPS,
                      "modelled impact <= 1/3 of gross spread. Second-leg "
                      "depth is not measured. Impact is a coarse proxy; "
                      "the Quoter is the real measurement (M1)."),
+            "exact_impact": {
+                "note": ("M1-full integration Dec 11, 2026: exact "
+                         "multi-tick simulation of the primary pool at "
+                         "each grid size, state fetched once per pool "
+                         "at the run's pinned block, impact measured "
+                         "ex-fee, partial-fill remainders reported. "
+                         "Reported ALONGSIDE the proxy in each "
+                         "simulation's exact_impact_sizing; it does NOT "
+                         "change optimal_size_usd, fires_to_next_stage, "
+                         "the $2 paper gate, the 8.3 bps stress case, "
+                         "or the live-fee route. Promoting exact impact "
+                         "to the decision basis is a separate gate "
+                         "decision (second-leg depth/direction still "
+                         "unmodelled)."),
+                "block": latest_block,
+                "pools": {
+                    asset: {
+                        "status": e["status"],
+                        "pool": e["pool"]["name"] if e["pool"] else None,
+                        "pool_address": (e["pool"]["pool"]
+                                         if e["pool"] else None),
+                        "venue": e["venue"], "error": e["error"],
+                        "fee_pips": (e["state"].fee_pips
+                                     if e["state"] else None),
+                        "tick": e["state"].tick if e["state"] else None,
+                        "state_rpc_calls": (e["state"].rpc_calls
+                                            if e["state"] else None),
+                    } for asset, e in exact_states.items()
+                },
+            },
         },
         "size_usd": size_usd,
         "threshold_bps": threshold_bps,
@@ -1337,6 +1669,35 @@ def markdown_summary(report):
             f"{s.get('size_recommendation', '')}"
             f"{' — ' + s['size_cap_reason'] if s.get('size_cap_reason') else ''} |"
         )
+    lines += [
+        "",
+        "## Exact-impact sizing (alongside the proxy — decision unchanged)",
+        "",
+        "Exact multi-tick simulation of the primary pool at each grid "
+        "size (state fetched once per pool at the run's pinned block; "
+        "impact measured ex-fee so the leg fee in simulate() is not "
+        "double-counted; partial-fill remainders reported in the JSON "
+        "grid). This does NOT change the proxy optimal size, the $2 "
+        "paper gate, the 8.3 bps stress case, or the live-fee route "
+        "above.",
+        "",
+        "| Asset | Fee basis | Route | Pool (state) | Direction | Exact optimal size | Net at exact optimal | Exact impact | Proxy optimal size | Recommendation |",
+        "|---|---|---|---|---|---|---|---|---|---|",
+    ]
+    for s in (report["simulations"]
+              + (report.get("live_fee_simulations") or [])):
+        ex = s.get("exact_impact_sizing") or {}
+        lines.append(
+            f"| {s['asset']} | {s.get('fee_basis', '—')} | "
+            f"{s.get('route', '—')} | {ex.get('pool')} "
+            f"({ex.get('state_status')}"
+            f"{' — ' + str(ex.get('state_error')) if ex.get('state_error') else ''}) | "
+            f"{ex.get('token_in', '—')}->{ex.get('token_out', '—')} | "
+            f"${s.get('exact_optimal_size_usd', 0):,.0f} | "
+            f"${s.get('exact_optimal_net_usd')} | "
+            f"{s.get('exact_optimal_impact_bps')} bps | "
+            f"${s.get('optimal_size_usd', 0):,.0f} | "
+            f"{ex.get('recommendation', '')} |")
     rejected = report.get("rejected_opportunities") or []
     lines += [
         "",
@@ -1500,6 +1861,10 @@ def main(argv):
                   f"gross ${s['gross_gain_usd']} | costs ${s['total_cost_usd']} | "
                   f"net ${s['net_usd']} ({s['net_bps']} bps, BE {s['breakeven_spread_bps']} bps){ep_str} | "
                   f"optimal_size=${s['optimal_size_usd']:,.0f} net_at_optimal=${s['optimal_net_usd']} | "
+                  f"exact_optimal=${s.get('exact_optimal_size_usd', 0):,.0f} "
+                  f"exact_net=${s.get('exact_optimal_net_usd')} "
+                  f"exact_impact={s.get('exact_optimal_impact_bps')}bps "
+                  f"(alongside, decision unchanged) | "
                   f"fires_to_next_stage={s['fires_to_next_stage']} "
                   f"(min-profit ${s['min_profit_usd']}, live ${LIVE_MIN_PROFIT_USD}) | {s['verdict']}")
         for s in report.get("live_fee_simulations") or []:
@@ -1511,6 +1876,10 @@ def main(argv):
                   f"legs {s.get('leg1_fee_bps')}/{s.get('leg2_fee_bps')} bps | "
                   f"net ${s['net_usd']} ({s['net_bps']} bps, BE {s['breakeven_spread_bps']} bps){ep_str} | "
                   f"optimal_size=${s['optimal_size_usd']:,.0f} net_at_optimal=${s['optimal_net_usd']} | "
+                  f"exact_optimal=${s.get('exact_optimal_size_usd', 0):,.0f} "
+                  f"exact_net=${s.get('exact_optimal_net_usd')} "
+                  f"exact_impact={s.get('exact_optimal_impact_bps')}bps "
+                  f"(alongside, decision unchanged) | "
                   f"fires_to_next_stage={s['fires_to_next_stage']} | {s['verdict']}")
         for r in report["rejected_opportunities"]:
             print(f"{r['asset']}: spread {r['observed_spread_bps']} bps REJECTED: {r['reason']}")
