@@ -41,6 +41,13 @@ Corrected math (verified live 2026-12-01, this sandbox):
   ~2 minutes. This module reads live block timestamps and computes the
   window from them instead of trusting a constant.
 - Gas: read live from the public Base RPC (eth_gasPrice), no key.
+- Cost model split (Dec 11, 2026, per Claude): simulate() takes a route,
+  "atomic" (DEX-DEX flash-loan round trip) or "cex-dex" (non-atomic,
+  CEX leg priced, never executed). The Aave premium belongs ONLY in
+  the atomic model; the CEX taker fee belongs ONLY in the CEX-DEX
+  model. The old single model charged Aave + one DEX fee + one CEX
+  fee on every simulation, which is neither route. paper_run() reports
+  both routes for every observed spread.
 
 CLI:
     python3 paper_arbitrage.py simulate [--size USD] [--threshold BPS] [--min-profit USD]
@@ -65,6 +72,42 @@ import risk_assessment
 PAPER_ONLY = True
 
 BASE_RPC_URL = "https://mainnet.base.org"  # public endpoint, no key
+# RPC failover (Dec 11, 2026): the public endpoint dropped the
+# Aave-fee read twice tonight (RemoteDisconnected -> 9 bps fallback).
+# The failover RPCs are console-verified (Chainstack / Alchemy / dRPC,
+# Dec 11) but their keyed URLs are NOT recorded anywhere — Taylor
+# enters secrets himself. Until he provides a keyed URL via one of
+# these env vars, that endpoint is "not configured" and is skipped,
+# never guessed. HOSTS ONLY below; no keyed URL is written in this
+# file. Error messages name the endpoint, never the URL (it may
+# contain a key).
+RPC_FAILOVER = [
+    {"name": "chainstack", "host": "base-mainnet.core.chainstack.com",
+     "env": "VERITHREAD_CHAINSTACK_RPC_URL"},
+    {"name": "alchemy", "host": "base-mainnet.g.alchemy.com",
+     "env": "VERITHREAD_ALCHEMY_RPC_URL"},
+    {"name": "drpc", "host": "lb.drpc.live",
+     "env": "VERITHREAD_DRPC_RPC_URL"},
+]
+
+def rpc_endpoints():
+    """Ordered RPC endpoints: public first, then each configured
+    failover (env var set). Returns [(name, url)] with the URL from
+    the environment at runtime only — never stored in this file."""
+    eps = [("public (mainnet.base.org)", BASE_RPC_URL)]
+    for f in RPC_FAILOVER:
+        url = os.environ.get(f["env"])
+        if url:
+            eps.append((f["name"], url))
+    return eps
+
+def rpc_failover_status():
+    """Host-only failover status for reports (no URLs, no keys)."""
+    return [{"name": f["name"], "host": f["host"],
+             "env": f["env"],
+             "configured": bool(os.environ.get(f["env"]))}
+            for f in RPC_FAILOVER]
+
 AAVE_POOL_BASE = "0xA238Dd80C259a72e81d7e4664a9801593F98d1c5"  # Aave V3 Pool, Base
 # FLASHLOAN_PREMIUM_TOTAL() selector (0x074b2e43), computed with the
 # Keccak-256 below and validated against the empty-string test vector.
@@ -77,6 +120,23 @@ PERCENTAGE_FACTOR = 10000  # Aave PercentageMath: premium = amount * value / 1e4
 FALLBACK_AAVE_FEE_BPS = 9.0
 FALLBACK_GAS_PRICE_GWEI = 0.01
 FALLBACK_BLOCK_TIME_S = 0.2
+
+# Per-leg fees (Dec 11, 2026): the flat 5 bps DEX fee below is now only
+# a FALLBACK. simulate() takes leg1/leg2 fees, resolved in paper_run()
+# from the per-pool fees spread_monitor.py already records. Aero legs
+# are dynamic/unknown — model the volatile case (8.3 bps, REPORTED).
+# ETH execution pool: WETH/USDC 0.05% (0xd0b53d9277642d899df5c87a3966
+# a349a798f224, $4.3M Dec 11, address pinned in spread_monitor's
+# UNISWAP_POOL_FEE_BPS) at 5 bps fixed tier, vs the 0.3% price-
+# reference pool at 30 bps. Price-reference pool != execution pool:
+# the spread is measured on the deepest pool; a leg would execute on
+# the cheapest usable pool — Quoter parity per pool settles which.
+ETH_EXECUTION_POOL_FEE_BPS = 5.0
+ETH_EXECUTION_POOL_ADDRESS = "0xd0b53d9277642d899df5c87a3966a349a798f224"
+ETH_EXECUTION_POOL_NOTE = ("WETH/USDC Uniswap V3 0.05%, $4.3M Dec 11 — "
+                           "fee 5 bps fixed tier; address pinned in "
+                           "spread_monitor.UNISWAP_POOL_FEE_BPS. Price "
+                           "reference remains the 0.3% pool ($71.4M).")
 
 DEFAULT_SIZE_USD = 10000.0
 DEFAULT_THRESHOLD_BPS = 50.0
@@ -162,10 +222,10 @@ def keccak256(data: bytes) -> bytes:
 # ---------------------------------------------------------------------------
 # Live chain reads (public RPC, no key, read-only)
 # ---------------------------------------------------------------------------
-def _rpc(method, params):
+def _rpc(method, params, url=None):
     body = json.dumps({"jsonrpc": "2.0", "id": 1,
                        "method": method, "params": params}).encode()
-    req = urllib.request.Request(BASE_RPC_URL, data=body,
+    req = urllib.request.Request(url or BASE_RPC_URL, data=body,
                                  headers={"Content-Type": "application/json",
                                           "User-Agent": USER_AGENT})
     with urllib.request.urlopen(req, timeout=TIMEOUT) as resp:
@@ -175,54 +235,76 @@ def _rpc(method, params):
     return out["result"]
 
 
+def _rpc_with_failover(method, params):
+    """Try the public endpoint, then each configured failover, in
+    order. Returns (result, endpoint_name). Raises the last error if
+    every endpoint fails. Endpoint names only are ever reported —
+    never a URL (a failover URL may contain a key)."""
+    last_error = None
+    for name, url in rpc_endpoints():
+        try:
+            return _rpc(method, params, url=url), name
+        except Exception as e:
+            last_error = f"{name}: {type(e).__name__}: {e}"
+    raise RuntimeError(last_error or "no RPC endpoint available")
+
+
 def read_aave_fee_bps():
     """Read FLASHLOAN_PREMIUM_TOTAL() from the Aave V3 Pool on Base.
 
-    Returns (fee_bps, raw_value, source). On failure, returns the
-    conservative fallback (9 bps) with source='fallback' — flagged
-    everywhere it is used.
+    Returns (fee_bps, raw_value, source, rpc_name). On failure on
+    EVERY endpoint, returns the conservative fallback (9 bps) with
+    source='fallback' — flagged everywhere it is used, and the
+    report says so in plain language (CHAIN READ vs FALLBACK).
     """
     try:
         # Self-check: the selector must match the computed one.
         sel = "0x" + keccak256(b"FLASHLOAN_PREMIUM_TOTAL()").hex()[:8]
         if sel != FLASHLOAN_PREMIUM_TOTAL_SELECTOR:
             raise RuntimeError(f"selector self-check failed: {sel}")
-        result = _rpc("eth_call", [{"to": AAVE_POOL_BASE,
-                                    "data": FLASHLOAN_PREMIUM_TOTAL_SELECTOR},
-                                   "latest"])
+        result, rpc_name = _rpc_with_failover(
+            "eth_call", [{"to": AAVE_POOL_BASE,
+                          "data": FLASHLOAN_PREMIUM_TOTAL_SELECTOR},
+                         "latest"])
         raw = int(result, 16)
         # Aave PercentageMath: premium = amount * raw / 10000, so the
         # premium in basis points is exactly raw (raw=5 -> 5 bps = 0.05%).
         fee_bps = float(raw)
-        return fee_bps, raw, "chain"
+        return fee_bps, raw, "chain", rpc_name
     except Exception as e:
-        return FALLBACK_AAVE_FEE_BPS, None, f"fallback ({type(e).__name__}: {e})"
+        return (FALLBACK_AAVE_FEE_BPS, None,
+                f"fallback ({type(e).__name__}: {e})", "none — all endpoints failed")
 
 
 def read_gas_price_gwei():
     """Live L2 gas price in gwei, or the fallback (flagged)."""
     try:
-        result = _rpc("eth_gasPrice", [])
-        return int(result, 16) / 1e9, "chain"
+        result, rpc_name = _rpc_with_failover("eth_gasPrice", [])
+        return int(result, 16) / 1e9, "chain", rpc_name
     except Exception as e:
-        return FALLBACK_GAS_PRICE_GWEI, f"fallback ({type(e).__name__})"
+        return FALLBACK_GAS_PRICE_GWEI, f"fallback ({type(e).__name__})", "none — all endpoints failed"
 
 
 def read_block_time_s():
     """Measure Base block time from live block timestamps.
 
-    Returns (seconds_per_block, latest_block, source). Falls back to
-    the Denim 0.2s constant, flagged, if the read fails.
+    Returns (seconds_per_block, latest_block, source, rpc_name).
+    Falls back to the Denim 0.2s constant, flagged, if the read fails.
     """
     try:
-        latest_hex = _rpc("eth_blockNumber", [])
+        latest_hex, rpc_name = _rpc_with_failover("eth_blockNumber", [])
         latest = int(latest_hex, 16)
         span = 10
-        t_now = int(_rpc("eth_getBlockByNumber", [hex(latest), False])["timestamp"], 16)
-        t_then = int(_rpc("eth_getBlockByNumber", [hex(latest - span), False])["timestamp"], 16)
-        return (t_now - t_then) / span, latest, "chain"
+        block_now, _ = _rpc_with_failover(
+            "eth_getBlockByNumber", [hex(latest), False])
+        block_then, _ = _rpc_with_failover(
+            "eth_getBlockByNumber", [hex(latest - span), False])
+        t_now = int(block_now["timestamp"], 16)
+        t_then = int(block_then["timestamp"], 16)
+        return (t_now - t_then) / span, latest, "chain", rpc_name
     except Exception as e:
-        return FALLBACK_BLOCK_TIME_S, None, f"fallback ({type(e).__name__})"
+        return (FALLBACK_BLOCK_TIME_S, None,
+                f"fallback ({type(e).__name__})", "none — all endpoints failed")
 
 
 def poll_window_math(blocks, block_time_s=None):
@@ -247,6 +329,222 @@ def poll_window_math(blocks, block_time_s=None):
 
 
 # ---------------------------------------------------------------------------
+# Per-leg fees (Dec 11, 2026)
+# ---------------------------------------------------------------------------
+def resolve_leg_fees(asset_report):
+    """Resolve the two DEX leg fees for an asset from the per-pool fees
+    spread_monitor.py already records.
+
+    leg1 = primary DEX leg (the price-reference pool), leg2 = second
+    venue (Aero for ETH/BTC). A None fee means the pool's fee is
+    unknown: Aero Slipstream is dynamic, so the volatile case
+    (8.3 bps, REPORTED) is modelled and flagged, never silently 5 bps.
+    A pool with no recorded fee and no venue is assumed at the flat
+    5 bps default and flagged UNVERIFIED. If there is no second venue
+    recorded, the atomic second leg is assumed at the leg1 fee and
+    flagged — an assumption, not a measurement.
+
+    Returns (leg1_fee_bps, leg2_fee_bps, leg1_source, leg2_source).
+    """
+    def _fee(fee_bps, dex_id, leg_name):
+        if fee_bps is not None:
+            return float(fee_bps), f"{leg_name} pool fee recorded live"
+        if (dex_id or "").lower() == "aero":
+            return (float(spread_monitor.AERO_FEE_VOLATILE_BPS),
+                    f"{leg_name} Aero dynamic Smart Fee unknown live — "
+                    f"volatile case {spread_monitor.AERO_FEE_VOLATILE_BPS} bps "
+                    "modelled (REPORTED)")
+        return (DEFAULT_DEX_POOL_FEE_BPS,
+                f"{leg_name} fee unknown — assumed {DEFAULT_DEX_POOL_FEE_BPS} bps, UNVERIFIED")
+
+    leg1, leg1_source = _fee(asset_report.get("dex_fee_bps"),
+                             asset_report.get("dex_id"), "leg1 (primary)")
+    if asset_report.get("dex_secondary_price_usd") is not None or \
+            asset_report.get("dex_secondary_fee_bps") is not None:
+        leg2, leg2_source = _fee(asset_report.get("dex_secondary_fee_bps"),
+                                 asset_report.get("dex_secondary_dex_id"),
+                                 "leg2 (second venue)")
+    else:
+        leg2, leg2_source = (leg1, "no second venue recorded — second leg "
+                             "assumed same fee as leg1, UNVERIFIED")
+    return leg1, leg2, leg1_source, leg2_source
+
+
+def execution_pool_alternative(asset, primary_fee_bps):
+    """The execution-pool alternative for an asset, or None.
+
+    Price-reference pool != execution pool. ETH is measured on the
+    0.3% WETH/USDC pool (30 bps) but a leg could execute on the 0.05%
+    pool (5 bps, $4.3M, address pinned). The alternative is reported
+    alongside the reference-pool sim, never instead of it — which
+    pool a leg actually uses is settled by Quoter parity (M1), not
+    by assuming the cheap pool. Returns (fee_bps, note) or None."""
+    if asset == "ETH" and primary_fee_bps is not None \
+            and primary_fee_bps > ETH_EXECUTION_POOL_FEE_BPS:
+        return ETH_EXECUTION_POOL_FEE_BPS, ETH_EXECUTION_POOL_NOTE
+    return None
+
+
+# ---------------------------------------------------------------------------
+# Live Aero fees (Dec 11, 2026): the Dromos Metaquoter is pinned and
+# Aero quoter parity passes, so the paper sim now reads each Aero
+# pool's live dynamic fee from the pool's fee() instead of modelling
+# every Aero leg at the flat 8.3 bps volatile case. The volatile case
+# is KEPT as the stress case and reported alongside — the live-fee
+# route never silently replaces it as the default.
+#
+# Circular-import note: quoter_parity.py imports this module
+# (keccak256, _rpc_with_failover), so the import below is lazy,
+# inside read_live_aero_fees() / aero_pool_addresses(), not at
+# module top.
+# ---------------------------------------------------------------------------
+def aero_pool_addresses():
+    """Every Aero pool address the watchlist uses (primary or
+    secondary leg), with the asset and leg it serves.
+
+    Returns {address_lower: {"asset": ..., "leg": "leg1"|"leg2",
+    "name": ..., "pool_address": ...}} — names from
+    quoter_parity.AERO_POOLS where the pool is pinned there, else
+    "unpinned Aero pool". Pool addresses come from the watchlist
+    config (spread_monitor.WATCHLIST), never from a DexScreener
+    response — a pinned pool that disappears is a failure, not a
+    silent swap to another pool."""
+    from quoter_parity import AERO_POOLS
+    names = {p["pool"].lower(): p["name"] for p in AERO_POOLS}
+    out = {}
+    for asset_cfg in spread_monitor.WATCHLIST:
+        for leg, spec_key in (("leg1", "dex"), ("leg2", "dex_secondary")):
+            spec = asset_cfg.get(spec_key)
+            if not spec or (spec.get("dex_id") or "").lower() != "aero":
+                continue
+            addr = (spec.get("pair_address") or "").lower()
+            if not addr:
+                continue
+            out[addr] = {"asset": asset_cfg["asset"], "leg": leg,
+                         "name": names.get(addr, "unpinned Aero pool"),
+                         "pool_address": spec["pair_address"]}
+    return out
+
+
+def read_live_aero_fees(block):
+    """Read the live dynamic fee from every Aero pool the watchlist
+    uses, at one pinned block.
+
+    Returns {"fees": {address_lower: {...}}, "block": block,
+    "rpc": ...}. Each fee entry has fee_pips / fee_bps (100 pips =
+    1 bps), status "chain" or "fallback", and the error when it
+    failed. A failed read NEVER silently becomes 5 bps or 8.3 bps
+    as if it were a chain read — the caller models the volatile
+    case and labels it FALLBACK. The block number is recorded on
+    every entry, live or failed.
+    """
+    from quoter_parity import pool_fee
+    pools = aero_pool_addresses()
+    configured = [f for f in rpc_failover_status() if f["configured"]]
+    if configured:
+        rpc_label = ("public (mainnet.base.org) first, then configured "
+                     "failover — the successful endpoint is not surfaced "
+                     "by quoter_parity._eth_call, so the exact endpoint "
+                     "of a successful read is not recorded")
+    else:
+        rpc_label = "public (mainnet.base.org) — no failover configured"
+    fees = {}
+    for addr, info in pools.items():
+        try:
+            pips = pool_fee(info["pool_address"], hex(block))
+            fees[addr] = {
+                "pool_address": info["pool_address"],
+                "pool_name": info["name"],
+                "asset": info["asset"],
+                "leg": info["leg"],
+                "fee_pips": int(pips),
+                "fee_bps": round(int(pips) / 100.0, 2),
+                "block": block,
+                "status": "chain",
+                "rpc": rpc_label,
+                "error": None,
+            }
+        except Exception as e:
+            fees[addr] = {
+                "pool_address": info["pool_address"],
+                "pool_name": info["name"],
+                "asset": info["asset"],
+                "leg": info["leg"],
+                "fee_pips": None,
+                "fee_bps": None,
+                "block": block,
+                "status": "fallback",
+                "rpc": rpc_label,
+                "error": f"{type(e).__name__}: {e}",
+            }
+    return {"fees": fees, "block": block, "rpc": rpc_label}
+
+
+def resolve_leg_fees_live(asset_report, live_fees):
+    """Resolve the two DEX leg fees for an asset, preferring a live
+    fee() read for Aero legs.
+
+    Starts from resolve_leg_fees() (the 8.3 bps volatile stress case
+    for Aero legs), then overrides each Aero leg with its live read
+    from live_fees (keyed by lowercase pool address, as returned by
+    read_live_aero_fees()). A failed live read keeps the volatile
+    case and says so in the source — FALLBACK, never a silent chain
+    read. A pool with no live read attempted keeps the volatile case
+    and says so. Non-Aero legs are unchanged (their fees are fixed
+    tiers recorded by the monitor).
+
+    Returns (leg1_fee_bps, leg2_fee_bps, leg1_source, leg2_source).
+    """
+    leg1, leg2, leg1_src, leg2_src = resolve_leg_fees(asset_report)
+    cfg = next((a for a in spread_monitor.WATCHLIST
+                if a["asset"] == asset_report["asset"]), None)
+    if cfg is None:
+        return leg1, leg2, leg1_src, leg2_src
+    fees = (live_fees or {}).get("fees", {})
+    # leg2 is only a real second venue when the monitor recorded one;
+    # otherwise resolve_leg_fees() assumed leg2 == leg1, and this
+    # override must not invent a second leg from the config alone.
+    has_second_venue = (asset_report.get("dex_secondary_price_usd") is not None
+                        or asset_report.get("dex_secondary_fee_bps") is not None)
+    for leg, spec_key in (("leg1", "dex"), ("leg2", "dex_secondary")):
+        if leg == "leg2" and not has_second_venue:
+            continue
+        spec = cfg.get(spec_key)
+        if not spec or (spec.get("dex_id") or "").lower() != "aero":
+            continue
+        addr = (spec.get("pair_address") or "").lower()
+        entry = fees.get(addr)
+        if entry is None:
+            # No live read attempted for this pool: keep the
+            # resolve_leg_fees() value (the volatile case for Aero)
+            # and say so — the fee is not a chain read.
+            note = (f"{leg} Aero pool {spec.get('pair_address')} — no live "
+                    "fee read attempted; volatile case "
+                    f"{spread_monitor.AERO_FEE_VOLATILE_BPS} bps modelled (REPORTED)")
+            if leg == "leg1":
+                leg1_src = note
+            else:
+                leg2_src = note
+            continue
+        if entry["status"] == "chain":
+            fee = entry["fee_bps"]
+            note = (f"{leg} Aero fee LIVE: {entry['fee_pips']} pips = "
+                    f"{entry['fee_bps']} bps, fee() read at block "
+                    f"{entry['block']} via {entry['rpc']}")
+        else:
+            fee = float(spread_monitor.AERO_FEE_VOLATILE_BPS)
+            note = (f"{leg} Aero LIVE fee() read FAILED at block "
+                    f"{entry['block']} ({entry['error']}) — volatile case "
+                    f"{spread_monitor.AERO_FEE_VOLATILE_BPS} bps modelled, "
+                    "FALLBACK, NOT a chain read")
+        if leg == "leg1":
+            leg1, leg1_src = fee, note
+        else:
+            leg2, leg2_src = fee, note
+    return leg1, leg2, leg1_src, leg2_src
+
+
+# ---------------------------------------------------------------------------
 # Simulation
 # ---------------------------------------------------------------------------
 def simulate(spread_bps, size_usd, aave_fee_bps, gas_price_gwei,
@@ -254,20 +552,62 @@ def simulate(spread_bps, size_usd, aave_fee_bps, gas_price_gwei,
              cex_taker_fee_bps=DEFAULT_CEX_TAKER_FEE_BPS,
              slippage_bps=DEFAULT_SLIPPAGE_BPS,
              gas_units=DEFAULT_GAS_UNITS, asset="ETH",
-             min_profit_usd=DEFAULT_MIN_PROFIT_USD):
-    """Simulate one flash-loan round trip against an observed spread.
+             min_profit_usd=DEFAULT_MIN_PROFIT_USD,
+             route="atomic",
+             leg1_fee_bps=None, leg2_fee_bps=None, leg_fee_sources=None):
+    """Simulate one round trip against an observed spread, for one route.
 
-    Direction: buy where it is cheap, sell where it is dear. The spread
-    is signed (DEX vs CEX median); either direction pays one DEX swap
-    fee and one CEX taker fee. The CEX leg is PRICED, never executed —
-    there is no CEX account here.
+    Routes (split Dec 11, 2026, per Claude — a flash loan cannot fund
+    a CEX leg, so the Aave premium belongs only in the atomic model):
+    - "atomic": DEX-DEX flash-loan round trip. Borrow from Aave, swap
+      two DEX legs, repay. Costs: Aave premium + TWO DEX pool fees +
+      slippage + gas. No CEX taker fee. No CEX leg is involved.
+    - "cex-dex": non-atomic. Buy on DEX, sell on CEX (or vice versa).
+      Costs: ONE DEX pool fee + CEX taker fee + slippage + gas.
+      No Aave premium — there is no flash loan to repay, and the CEX
+      leg needs real inventory, which is NOT modelled here (nor are
+      transfer/withdrawal, custody, or stale-price risk).
+
+    The spread is signed (DEX vs CEX median); either direction pays
+    the same route costs in this model. The CEX leg is PRICED, never
+    executed — there is no CEX account here.
+
+    Per-leg fees (Dec 11, 2026): when leg1_fee_bps / leg2_fee_bps are
+    given, the atomic route pays leg1 + leg2 and the cex-dex route
+    pays leg1 only. dex_pool_fee_bps is then only the fallback used
+    when a leg fee is missing. When no leg fees are given, both legs
+    use dex_pool_fee_bps (the old flat-fee behaviour, flagged in the
+    sources). A 30 bps leg is NEVER silently charged at 5 bps.
 
     Every intermediate is returned. A losing trade says so plainly.
     """
+    if route not in ("atomic", "cex-dex"):
+        raise ValueError(f"unknown route: {route!r} (expected 'atomic' or 'cex-dex')")
+    if leg1_fee_bps is None:
+        leg1_fee_bps = dex_pool_fee_bps
+    if leg2_fee_bps is None:
+        leg2_fee_bps = dex_pool_fee_bps
+    if leg_fee_sources is None:
+        leg_fee_sources = ("flat assumption: both legs at "
+                           f"{dex_pool_fee_bps} bps (no per-pool fee given)")
     gross_usd = size_usd * spread_bps / 10000.0
-    aave_fee_usd = size_usd * aave_fee_bps / 10000.0
-    dex_fee_usd = size_usd * dex_pool_fee_bps / 10000.0
-    cex_fee_usd = size_usd * cex_taker_fee_bps / 10000.0
+    if route == "atomic":
+        aave_fee_applied_bps = aave_fee_bps
+        dex_legs = 2
+        dex_fee_total_bps = leg1_fee_bps + leg2_fee_bps
+        cex_taker_applied_bps = 0.0
+        unmodelled = ("priority fee / revert cost not modelled; gas here is "
+                      "base fee only. No CEX leg involved.")
+    else:
+        aave_fee_applied_bps = 0.0
+        dex_legs = 1
+        dex_fee_total_bps = leg1_fee_bps
+        cex_taker_applied_bps = cex_taker_fee_bps
+        unmodelled = ("CEX inventory, transfer/withdrawal, custody and "
+                      "stale-price risk NOT modelled. No flash loan.")
+    aave_fee_usd = size_usd * aave_fee_applied_bps / 10000.0
+    dex_fee_usd = size_usd * dex_fee_total_bps / 10000.0
+    cex_fee_usd = size_usd * cex_taker_applied_bps / 10000.0
     slippage_usd = size_usd * slippage_bps / 10000.0
     gas_eth = gas_units * gas_price_gwei * 1e-9
     gas_usd = gas_eth * eth_price_usd
@@ -275,18 +615,27 @@ def simulate(spread_bps, size_usd, aave_fee_bps, gas_price_gwei,
     net_usd = gross_usd - total_cost_usd
     net_bps = net_usd / size_usd * 10000.0 if size_usd else 0.0
     # Break-even spread: the spread at which net is exactly zero.
-    breakeven_bps = (aave_fee_bps + dex_pool_fee_bps + cex_taker_fee_bps
-                     + slippage_bps + gas_usd / size_usd * 10000.0)
+    breakeven_bps = (aave_fee_applied_bps + dex_fee_total_bps
+                     + cex_taker_applied_bps + slippage_bps
+                     + gas_usd / size_usd * 10000.0)
     return {
         "asset": asset,
+        "route": route,
         "size_usd": size_usd,
         "spread_bps_observed": spread_bps,
         "gross_gain_usd": round(gross_usd, 4),
         "aave_fee_bps": aave_fee_bps,
+        "aave_fee_applied_bps": aave_fee_applied_bps,
         "aave_fee_usd": round(aave_fee_usd, 4),
-        "dex_pool_fee_bps": dex_pool_fee_bps,
+        "dex_pool_fee_bps": leg1_fee_bps,
+        "leg1_fee_bps": leg1_fee_bps,
+        "leg2_fee_bps": leg2_fee_bps,
+        "dex_fee_total_bps": dex_fee_total_bps,
+        "leg_fee_sources": leg_fee_sources,
+        "dex_legs": dex_legs,
         "dex_pool_fee_usd": round(dex_fee_usd, 4),
         "cex_taker_fee_bps": cex_taker_fee_bps,
+        "cex_taker_fee_applied_bps": cex_taker_applied_bps,
         "cex_taker_fee_usd": round(cex_fee_usd, 4),
         "slippage_bps": slippage_bps,
         "slippage_usd": round(slippage_usd, 4),
@@ -299,6 +648,7 @@ def simulate(spread_bps, size_usd, aave_fee_bps, gas_price_gwei,
         "net_usd": round(net_usd, 4),
         "net_bps": round(net_bps, 2),
         "breakeven_spread_bps": round(breakeven_bps, 2),
+        "unmodelled": unmodelled,
         "profitable": net_usd > 0,
         "min_profit_usd": min_profit_usd,
         "fires_to_next_stage": net_usd >= min_profit_usd,
@@ -306,6 +656,118 @@ def simulate(spread_bps, size_usd, aave_fee_bps, gas_price_gwei,
         "verdict": ("PAPER PROFIT (simulated only)" if net_usd > 0
                     else "PAPER LOSS — fees and gas ate the spread"),
     }
+
+
+def simulate_both(spread_bps, size_usd, aave_fee_bps, gas_price_gwei,
+                  eth_price_usd, **kwargs):
+    """Run simulate() for both routes on the same spread/size.
+
+    Returns {"atomic": <sim dict>, "cex-dex": <sim dict>}. The two
+    routes share the observed spread but have different cost stacks
+    (see simulate()); reporting both is the point of the split.
+    """
+    return {
+        "atomic": simulate(spread_bps, size_usd, aave_fee_bps, gas_price_gwei,
+                           eth_price_usd, route="atomic", **kwargs),
+        "cex-dex": simulate(spread_bps, size_usd, aave_fee_bps, gas_price_gwei,
+                            eth_price_usd, route="cex-dex", **kwargs),
+    }
+
+
+# ---------------------------------------------------------------------------
+# Sizing: per-pool depth cap + grid search (paper only, Dec 11, 2026)
+# ---------------------------------------------------------------------------
+SIZING_GRID_USD = [100.0, 250.0, 500.0, 1000.0, 2500.0, 5000.0, 10000.0]
+MAX_IMPACT_FRACTION_OF_SPREAD = 1.0 / 3.0  # Claude: impact <= 1/3 gross spread
+MAX_DEPTH_FRACTION = 0.01  # size <= ~1% of shallower pool's in-range depth
+
+
+def estimate_impact_bps(size_usd, liquidity_usd):
+    """Coarse price-impact proxy in bps, paper only.
+
+    Constant-product proxy: impact ~ size / (reserve + size), with the
+    pool's USD reserve approximated as liquidity_usd / 2. Total
+    liquidity is NOT active in-range depth (Copilot/Claude), so this
+    UNDERSTATES V3 impact — real impact must come from the Quoter /
+    simulator at the proposed size (M1). Returns None when liquidity
+    is unknown, so the caller treats impact as unmeasurable, not zero.
+    """
+    if liquidity_usd is None or liquidity_usd <= 0 or size_usd <= 0:
+        return None
+    return round(10000.0 * size_usd / (liquidity_usd / 2.0 + size_usd), 2)
+
+
+def optimal_size_usd(spread_bps, liquidity_usd, route, aave_fee_bps,
+                     gas_price_gwei, eth_price_usd, asset="ETH",
+                     min_profit_usd=DEFAULT_MIN_PROFIT_USD, **sim_kwargs):
+    """Grid-search the size that maximizes simulated net, under caps.
+
+    - Candidates: $100-$10,000 grid.
+    - Cap 1: size <= 1% of the pool's liquidity (proxy for in-range
+      depth; see estimate_impact_bps caveat). Thin pools cap in the
+      hundreds of dollars — or to zero if even $100 breaks the cap.
+      The liquidity passed in is the OBSERVED DEX leg's liquidity;
+      the second leg's depth is not measured, so this cap is a lower
+      bound on the real constraint, not the full check.
+    - Cap 2: modelled impact <= 1/3 of the gross spread.
+    - Effective slippage for a candidate = max(flat 10 bps assumption,
+      modelled impact). The flat 10 bps is an execution-noise floor;
+      impact above it is additional, not double-counted below it.
+    - A candidate that breaks a cap is recorded with its reason and
+      never chosen. If no candidate passes, optimal size is 0 (skip).
+    Returns a dict with the grid, the best candidate, and cap reasons.
+    """
+    spread_abs = abs(spread_bps)
+    grid = []
+    best = None
+    for size in SIZING_GRID_USD:
+        impact = estimate_impact_bps(size, liquidity_usd)
+        reasons = []
+        if liquidity_usd is None:
+            # Depth unknown is not depth zero — but it is unverifiable,
+            # so no size passes the cap. Sizing blind is how thin-pool
+            # losses happen; the honest answer is SKIP, not $10k.
+            reasons.append("liquidity unknown, cannot verify 1% depth cap")
+        elif size > MAX_DEPTH_FRACTION * liquidity_usd:
+            reasons.append(
+                f"size ${size:,.0f} > 1% of liquidity ${liquidity_usd:,.0f}")
+        if impact is not None and impact > MAX_IMPACT_FRACTION_OF_SPREAD * spread_abs:
+            reasons.append(
+                f"impact {impact} bps > 1/3 of spread {spread_abs} bps")
+        eff_slippage = (max(DEFAULT_SLIPPAGE_BPS, impact)
+                        if impact is not None else DEFAULT_SLIPPAGE_BPS)
+        sim = simulate(spread_abs, size, aave_fee_bps, gas_price_gwei,
+                       eth_price_usd, asset=asset,
+                       min_profit_usd=min_profit_usd, route=route,
+                       slippage_bps=eff_slippage, **sim_kwargs)
+        row = {"size_usd": size, "impact_bps": impact,
+               "effective_slippage_bps": eff_slippage,
+               "net_usd": sim["net_usd"], "net_bps": sim["net_bps"],
+               "breakeven_spread_bps": sim["breakeven_spread_bps"],
+               "passes_caps": not reasons, "cap_reasons": reasons}
+        grid.append(row)
+        if not reasons and (best is None or row["net_usd"] > best["net_usd"]):
+            best = row
+    if best is None:
+        all_reasons = sorted({r for g in grid for r in g["cap_reasons"]})
+        return {"asset": asset, "route": route, "spread_bps": spread_bps,
+                "liquidity_usd": liquidity_usd, "grid": grid,
+                "optimal_size_usd": 0.0, "optimal_net_usd": None,
+                "optimal_impact_bps": None,
+                "recommendation": "SKIP — no size passes the depth/impact caps",
+                "size_cap_reason": "; ".join(all_reasons) or "no passing size"}
+    if best["net_usd"] >= min_profit_usd:
+        rec = (f"paper size candidate ${best['size_usd']:,.0f} "
+               f"(net ${best['net_usd']}, meets ${min_profit_usd} paper min-profit)")
+    else:
+        rec = (f"best size ${best['size_usd']:,.0f} nets ${best['net_usd']} "
+               f"(< ${min_profit_usd} paper min-profit) — do not fire")
+    return {"asset": asset, "route": route, "spread_bps": spread_bps,
+            "liquidity_usd": liquidity_usd, "grid": grid,
+            "optimal_size_usd": best["size_usd"],
+            "optimal_net_usd": best["net_usd"],
+            "optimal_impact_bps": best["impact_bps"],
+            "recommendation": rec, "size_cap_reason": ""}
 
 
 def append_ledger(entry):
@@ -323,10 +785,29 @@ def paper_run(size_usd=DEFAULT_SIZE_USD, threshold_bps=DEFAULT_THRESHOLD_BPS,
     now = datetime.now(timezone.utc)
     stamp = now.strftime("%Y%m%dT%H%M%SZ")
 
-    # Live reads, each with a flagged fallback.
-    fee_bps, fee_raw, fee_source = read_aave_fee_bps()
-    gas_gwei, gas_source = read_gas_price_gwei()
-    block_time_s, latest_block, block_source = read_block_time_s()
+    # Live reads, each with a flagged fallback, over the RPC failover
+    # list (public first, then configured keyed endpoints). The report
+    # says in plain language whether the Aave fee was a CHAIN READ or
+    # a FALLBACK — a 9 bps fallback must be unmissable, not buried.
+    fee_bps, fee_raw, fee_source, fee_rpc = read_aave_fee_bps()
+    gas_gwei, gas_source, gas_rpc = read_gas_price_gwei()
+    block_time_s, latest_block, block_source, block_rpc = read_block_time_s()
+    aave_fee_status = ("CHAIN READ" if fee_source == "chain"
+                       else "FALLBACK — 9 bps, NOT a chain read")
+
+    # Live Aero fees (Dec 11, 2026): read every Aero pool's fee()
+    # at the run's block, pinned to the same block as the Aave/gas
+    # reads above. The volatile 8.3 bps case is still simulated as
+    # the stress case (the default `simulations` list); the live-fee
+    # sims are reported ALONGSIDE it in `live_fee_simulations`,
+    # never silently replacing the stress case. If the block read
+    # failed, no live fee is attempted — a fee without a block
+    # number is not recorded as a chain read.
+    if latest_block is not None:
+        live_aero = read_live_aero_fees(latest_block)
+    else:
+        live_aero = {"fees": {}, "block": None,
+                     "rpc": "no block read — live Aero fees not attempted"}
 
     # Observation leg (reuses spread_monitor's feed logic by import).
     spread_report, _, _ = spread_monitor.run_check(threshold_bps)
@@ -343,8 +824,29 @@ def paper_run(size_usd=DEFAULT_SIZE_USD, threshold_bps=DEFAULT_THRESHOLD_BPS,
         raise RuntimeError("No ETH price observed — cannot price gas in USD.")
 
     simulations = []
+    live_fee_simulations = []
     rejected = []
+    observed_only = []
     for r in spread_report["assets"]:
+        # Watch-only (NVDAc) and DEX-DEX-only (BTCETH) assets are
+        # observed, never simulated: no CEX leg, no flash loan, no
+        # trade. Record them so they are not silently dropped.
+        if r.get("watch_only") or r.get("dex_dex_only"):
+            observed_only.append({
+                "asset": r["asset"],
+                "watch_only": bool(r.get("watch_only")),
+                "dex_dex_only": bool(r.get("dex_dex_only")),
+                "dex_price_usd": r["dex_price_usd"],
+                "dex_secondary_price_usd": r.get("dex_secondary_price_usd"),
+                "dex_dex_spread_bps": r.get("dex_dex_spread_bps"),
+                "dex_liquidity_usd": r["dex_liquidity_usd"],
+                "dex_secondary_liquidity_usd": r.get("dex_secondary_liquidity_usd"),
+                "reason": r.get("verdict_note", ""),
+                "run_id": f"paper-{stamp}",
+                "generated_at_utc": now.isoformat(),
+                "paper_only": True,
+            })
+            continue
         spread = r["dex_vs_cex_spread_bps"]
         if spread is None:
             continue
@@ -389,35 +891,133 @@ def paper_run(size_usd=DEFAULT_SIZE_USD, threshold_bps=DEFAULT_THRESHOLD_BPS,
                 "paper_only": True,
             })
             continue
+        # Per-leg fees (Dec 11, 2026): resolve the two DEX leg fees
+        # from the per-pool fees the monitor recorded. The atomic
+        # route pays leg1 + leg2 (primary + second venue); the
+        # cex-dex route pays leg1 only. A 30 bps leg is charged at
+        # 30 bps — never silently at the flat 5 bps.
+        # Two fee bases are simulated for every spread, side by side:
+        # - "stress": the 8.3 bps volatile case for Aero legs (the
+        #   default `simulations` list, unchanged behaviour).
+        # - "live": Aero legs at their live fee() read at the run's
+        #   block (`live_fee_simulations`), reported alongside the
+        #   stress case, never replacing it as the default.
+        leg1_fee, leg2_fee, leg1_src, leg2_src = resolve_leg_fees(r)
+        leg_sources = f"leg1: {leg1_src}; leg2: {leg2_src}"
+        live_leg1, live_leg2, live_leg1_src, live_leg2_src = \
+            resolve_leg_fees_live(r, live_aero)
+        live_leg_sources = f"leg1: {live_leg1_src}; leg2: {live_leg2_src}"
+        exec_alt = execution_pool_alternative(r["asset"], leg1_fee)
         # Simulate the largest-magnitude direction; the sign tells which
-        # side is cheap. Costs are symmetric in this model.
-        sim = simulate(abs(spread), size_usd, fee_bps, gas_gwei, eth_price,
-                       asset=r["asset"], min_profit_usd=min_profit_usd)
-        sim["spread_sign"] = "DEX cheaper than CEX" if spread < 0 else "DEX dearer than CEX"
-        sim["observed_spread_bps"] = spread
-        sim["above_threshold"] = abs(spread) >= threshold_bps
-        sim["sanity_status"] = r.get("sanity_status", "ok")
-        sim["sanity_reason"] = r.get("sanity_reason", "")
-        simulations.append(sim)
-        append_ledger({
-            "timestamp_utc": now.isoformat(),
-            "run_id": f"paper-{stamp}",
-            "pair": f"{r['asset']}/USD",
-            "spread_bps": spread,
-            "size_usd": size_usd,
-            "aave_fee_bps": fee_bps,
-            "aave_fee_source": fee_source,
-            "gas_price_gwei": gas_gwei,
-            "gas_source": gas_source,
-            "net_usd": sim["net_usd"],
-            "net_bps": sim["net_bps"],
-            "profitable": sim["profitable"],
-            "min_profit_usd": min_profit_usd,
-            "fires_to_next_stage": sim["fires_to_next_stage"],
-            "meets_live_min_profit": sim["meets_live_min_profit"],
-            "above_threshold": sim["above_threshold"],
-            "paper_only": True,
-        })
+        # side is cheap. Costs are symmetric in this model. Both routes
+        # are simulated for every observed spread (cost-model split,
+        # Dec 11, 2026): atomic DEX-DEX and non-atomic CEX-DEX have
+        # different cost stacks and different break-evens.
+        both = simulate_both(abs(spread), size_usd, fee_bps, gas_gwei,
+                             eth_price, asset=r["asset"],
+                             min_profit_usd=min_profit_usd,
+                             leg1_fee_bps=leg1_fee, leg2_fee_bps=leg2_fee,
+                             leg_fee_sources=leg_sources)
+        both_live = simulate_both(abs(spread), size_usd, fee_bps, gas_gwei,
+                                  eth_price, asset=r["asset"],
+                                  min_profit_usd=min_profit_usd,
+                                  leg1_fee_bps=live_leg1,
+                                  leg2_fee_bps=live_leg2,
+                                  leg_fee_sources=live_leg_sources)
+        fee_bases = [
+            ("stress", leg1_fee, leg2_fee, leg2_src, leg_sources,
+             both, simulations),
+            ("live", live_leg1, live_leg2, live_leg2_src, live_leg_sources,
+             both_live, live_fee_simulations),
+        ]
+        for (fee_basis, f_leg1, f_leg2, f_leg2_src, f_sources,
+             f_both, f_target) in fee_bases:
+            for route_name in ("atomic", "cex-dex"):
+                sim = f_both[route_name]
+                sim["fee_basis"] = fee_basis
+                sim["spread_sign"] = ("DEX cheaper than CEX" if spread < 0
+                                      else "DEX dearer than CEX")
+                sim["observed_spread_bps"] = spread
+                sim["above_threshold"] = abs(spread) >= threshold_bps
+                sim["sanity_status"] = r.get("sanity_status", "ok")
+                sim["sanity_reason"] = r.get("sanity_reason", "")
+                # Execution-pool alternative (ETH only): what the same
+                # spread would net if leg1 executed on the 0.05% pool
+                # (5 bps) instead of the 0.3% price-reference pool.
+                # Reported alongside, never instead of, the reference sim
+                # — Quoter parity (M1) settles which pool a leg uses.
+                # The alternative keeps this fee basis's leg2 (live or
+                # stress); leg1 is the same in both bases (Uniswap 30 bps
+                # for ETH), so the alternative applies to both.
+                if exec_alt is not None:
+                    exec_fee, exec_note = exec_alt
+                    exec_sim = simulate(
+                        abs(spread), size_usd, fee_bps, gas_gwei, eth_price,
+                        asset=r["asset"], min_profit_usd=min_profit_usd,
+                        route=route_name, leg1_fee_bps=exec_fee,
+                        leg2_fee_bps=f_leg2,
+                        leg_fee_sources=f"leg1 (execution pool): {exec_note}; "
+                                        f"leg2: {f_leg2_src}")
+                    sim["execution_pool"] = {
+                        "fee_bps": exec_fee,
+                        "net_usd": exec_sim["net_usd"],
+                        "net_bps": exec_sim["net_bps"],
+                        "breakeven_spread_bps": exec_sim["breakeven_spread_bps"],
+                        "note": exec_note,
+                    }
+                else:
+                    sim["execution_pool"] = None
+                # Depth-capped sizing (paper only): grid-search the size
+                # that maximizes net under the 1% depth cap and the
+                # impact <= 1/3 of spread cap, using this leg's liquidity.
+                # The second leg's depth is not measured — see
+                # optimal_size_usd. The $10k headline sim above is kept
+                # for comparability with earlier runs; the optimal size is
+                # reported alongside it, not instead of it. Sizing uses
+                # the same per-leg fees as the headline sim.
+                sizing = optimal_size_usd(
+                    abs(spread), r["dex_liquidity_usd"], route_name, fee_bps,
+                    gas_gwei, eth_price, asset=r["asset"],
+                    min_profit_usd=min_profit_usd,
+                    leg1_fee_bps=f_leg1, leg2_fee_bps=f_leg2,
+                    leg_fee_sources=f_sources)
+                sim["dex_liquidity_usd"] = r["dex_liquidity_usd"]
+                sim["optimal_size_usd"] = sizing["optimal_size_usd"]
+                sim["optimal_net_usd"] = sizing["optimal_net_usd"]
+                sim["optimal_impact_bps"] = sizing["optimal_impact_bps"]
+                sim["size_recommendation"] = sizing["recommendation"]
+                sim["size_cap_reason"] = sizing["size_cap_reason"]
+                sim["sizing_grid"] = sizing["grid"]
+                f_target.append(sim)
+                append_ledger({
+                    "timestamp_utc": now.isoformat(),
+                    "run_id": f"paper-{stamp}",
+                    "pair": f"{r['asset']}/USD",
+                    "route": route_name,
+                    "fee_basis": fee_basis,
+                    "spread_bps": spread,
+                    "size_usd": size_usd,
+                    "aave_fee_bps": fee_bps,
+                    "aave_fee_source": fee_source,
+                    "leg1_fee_bps": f_leg1,
+                    "leg2_fee_bps": f_leg2,
+                    "leg_fee_sources": f_sources,
+                    "execution_pool_net_usd": (sim["execution_pool"]["net_usd"]
+                                               if sim["execution_pool"] else None),
+                    "gas_price_gwei": gas_gwei,
+                    "gas_source": gas_source,
+                    "net_usd": sim["net_usd"],
+                    "net_bps": sim["net_bps"],
+                    "breakeven_spread_bps": sim["breakeven_spread_bps"],
+                    "optimal_size_usd": sim["optimal_size_usd"],
+                    "optimal_net_usd": sim["optimal_net_usd"],
+                    "profitable": sim["profitable"],
+                    "min_profit_usd": min_profit_usd,
+                    "fires_to_next_stage": sim["fires_to_next_stage"],
+                    "meets_live_min_profit": sim["meets_live_min_profit"],
+                    "above_threshold": sim["above_threshold"],
+                    "paper_only": True,
+                })
 
     # Risk note, in risk_assessment.py language, for the paper run itself.
     risk = risk_assessment.assess(
@@ -436,15 +1036,27 @@ def paper_run(size_usd=DEFAULT_SIZE_USD, threshold_bps=DEFAULT_THRESHOLD_BPS,
             "aave_flashloan_premium_total_raw": fee_raw,
             "aave_fee_bps": fee_bps,
             "aave_fee_source": fee_source,
+            "aave_fee_status": aave_fee_status,
+            "aave_fee_rpc": fee_rpc,
             "aave_pool_base": AAVE_POOL_BASE,
             "aave_fee_note": ("On-chain FLASHLOAN_PREMIUM_TOTAL() = 5, "
                               "PercentageMath /10000 -> 0.05% = 5 bps. "
-                              "Fallback, if used, is the conservative 9 bps."),
+                              "Fallback, if used, is the conservative 9 bps. "
+                              "CHAIN READ means the fee came from the chain "
+                              "on the named RPC; FALLBACK means every RPC "
+                              "failed and 9 bps was assumed."),
+            "rpc_failover": rpc_failover_status(),
+            "rpc_note": ("Public endpoint first, then configured failover "
+                         "endpoints (env vars, keyed URLs from Taylor, "
+                         "never written here). Unconfigured endpoints are "
+                         "skipped, never guessed."),
             "gas_price_gwei": gas_gwei,
             "gas_source": gas_source,
+            "gas_rpc": gas_rpc,
             "block_time_s": block_time_s,
             "latest_block": latest_block,
             "block_time_source": block_source,
+            "block_rpc": block_rpc,
             "poll_window_600_blocks": poll_window_math(600, block_time_s),
             "poll_window_6000_blocks": poll_window_math(6000, block_time_s),
         },
@@ -457,6 +1069,69 @@ def paper_run(size_usd=DEFAULT_SIZE_USD, threshold_bps=DEFAULT_THRESHOLD_BPS,
                      "explicit assumptions, not measurements. Change them "
                      "and the net changes — that is the point."),
         },
+        "cost_model": {
+            "split": "Dec 11, 2026 (Claude): atomic vs cex-dex, separate break-evens",
+            "atomic": ("Aave premium + TWO DEX pool fees + slippage + gas. "
+                       "No CEX taker. Priority/revert cost not modelled."),
+            "cex-dex": ("ONE DEX pool fee + CEX taker fee + slippage + gas. "
+                        "No Aave premium. CEX inventory, transfer, custody "
+                        "and stale-price risk NOT modelled."),
+            "old_model_note": ("Before this split every simulation charged "
+                               "Aave + one DEX fee + one CEX fee, which is "
+                               "neither route. Historical nets are not "
+                               "directly comparable to split-model nets."),
+            "aero_fee_calm_bps": spread_monitor.AERO_FEE_CALM_BPS,
+            "aero_fee_volatile_bps": spread_monitor.AERO_FEE_VOLATILE_BPS,
+            "aero_fee_note": ("Aero Slipstream fees are dynamic (Smart "
+                              "Fees). Do NOT use the flat 5 bps "
+                              "dex_pool_fee_bps for Aero legs. Sampled: "
+                              "3.9 bps calm, 8.3 bps volatile (REPORTED). "
+                              "Per-leg fees in simulate() are IMPLEMENTED "
+                              "Dec 11, 2026. Live per-pool fee reads are "
+                              "WIRED Dec 11, 2026 (read_live_aero_fees): "
+                              "each Aero leg is simulated BOTH at its live "
+                              "fee() read at the run's block AND at the "
+                              "volatile case (8.3 bps) as the stress case, "
+                              "side by side — the live-fee route never "
+                              "replaces the stress case as the default. A "
+                              "failed live read keeps the volatile case "
+                              "and is labelled FALLBACK, never a chain "
+                              "read. The monitor records a per-pool fee "
+                              "where it is fixed (Uniswap tiers) and "
+                              "unknown for Aero."),
+            "per_leg_fees": ("Implemented Dec 11, 2026: simulate() takes "
+                             "leg1/leg2 fees; atomic pays leg1+leg2, "
+                             "cex-dex pays leg1. ETH leg1 is the 0.3% pool "
+                             "at 30 bps — the 0.05% execution-pool "
+                             "alternative (5 bps) is reported alongside, "
+                             "never instead of, the reference sim."),
+        },
+        "per_leg_fees": [
+            {
+                "asset": r["asset"],
+                "leg1_fee_bps": leg1,
+                "leg1_source": s1,
+                "leg2_fee_bps": leg2,
+                "leg2_source": s2,
+                "execution_pool": ({"fee_bps": e[0], "note": e[1]}
+                                   if (e := execution_pool_alternative(
+                                       r["asset"], leg1)) else None),
+            }
+            for r, (leg1, leg2, s1, s2) in
+            ((r, resolve_leg_fees(r)) for r in spread_report["assets"]
+             if not r.get("watch_only") and not r.get("dex_dex_only")
+             and r.get("dex_vs_cex_spread_bps") is not None)
+        ],
+        "sizing": {
+            "grid_usd": SIZING_GRID_USD,
+            "max_depth_fraction": MAX_DEPTH_FRACTION,
+            "max_impact_fraction_of_spread": MAX_IMPACT_FRACTION_OF_SPREAD,
+            "note": ("Paper-only grid search: size <= 1% of the observed "
+                     "DEX leg's liquidity (proxy for in-range depth) and "
+                     "modelled impact <= 1/3 of gross spread. Second-leg "
+                     "depth is not measured. Impact is a coarse proxy; "
+                     "the Quoter is the real measurement (M1)."),
+        },
         "size_usd": size_usd,
         "threshold_bps": threshold_bps,
         "min_profit_usd": min_profit_usd,
@@ -465,8 +1140,11 @@ def paper_run(size_usd=DEFAULT_SIZE_USD, threshold_bps=DEFAULT_THRESHOLD_BPS,
                             "per Taylor, to see pipeline fire. Live contract "
                             "default remains $10. $2 is below a viable edge."),
         "spread_report_id": spread_report["run_id"],
+        "live_aero_fees": live_aero,
         "simulations": simulations,
+        "live_fee_simulations": live_fee_simulations,
         "rejected_opportunities": rejected,
+        "observed_only": observed_only,
         "risk": risk,
     }
     os.makedirs(REPORT_DIR, exist_ok=True)
@@ -497,26 +1175,152 @@ def markdown_summary(report):
         f"({report['live_reads']['aave_fee_source']}; raw "
         f"{report['live_reads']['aave_flashloan_premium_total_raw']}) — "
         "on-chain FLASHLOAN_PREMIUM_TOTAL() = 5, /10000 = 0.05%.",
+        f"- Aave fee status: **{report['live_reads']['aave_fee_status']}** "
+        f"via RPC `{report['live_reads']['aave_fee_rpc']}`."
+        + (" **WARNING: the fee is the 9 bps fallback, NOT a chain read — "
+           "every RPC failed. Break-evens in this run use 9 bps.**"
+           if report['live_reads']['aave_fee_status'].startswith("FALLBACK") else ""),
+        f"- RPC failover: " + ", ".join(
+            f"{f['name']} ({f['host']}): "
+            f"{'configured' if f['configured'] else 'not configured'}"
+            for f in report['live_reads'].get('rpc_failover', [])),
         f"- Gas price: {report['live_reads']['gas_price_gwei']} gwei "
-        f"({report['live_reads']['gas_source']}).",
+        f"({report['live_reads']['gas_source']}, via "
+        f"`{report['live_reads'].get('gas_rpc', '?')}`).",
         f"- Base block time: {report['live_reads']['block_time_s']} s "
         f"(latest block {report['live_reads']['latest_block']}). "
         f"600 blocks = {report['live_reads']['poll_window_600_blocks']['window_minutes']} min; "
         f"6,000 blocks = {report['live_reads']['poll_window_6000_blocks']['window_minutes']} min.",
         "",
+        "## Live Aero fees",
+        "",
+        "Each Aero pool's dynamic fee, read live from the pool's "
+        "`fee()` at the run's block (100 pips = 1 bps). The volatile "
+        "8.3 bps case is still simulated as the stress case — the "
+        "live-fee sims below are reported alongside it, never instead "
+        "of it. A failed read keeps the volatile case and is labelled "
+        "FALLBACK, never a chain read.",
+        "",
+        "| Pool | Asset / leg | Fee (pips) | Fee (bps) | Block | Status |",
+        "|---|---|---|---|---|---|",
+    ]
+    for _addr, _f in (report.get("live_aero_fees") or {}).get("fees", {}).items():
+        lines.append(
+            f"| {_f['pool_name']} (`{_f['pool_address']}`) | "
+            f"{_f['asset']} / {_f['leg']} | "
+            f"{_f['fee_pips'] if _f['fee_pips'] is not None else '—'} | "
+            f"{_f['fee_bps'] if _f['fee_bps'] is not None else '—'} | "
+            f"{_f['block']} | **{_f['status']}**"
+            f"{' — ' + _f['error'] if _f.get('error') else ''} |"
+        )
+    if not (report.get("live_aero_fees") or {}).get("fees"):
+        lines.append(
+            f"| — | — | — | — | — | "
+            f"no live Aero fee read: "
+            f"{(report.get('live_aero_fees') or {}).get('rpc', 'unknown')} |"
+        )
+    lines += [
+        "",
         "## Simulations",
         "",
-        "| Asset | Spread | Gross | Aave fee | DEX fee | CEX fee | Slippage | Gas | Net | Fires? | Verdict |",
-        "|---|---|---|---|---|---|---|---|---|---|---|",
+        "Two routes per asset (cost-model split, Dec 11, 2026). Atomic: "
+        "Aave + two DEX fees, no CEX taker. CEX-DEX: one DEX fee + CEX "
+        "taker, no Aave. The $10,000 headline size is kept for "
+        "comparability; see Sizing below for the depth-capped size. "
+        "This table is the 8.3 bps volatile STRESS case for Aero legs "
+        "(the default). The live-fee sims are in the next table.",
+        "",
+        "| Asset | Route | Spread | Gross | Aave fee | DEX fee | CEX fee | Slippage | Gas | Net (break-even) | Fires? | Verdict |",
+        "|---|---|---|---|---|---|---|---|---|---|---|---|",
     ]
     for s in report["simulations"]:
         lines.append(
-            f"| {s['asset']} | {s['observed_spread_bps']} bps | "
+            f"| {s['asset']} | {s.get('route', '—')} | {s['observed_spread_bps']} bps | "
             f"${s['gross_gain_usd']} | ${s['aave_fee_usd']} | "
             f"${s['dex_pool_fee_usd']} | ${s['cex_taker_fee_usd']} | "
             f"${s['slippage_usd']} | ${s['gas_usd']} | "
-            f"**${s['net_usd']}** ({s['net_bps']} bps) | "
+            f"**${s['net_usd']}** ({s['net_bps']} bps, BE {s['breakeven_spread_bps']} bps) | "
             f"{'FIRES' if s['fires_to_next_stage'] else 'no'} | {s['verdict']} |"
+        )
+    lines += [
+        "",
+        "## Live-fee simulations (alongside the stress case)",
+        "",
+        "Same spreads, same routes, same $10,000 size — but Aero legs "
+        "at their LIVE `fee()` read at the run's block (see Live Aero "
+        "fees above) instead of the 8.3 bps volatile case. Atomic pays "
+        "leg1 + leg2; CEX-DEX pays leg1 only. The stress-case table "
+        "above is still the default; this table never replaces it.",
+        "",
+        "| Asset | Route | Legs (bps) | Net (break-even) | Fires? | Optimal size / net |",
+        "|---|---|---|---|---|---|",
+    ]
+    for s in report.get("live_fee_simulations") or []:
+        lines.append(
+            f"| {s['asset']} | {s.get('route', '—')} | "
+            f"{s.get('leg1_fee_bps')}/{s.get('leg2_fee_bps')} | "
+            f"**${s['net_usd']}** ({s['net_bps']} bps, BE {s['breakeven_spread_bps']} bps) | "
+            f"{'FIRES' if s['fires_to_next_stage'] else 'no'} | "
+            f"${s.get('optimal_size_usd', 0):,.0f} / ${s.get('optimal_net_usd')} |"
+        )
+    if not report.get("live_fee_simulations"):
+        lines.append("No live-fee simulations — no spread was simulated this run.")
+    plf = report.get("per_leg_fees") or []
+    lines += [
+        "",
+        "## Per-leg fees (Dec 11, 2026)",
+        "",
+        "Atomic pays leg1 + leg2 (primary + second venue); CEX-DEX "
+        "pays leg1 only. A 30 bps leg is charged at 30 bps — never "
+        "silently at the flat 5 bps. This table is the 8.3 bps "
+        "volatile STRESS case for Aero legs; the live-fee sims (Aero "
+        "legs at their live `fee()` read) are in the table above. "
+        "The execution-pool column is the ETH alternative "
+        "only: what the same spread would net on the 0.05% pool "
+        "(5 bps) instead of the 0.3% price-reference pool.",
+        "",
+        "| Asset | Leg1 fee | Leg2 fee | Exec-pool fee | Exec-pool net (atomic) |",
+        "|---|---|---|---|---|",
+    ]
+    for s in report["simulations"]:
+        ep = s.get("execution_pool")
+        ep_fee = f"{ep['fee_bps']} bps" if ep else "—"
+        ep_net = f"${ep['net_usd']} (BE {ep['breakeven_spread_bps']} bps)" if ep else "—"
+        lines.append(
+            f"| {s['asset']} [{s.get('route', '—')}] | "
+            f"{s.get('leg1_fee_bps')} bps | {s.get('leg2_fee_bps')} bps | "
+            f"{ep_fee} | {ep_net} |"
+        )
+    for p in plf:
+        lines.append(
+            f"- {p['asset']}: leg1 {p['leg1_fee_bps']} bps "
+            f"({p['leg1_source']}); leg2 {p['leg2_fee_bps']} bps "
+            f"({p['leg2_source']})"
+            + (f"; execution pool {p['execution_pool']['fee_bps']} bps "
+               f"({p['execution_pool']['note']})" if p.get("execution_pool") else "")
+        )
+    lines += [
+        "",
+        "## Sizing (paper-only)",
+        "",
+        "Grid $100–$10,000. Caps: size <= 1% of the observed DEX leg's "
+        "liquidity, modelled impact <= 1/3 of gross spread. Impact is a "
+        "coarse proxy (see sizing note in the report JSON); the Quoter "
+        "is the real measurement.",
+        "",
+        "| Asset | Route | Liquidity | Optimal size | Net at optimal | Impact | Recommendation |",
+        "|---|---|---|---|---|---|---|",
+    ]
+    for s in report["simulations"]:
+        liq = s.get("dex_liquidity_usd")
+        liq_str = f"${liq:,.0f}" if liq is not None else "—"
+        lines.append(
+            f"| {s['asset']} | {s.get('route', '—')} | {liq_str} | "
+            f"${s.get('optimal_size_usd', 0):,.0f} | "
+            f"${s.get('optimal_net_usd')} | "
+            f"{s.get('optimal_impact_bps')} bps | "
+            f"{s.get('size_recommendation', '')}"
+            f"{' — ' + s['size_cap_reason'] if s.get('size_cap_reason') else ''} |"
         )
     rejected = report.get("rejected_opportunities") or []
     lines += [
@@ -537,6 +1341,30 @@ def markdown_summary(report):
             )
     else:
         lines.append("None — no spreads were rejected by the sanity check.")
+    observed = report.get("observed_only") or []
+    lines += [
+        "",
+        "## Observed only (no simulation)",
+        "",
+        "Watch-only (NVDAc) and DEX-DEX-only (BTCETH) assets are "
+        "observed, never simulated: no CEX leg, no flash loan, no trade.",
+        "",
+    ]
+    if observed:
+        lines += [
+            "| Asset | DEX | 2nd DEX | Cross-venue spread | Liquidity | Note |",
+            "|---|---|---|---|---|---|",
+        ]
+        for o in observed:
+            lines.append(
+                f"| {o['asset']} | {o['dex_price_usd']} | "
+                f"{o['dex_secondary_price_usd']} | "
+                f"{o['dex_dex_spread_bps']} bps | "
+                f"{o['dex_liquidity_usd']} / {o['dex_secondary_liquidity_usd']} | "
+                f"{o['reason']} |"
+            )
+    else:
+        lines.append("None.")
     lines += [
         "",
         "## Assumptions (explicit, not measured)",
@@ -558,22 +1386,44 @@ def markdown_summary(report):
 
 def ledger_summary():
     if not os.path.exists(LEDGER_PATH):
-        return {"simulations": 0, "wins": 0, "losses": 0,
-                "total_paper_pnl_usd": 0.0, "entries": []}
+        return {"simulations": 0, "wins": 0, "losses": 0, "rejected": 0,
+                "total_paper_pnl_usd": 0.0, "by_route": {}, "entries": []}
     entries = []
     with open(LEDGER_PATH) as f:
         for line in f:
             line = line.strip()
             if line:
                 entries.append(json.loads(line))
-    wins = [e for e in entries if e.get("profitable")]
-    losses = [e for e in entries if not e.get("profitable")]
-    total = round(sum(e.get("net_usd", 0.0) for e in entries), 4)
+    # Rejected opportunities are not wins or losses — they were never
+    # simulated. (Before the Dec 11 route split they also carried
+    # net_usd None, which crashed this sum; None is now treated as 0.)
+    traded = [e for e in entries if not e.get("rejected")]
+    rejected = [e for e in entries if e.get("rejected")]
+    wins = [e for e in traded if e.get("profitable")]
+    losses = [e for e in traded if not e.get("profitable")]
+    total = round(sum((e.get("net_usd") or 0.0) for e in traded), 4)
+    by_route = {}
+    # Pre-split ledger entries have no "route" field (None); group them
+    # as "legacy" so sorting never mixes None with str.
+    for route in sorted({e.get("route") or "legacy" for e in traded}):
+        rs = [e for e in traded if (e.get("route") or "legacy") == route]
+        by_route[str(route)] = {
+            "simulations": len(rs),
+            "wins": sum(1 for e in rs if e.get("profitable")),
+            "total_paper_pnl_usd": round(
+                sum((e.get("net_usd") or 0.0) for e in rs), 4),
+        }
     return {
-        "simulations": len(entries),
+        "simulations": len(traded),
         "wins": len(wins),
         "losses": len(losses),
+        "rejected": len(rejected),
         "total_paper_pnl_usd": total,
+        "by_route": by_route,
+        "note": ("Totals sum across routes and fee bases (stress vs "
+                 "live); the same observed spread is simulated once per "
+                 "route per fee basis, so the total double-counts one "
+                 "observation. It is not a tradable P&L."),
         "entries": entries,
     }
 
@@ -588,9 +1438,20 @@ def main(argv):
         s = ledger_summary()
         print(f"Paper ledger: {s['simulations']} simulations, "
               f"{s['wins']} wins, {s['losses']} losses, "
+              f"{s['rejected']} rejected, "
               f"total paper P&L ${s['total_paper_pnl_usd']}")
+        for route, b in sorted(s["by_route"].items()):
+            print(f"  route {route}: {b['simulations']} sims, {b['wins']} wins, "
+                  f"P&L ${b['total_paper_pnl_usd']}")
+        print(f"  ({s.get('note', '')})")
         for e in s["entries"]:
+            if e.get("rejected"):
+                print(f"  {e['timestamp_utc'][:19]} {e['pair']:8} "
+                      f"spread {e['spread_bps']:>7} bps REJECTED: "
+                      f"{e.get('rejection_reason', '')}")
+                continue
             print(f"  {e['timestamp_utc'][:19]} {e['pair']:8} "
+                  f"[{e.get('route', '?'):7}] "
                   f"spread {e['spread_bps']:>7} bps size ${e['size_usd']:>8,.0f} "
                   f"net ${e['net_usd']:>8} ({'WIN' if e['profitable'] else 'loss'})")
     elif cmd == "simulate":
@@ -605,15 +1466,43 @@ def main(argv):
             min_profit = float(argv[argv.index("--min-profit") + 1])
         report, json_path, md_path = paper_run(size, threshold, min_profit)
         lr = report["live_reads"]
-        print(f"Aave fee: {lr['aave_fee_bps']} bps ({lr['aave_fee_source']}) | "
+        print(f"Aave fee: {lr['aave_fee_bps']} bps [{lr['aave_fee_status']}] "
+              f"via {lr['aave_fee_rpc']} | "
               f"gas: {lr['gas_price_gwei']} gwei | "
               f"block time: {lr['block_time_s']} s")
+        for _addr, _f in (report.get("live_aero_fees") or {}).get("fees", {}).items():
+            print(f"Live Aero fee {_f['pool_name']} ({_f['asset']}/{_f['leg']}): "
+                  f"{_f['fee_pips']} pips = {_f['fee_bps']} bps at block "
+                  f"{_f['block']} [{_f['status']}] via {_f['rpc']}"
+                  f"{' — ' + _f['error'] if _f.get('error') else ''}")
         for s in report["simulations"]:
-            print(f"{s['asset']}: spread {s['observed_spread_bps']} bps | "
+            ep = s.get("execution_pool")
+            ep_str = (f" | exec-pool net ${ep['net_usd']} "
+                      f"(BE {ep['breakeven_spread_bps']} bps)"
+                      if ep else "")
+            print(f"{s['asset']} [{s['route']}] STRESS: spread {s['observed_spread_bps']} bps | "
+                  f"legs {s.get('leg1_fee_bps')}/{s.get('leg2_fee_bps')} bps | "
                   f"gross ${s['gross_gain_usd']} | costs ${s['total_cost_usd']} | "
-                  f"net ${s['net_usd']} ({s['net_bps']} bps) | "
+                  f"net ${s['net_usd']} ({s['net_bps']} bps, BE {s['breakeven_spread_bps']} bps){ep_str} | "
+                  f"optimal_size=${s['optimal_size_usd']:,.0f} net_at_optimal=${s['optimal_net_usd']} | "
                   f"fires_to_next_stage={s['fires_to_next_stage']} "
                   f"(min-profit ${s['min_profit_usd']}, live ${LIVE_MIN_PROFIT_USD}) | {s['verdict']}")
+        for s in report.get("live_fee_simulations") or []:
+            ep = s.get("execution_pool")
+            ep_str = (f" | exec-pool net ${ep['net_usd']} "
+                      f"(BE {ep['breakeven_spread_bps']} bps)"
+                      if ep else "")
+            print(f"{s['asset']} [{s['route']}] LIVE-FEE: spread {s['observed_spread_bps']} bps | "
+                  f"legs {s.get('leg1_fee_bps')}/{s.get('leg2_fee_bps')} bps | "
+                  f"net ${s['net_usd']} ({s['net_bps']} bps, BE {s['breakeven_spread_bps']} bps){ep_str} | "
+                  f"optimal_size=${s['optimal_size_usd']:,.0f} net_at_optimal=${s['optimal_net_usd']} | "
+                  f"fires_to_next_stage={s['fires_to_next_stage']} | {s['verdict']}")
+        for r in report["rejected_opportunities"]:
+            print(f"{r['asset']}: spread {r['observed_spread_bps']} bps REJECTED: {r['reason']}")
+        for o in report["observed_only"]:
+            print(f"{o['asset']}: observed only (DEX ${o['dex_price_usd']} | "
+                  f"2nd DEX ${o['dex_secondary_price_usd']} | cross-venue "
+                  f"{o['dex_dex_spread_bps']} bps) — no simulation")
         print(f"report: {json_path}")
         print(f"summary: {md_path}")
         print("PAPER ONLY — no funds moved, no orders placed, no wallet involved.")

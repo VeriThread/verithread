@@ -1,0 +1,173 @@
+{
+  "run_id": "spread-20261211T220035Z",
+  "generated_at_utc": "2026-12-11T22:00:35.518661+00:00",
+  "module": "spread_monitor.py",
+  "cost": "$0 (public feeds only, no keys)",
+  "threshold_bps_default": 50.0,
+  "assets": [
+    {
+      "asset": "ETH",
+      "quote": "USD",
+      "threshold_bps": 50.0,
+      "cex_median_usd": 1443.31,
+      "cex_feeds_reporting": 4,
+      "cex_feeds_total": 4,
+      "cex_max_min_spread_bps": 6.38,
+      "dex_price_usd": 1441.28,
+      "dex_price_2_usd": 1443.065,
+      "dex_id_2": "aero",
+      "dex_liquidity_usd": 71398071.08,
+      "dex_secondary_quote": null,
+      "dex_secondary_price_usd": null,
+      "dex_secondary_liquidity_usd": null,
+      "dex_secondary_dex_id": null,
+      "dex_secondary_status": null,
+      "dex_vs_cex_spread_bps": -14.06,
+      "flagged_above_threshold": false,
+      "sanity_status": "ok",
+      "sanity_reason": "",
+      "fetch_span_s": 1.522,
+      "tradable": true,
+      "verdict": "proceed",
+      "verdict_note": "Observation only; spread within threshold. No action.",
+      "feeds": {
+        "coinbase": {
+          "price": 1442.98,
+          "status": "ok",
+          "kind": "cex",
+          "url": "https://api.exchange.coinbase.com/products/ETH-USD/ticker",
+          "fetched_at_utc": "2026-12-11T22:00:35.518699+00:00"
+        },
+        "kraken": {
+          "price": 1443.25,
+          "status": "ok",
+          "kind": "cex",
+          "url": "https://api.kraken.com/0/public/Ticker?pair=ETHUSD",
+          "fetched_at_utc": "2026-12-11T22:00:35.856203+00:00"
+        },
+        "binance_us": {
+          "price": 1443.9,
+          "status": "ok",
+          "kind": "cex",
+          "url": "https://api.binance.us/api/v3/ticker/price?symbol=ETHUSDT",
+          "fetched_at_utc": "2026-12-11T22:00:36.252276+00:00"
+        },
+        "coingecko": {
+          "price": 1443.37,
+          "status": "ok",
+          "kind": "cex",
+          "url": "https://api.coingecko.com/api/v3/simple/price?ids=ethereum&vs_currencies=usd",
+          "fetched_at_utc": "2026-12-11T22:00:36.794572+00:00"
+        },
+        "dexscreener_base_uniswap": {
+          "price": 1441.28,
+          "status": "ok",
+          "kind": "dex",
+          "dex_id": "uniswap",
+          "pair_address": "0x6c561B446416E1A00E8E93E221854d6eA4171372",
+          "liquidity_usd": 71398071.08,
+          "note": "WETH/USDC, top pair by USD liquidity on Base",
+          "url": "https://api.dexscreener.com/latest/dex/tokens/0x4200000000000000000000000000000000000006",
+          "fetched_at_utc": "2026-12-11T22:00:37.040920+00:00",
+          "dex_price_2_usd": 1443.065,
+          "dex_id_2": "aero"
+        }
+      }
+    },
+    {
+      "asset": "BTC",
+      "quote": "USD",
+      "threshold_bps": 50.0,
+      "cex_median_usd": 46695.8,
+      "cex_feeds_reporting": 4,
+      "cex_feeds_total": 4,
+      "cex_max_min_spread_bps": 7.92,
+      "dex_price_usd": 46687.71,
+      "dex_price_2_usd": 46700.79,
+      "dex_id_2": "uniswap",
+      "dex_liquidity_usd": 4648220.15,
+      "dex_secondary_quote": "WETH",
+      "dex_secondary_price_usd": 46743.18,
+      "dex_secondary_liquidity_usd": 20043633.92,
+      "dex_secondary_dex_id": "uniswap",
+      "dex_secondary_status": "ok",
+      "dex_vs_cex_spread_bps": -1.73,
+      "flagged_above_threshold": false,
+      "sanity_status": "ok",
+      "sanity_reason": "",
+      "fetch_span_s": 3.263,
+      "tradable": true,
+      "verdict": "proceed",
+      "verdict_note": "Observation only; spread within threshold. No action.",
+      "feeds": {
+        "coinbase": {
+          "price": 46678.68,
+          "status": "ok",
+          "kind": "cex",
+          "url": "https://api.exchange.coinbase.com/products/BTC-USD/ticker",
+          "fetched_at_utc": "2026-12-11T22:00:37.431398+00:00"
+        },
+        "kraken": {
+          "price": 46683.6,
+          "status": "ok",
+          "kind": "cex",
+          "url": "https://api.kraken.com/0/public/Ticker?pair=XBTUSD",
+          "fetched_at_utc": "2026-12-11T22:00:37.725921+00:00"
+        },
+        "binance_us": {
+          "price": 46715.65,
+          "status": "ok",
+          "kind": "cex",
+          "url": "https://api.binance.us/api/v3/ticker/price?symbol=BTCUSDT",
+          "fetched_at_utc": "2026-12-11T22:00:38.031525+00:00"
+        },
+        "coingecko": {
+          "price": 46708.0,
+          "status": "ok",
+          "kind": "cex",
+          "url": "https://api.coingecko.com/api/v3/simple/price?ids=bitcoin&vs_currencies=usd",
+          "fetched_at_utc": "2026-12-11T22:00:38.562928+00:00"
+        },
+        "dexscreener_base_uniswap": {
+          "price": 46687.71,
+          "status": "ok",
+          "kind": "dex",
+          "dex_id": "aero",
+          "pair_address": "0x42609aA1E58C5dD7E5a012DC74118fFf975F0Eac",
+          "liquidity_usd": 4648220.15,
+          "note": "cbBTC/USDC (Coinbase Wrapped BTC on Base) \u2014 primary; WETH/cbBTC tracked as secondary pair",
+          "url": "https://api.dexscreener.com/latest/dex/tokens/0xcbb7c0000ab88b473b1f5afd9ef808440eed33bf",
+          "fetched_at_utc": "2026-12-11T22:00:40.694383+00:00",
+          "dex_price_2_usd": 46700.79,
+          "dex_id_2": "uniswap"
+        },
+        "dexscreener_base_uniswap_secondary_WETH": {
+          "price": 46743.18,
+          "status": "ok",
+          "kind": "dex",
+          "dex_id": "uniswap",
+          "pair_address": "0x7AeA2E8A3843516afa07293a10Ac8E49906dabD1",
+          "liquidity_usd": 20043633.92,
+          "note": "Secondary pair: BTC/WETH (top pair by liquidity)",
+          "url": "https://api.dexscreener.com/latest/dex/tokens/0xcbb7c0000ab88b473b1f5afd9ef808440eed33bf"
+        }
+      }
+    }
+  ],
+  "flagged_assets": [],
+  "failed_feeds": [],
+  "disclaimer": "Spreads here are observations, not profit. Fees, slippage, gas and execution risk are not modelled. Nothing in this report is a recommendation to trade.",
+  "risk_note": {
+    "action": "Observe CEX-DEX spreads via public feeds (read-only)",
+    "scores": {
+      "spend": 0.0,
+      "pact": 0.0,
+      "operational": 0.1,
+      "trust": 0.0,
+      "learning": 0.1
+    },
+    "composite": 0.02,
+    "verdict": "proceed",
+    "reasoning": "Read-only public requests: no spend, no keys, no orders, no wallet. Any action beyond observing (trading a spread) is out of scope and would be a block, not a proceed."
+  }
+}

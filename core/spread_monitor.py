@@ -13,6 +13,16 @@ Feeds verified live 2026-12-01 (this sandbox, no keys):
         CoinGecko simple price (api.coingecko.com) — reference only
   DEX — DexScreener public token pairs (api.dexscreener.com), filtered
         to chainId == 'base', top pair by USD liquidity.
+        BTC leg is cbBTC (0xcbb7...), not WBTC, since Dec 11, 2026:
+        WBTC/USDC was a ~$32k thin pool, the wrong asset. cbBTC/USDC is
+        primary; WETH/cbBTC is tracked as the BTCETH cross leg.
+        Since Dec 11, 2026 (Aero watchlist): every CEX-DEX asset also
+        carries a second DEX quote from Aero Slipstream ("aero"), so
+        the 15 bps / 5 bps sanity check is a real two-venue check.
+        Only dexId "aero" or "uniswap" pools are used — legacy
+        "aerodrome" pools are dropped (migration in progress) and
+        PancakeSwap V3 is held. NVDAc is watch-only (no CEX leg, no
+        simulation); BTCETH is a DEX-DEX cross leg, observation only.
   NOT used: Binance global (api.binance.com) — HTTP 451 geo-block here.
 
 Rules, kept honest:
@@ -34,6 +44,7 @@ import json
 import os
 import statistics
 import sys
+import time
 import urllib.request
 import urllib.error
 from datetime import datetime, timezone
@@ -41,10 +52,59 @@ from datetime import datetime, timezone
 REPORT_DIR = os.path.expanduser("~/workspace/verithread-core/spread-monitor/reports")
 DEFAULT_THRESHOLD_BPS = 50.0
 TIMEOUT = 15
+# Sanity-check thresholds, Dec 11, 2026, per Claude / feed debug.
+# Starting values to tune on fork/Sepolia data. Paper only.
+SANITY_SPREAD_BPS = 15.0          # reject >15 bps without 2nd DEX confirm
+SANITY_DEX_AGREE_BPS = 5.0        # 2nd DEX quote must agree within 5 bps
+SANITY_FETCH_SPAN_S = 5.0         # flag fetch window >5 s
+SANITY_CEX_DISPERSION_BPS = 15.0  # flag CEX feeds disagreeing >15 bps
+SANITY_MIN_LIQUIDITY_USD = 1_000_000.0  # reject thin pools <$1M at >15 bps
 USER_AGENT = "Verithread-spread-monitor/1.0 (observation only, no key)"
 
-# Watchlist: each asset has CEX feeds (name, url, price extractor) and one
-# DEX leg (DexScreener token address on Base + the quote symbol to match).
+# Venues: only these DexScreener dexIds are used. Legacy "aerodrome"
+# pools are dropped (migration to Aero in progress, liquidity moving,
+# $95k-$1.7M pools, low volume). PancakeSwap V3 is held — real venue
+# ($19.6M WETH/USDC 24h vol) but a third router/callback; revisit
+# after Aero + Uniswap parity works. AERO/USDC is never added
+# (governance token, no CEX reference in this monitor).
+ALLOWED_DEX_IDS = ("aero", "uniswap")
+
+# Aero Slipstream fees are dynamic (Smart Fees: static base +
+# algorithmic dynamic fee, growing when price moves from the pool's
+# TWAP). Sampled: 3.9 bps calm vs 8.3 bps volatile (Sept 11-Oct 6,
+# 2026, REPORTED). Never hardcode 5 bps for Aero — model the
+# volatile case (8.3 bps) as the stress case.
+# LIVE per-pool fee reads now exist (Dec 11, 2026, pool fee() via
+# cast, public RPC): WETH/USDC 3.01 bps @69224715, 3.43 @69225211,
+# 3.01 @69225466/69225561; cbBTC/USDC 1.29 @69224715, 1.98 @69225211;
+# cbBTC/WETH 4.41 @69224715/69225211; NVDAc/USDC 2.78 @69224715,
+# 3.38 @69225211. All calm tonight, below the 8.3 bps volatile model
+# — the model stays the stress case; the calm readings do NOT become
+# the default. Parity reads the live fee per quote at the pinned
+# block (quoter_parity.py, Dromos Metaquoter).
+AERO_FEE_CALM_BPS = 3.9
+AERO_FEE_VOLATILE_BPS = 8.3
+
+# Fixed fee tiers (bps) for pinned Uniswap V3 pools, from the verified
+# Aero note (DexScreener, Dec 11, 2026 21:58 UTC). Uniswap tiers are
+# fixed by the pool, so recording them per pair address is factual,
+# not an assumption. Aero pools are NOT in this table — their fee is
+# dynamic (see above) and is recorded as unknown.
+UNISWAP_POOL_FEE_BPS = {
+    "0x6c561b446416e1a00e8e93e221854d6ea4171372": 30.0,  # WETH/USDC 0.3%
+    "0xd0b53d9277642d899df5c87a3966a349a798f224": 5.0,   # WETH/USDC 0.05%
+    "0xfbb6eed8e7aa03b138556eedaf5d271a5e1e43ef": 5.0,   # cbBTC/USDC 0.05%
+    "0x7aea2e8a3843516afa07293a10ac8e49906dabd1": 5.0,   # cbBTC/WETH 0.05%
+}
+
+# Watchlist: each asset has CEX feeds (name, url, price extractor),
+# one primary DEX leg and (usually) a second DEX leg ("dex_secondary")
+# from the other venue, so the sanity check compares two venues.
+# A pinned "pair_address" selects that exact pool; a pinned pool that
+# disappears is a failure, never a silent swap to another pool —
+# pools/pairs can change (Taylor, Dec 11, 2026), and a silent swap
+# would corrupt the spread. All pair addresses below are from the
+# verified Aero note, DexScreener, Dec 11, 2026 21:58 UTC.
 WATCHLIST = [
     {
         "asset": "ETH",
@@ -62,9 +122,19 @@ WATCHLIST = [
         ],
         "dex": {
             "feed": "dexscreener_base_uniswap",
+            "dex_id": "uniswap",
+            "pair_address": "0x6c561B446416E1A00E8E93E221854d6eA4171372",
             "token": "0x4200000000000000000000000000000000000006",  # WETH on Base
             "quote_symbol": "USDC",
-            "note": "WETH/USDC, top pair by USD liquidity on Base",
+            "note": "WETH/USDC Uniswap V3 0.3%, $71.4M — primary, deepest pool on Base",
+        },
+        "dex_secondary": {
+            "feed": "dexscreener_base_aero",
+            "dex_id": "aero",
+            "pair_address": "0x4A7af46bC8aBc00048c6c7920a1488DAF568366c",
+            "token": "0x4200000000000000000000000000000000000006",  # WETH on Base
+            "quote_symbol": "USDC",
+            "note": "WETH/USDC Aero Slipstream, $8.37M — second DEX quote; dynamic fee, model volatile case 8.3 bps",
         },
     },
     {
@@ -83,9 +153,81 @@ WATCHLIST = [
         ],
         "dex": {
             "feed": "dexscreener_base_uniswap",
-            "token": "0x0555E30da8f98308EdB960aa94C0Db47230d2B9c",  # WBTC on Base
+            "dex_id": "uniswap",
+            "pair_address": "0xfBB6Eed8e7aa03B138556eeDaF5D271A5E1e43ef",
+            # cbBTC on Base (Coinbase Wrapped BTC), Dec 11, 2026. WBTC/USDC
+            # was a ~$32k thin pool — the wrong asset for a $10k trade.
+            # CEX feeds still quote BTC/USD; cbBTC is pegged 1:1 to BTC,
+            # so the CEX reference is unchanged.
+            "token": "0xcbb7c0000ab88b473b1f5afd9ef808440eed33bf",  # cbBTC on Base
             "quote_symbol": "USDC",
-            "note": "WBTC/USDC (wrapped BTC, thin liquidity — spread is noisy)",
+            "note": "cbBTC/USDC Uniswap V3 0.05%, $4.29M — primary BTC leg (correct asset)",
+        },
+        "dex_secondary": {
+            "feed": "dexscreener_base_aero",
+            "dex_id": "aero",
+            "pair_address": "0x42609aA1E58C5dD7E5a012DC74118fFf975F0Eac",
+            "token": "0xcbb7c0000ab88b473b1f5afd9ef808440eed33bf",  # cbBTC on Base
+            "quote_symbol": "USDC",
+            "note": "cbBTC/USDC Aero Slipstream, $4.64M — second DEX quote; dynamic fee, model volatile case 8.3 bps",
+        },
+    },
+    {
+        # Tokenized stock, largest on Base. WATCH-ONLY: no CEX crypto
+        # ticker exists for NVDAc — the reference would be Nasdaq / a
+        # Tokenized Stocks API nav_price, with market-hours handling
+        # and B20 pause/multiplier checks. Until a reference price and
+        # a pause check exist: log the DEX price and the Aero-vs-Uniswap
+        # disagreement only. Do NOT trade, do NOT flash-loan NVDAc.
+        "asset": "NVDAc",
+        "quote": "USD",
+        "threshold_bps": DEFAULT_THRESHOLD_BPS,
+        "cex": [],
+        "watch_only": True,
+        "dex": {
+            "feed": "dexscreener_base_aero",
+            "dex_id": "aero",
+            "pair_address": "0xF668e21993f0ACd7ab00BB1cFbAeD0df28A3C8EC",
+            "token": "0xb20000000000000000000078ee7ce2fE4908108C",  # NVDAc (B20)
+            "quote_symbol": "USDC",
+            "note": "NVDAc/USDC Aero Slipstream, $4.13M — watch-only, market hours + B20 risk",
+        },
+        "dex_secondary": {
+            "feed": "dexscreener_base_uniswap",
+            "dex_id": "uniswap",
+            "pair_address": "0x8e740D5Fa742B763cD82159894b9919eD57E4f70",
+            "token": "0xb20000000000000000000078ee7ce2fE4908108C",  # NVDAc (B20)
+            "quote_symbol": "WETH",
+            "note": "NVDAc/WETH Uniswap V3, $142k — thin, confirmation only",
+        },
+    },
+    {
+        # DEX-DEX cross leg, observation only for now. No CEX leg — the
+        # spread is recorded as the cross-venue DEX-DEX difference, not
+        # forced into the CEX-DEX shape, and paper_arbitrage.py skips
+        # it for simulation. Do NOT use the $6.22M / $156M Aero
+        # cbBTC/WETH pool until its volume is reconciled (DexScreener
+        # $156.5M 24h vs ODEI $8.2M for the matching tick-10 pool).
+        "asset": "BTCETH",
+        "quote": "WETH",
+        "threshold_bps": DEFAULT_THRESHOLD_BPS,
+        "cex": [],
+        "dex_dex_only": True,
+        "dex": {
+            "feed": "dexscreener_base_uniswap",
+            "dex_id": "uniswap",
+            "pair_address": "0x7AeA2E8A3843516afa07293a10Ac8E49906dabD1",
+            "token": "0xcbb7c0000ab88b473b1f5afd9ef808440eed33bf",  # cbBTC on Base
+            "quote_symbol": "WETH",
+            "note": "cbBTC/WETH Uniswap V3 0.05%, $20.0M — DEX-DEX leg, deepest cbBTC pool",
+        },
+        "dex_secondary": {
+            "feed": "dexscreener_base_aero",
+            "dex_id": "aero",
+            "pair_address": "0xbB5507DaaE822ba89C4dA61BbfDf4b49a1666BAc",
+            "token": "0xcbb7c0000ab88b473b1f5afd9ef808440eed33bf",  # cbBTC on Base
+            "quote_symbol": "WETH",
+            "note": "cbBTC/WETH Aero Slipstream tick-10, $2.76M — use this pool, NOT the $6.22M/$156M pool until reconciled",
         },
     },
 ]
@@ -98,41 +240,125 @@ def fetch_json(url):
 
 
 def fetch_cex(spec):
-    """Fetch one CEX feed. Returns (price or None, status string)."""
+    """Fetch one CEX feed.
+
+    Returns (price or None, status string, fetched_at_utc, fetched_at_mono).
+    Timestamps are recorded so a spread can be checked for staleness /
+    asynchrony — the Dec 11 4:14 PM -34 bps print had no timestamps.
+    """
+    fetched_at_utc = datetime.now(timezone.utc).isoformat()
+    fetched_at_mono = time.monotonic()
     try:
         data = fetch_json(spec["url"])
         price = spec["extract"](data)
         if not price or price <= 0:
-            return None, "failed: non-positive price in response"
-        return price, "ok"
+            return None, "failed: non-positive price in response", fetched_at_utc, fetched_at_mono
+        return price, "ok", fetched_at_utc, fetched_at_mono
     except urllib.error.HTTPError as e:
-        return None, f"failed: HTTP {e.code}"
+        return None, f"failed: HTTP {e.code}", fetched_at_utc, fetched_at_mono
     except Exception as e:
-        return None, f"failed: {type(e).__name__}: {e}"[:200]
+        return None, f"failed: {type(e).__name__}: {e}"[:200], fetched_at_utc, fetched_at_mono
+
+
+def _base_pairs(data, quote_symbol, dex_id=None):
+    """Base pairs for a token/quote, filtered to allowed venues.
+
+    DexScreener dexId values: "aero" and "uniswap" are kept; legacy
+    "aerodrome" pools are dropped (migration in progress) and
+    "pancakeswap" is held. An optional dex_id narrows further to one
+    venue. Returns pairs sorted by USD liquidity, descending.
+    """
+    pairs = [p for p in (data.get("pairs") or [])
+             if p.get("chainId") == "base"
+             and p.get("quoteToken", {}).get("symbol") == quote_symbol
+             and p.get("dexId") in ALLOWED_DEX_IDS]
+    if dex_id is not None:
+        pairs = [p for p in pairs if p.get("dexId") == dex_id]
+    pairs.sort(key=lambda p: (p.get("liquidity") or {}).get("usd", 0),
+               reverse=True)
+    return pairs
+
+
+def _pair_fee_bps(pair):
+    """Per-pool fee in bps where it is fixed and known, else None.
+
+    DexScreener returns no fee field, so fees come from the pinned
+    pair's known tier (Uniswap V3 pools: fixed by the pool) or are
+    left unknown for Aero Slipstream, whose Smart Fee is dynamic
+    (static base + algorithmic dynamic fee; sampled 3.9 bps calm vs
+    8.3 bps volatile, REPORTED). Never hardcode 5 bps for Aero.
+    Returns (fee_bps or None, fee_source string).
+    """
+    addr = (pair.get("pairAddress") or "").lower()
+    if addr in UNISWAP_POOL_FEE_BPS:
+        return UNISWAP_POOL_FEE_BPS[addr], "uniswap fixed tier (pinned pair)"
+    if (pair.get("dexId") or "").lower() == "aero":
+        return None, ("aero dynamic Smart Fee — unknown live; model "
+                      f"volatile case {AERO_FEE_VOLATILE_BPS} bps (REPORTED)")
+    return None, "unknown — DexScreener returns no fee"
 
 
 def fetch_dex(spec):
-    """Fetch the top-liquidity Base pair for a token from DexScreener.
+    """Fetch a DexScreener Base pair for a token, as a dict.
 
-    Returns (price, liquidity_usd, dex_id, pair_address, status)."""
+    spec may pin "dex_id" (e.g. "aero") and/or "pair_address" (exact
+    pool). A pinned pair that is not found is a failure, not a silent
+    fallback to another pool — pools migrate, and silently swapping
+    pools would corrupt the spread. Without a pin, the top pair by
+    USD liquidity among the allowed venues is returned.
+    Returns a dict: price, liquidity_usd, dex_id, pair_address,
+    status, price_2, dex_id_2 (second-best pair under the same
+    filter, or None), fee_bps, fee_source, fetched_at_utc,
+    fetched_at_mono. DexScreener returns no quote timestamp, so its
+    freshness is unknown — timestamps here are fetch times, not quote
+    times. Failures return Nones, never raise.
+    """
     url = f"https://api.dexscreener.com/latest/dex/tokens/{spec['token']}"
+    fetched_at_utc = datetime.now(timezone.utc).isoformat()
+    fetched_at_mono = time.monotonic()
+    empty = {"price": None, "liquidity_usd": None, "dex_id": None,
+             "pair_address": None, "status": "", "price_2": None,
+             "dex_id_2": None, "fee_bps": None, "fee_source": "",
+             "fetched_at_utc": fetched_at_utc,
+             "fetched_at_mono": fetched_at_mono}
     try:
         data = fetch_json(url)
-        pairs = [p for p in (data.get("pairs") or [])
-                 if p.get("chainId") == "base"
-                 and p.get("quoteToken", {}).get("symbol") == spec["quote_symbol"]]
+        pairs = _base_pairs(data, spec["quote_symbol"], spec.get("dex_id"))
+        pinned = spec.get("pair_address")
+        if pinned:
+            pinned = pinned.lower()
+            match = [p for p in pairs
+                     if (p.get("pairAddress") or "").lower() == pinned]
+            if not match:
+                empty["status"] = (f"failed: pinned pair {spec['pair_address']} "
+                                   "not found (pool may have migrated — re-verify)")
+                return empty
+            pairs = match
         if not pairs:
-            return None, None, None, None, "failed: no Base pair for quote"
-        pairs.sort(key=lambda p: (p.get("liquidity") or {}).get("usd", 0),
-                   reverse=True)
+            empty["status"] = "failed: no Base pair for quote in allowed venues"
+            return empty
         top = pairs[0]
-        price = float(top["priceUsd"])
-        liq = (top.get("liquidity") or {}).get("usd")
-        return price, liq, top.get("dexId"), top.get("pairAddress"), "ok"
+        fee_bps, fee_source = _pair_fee_bps(top)
+        out = dict(empty)
+        out.update({"price": float(top["priceUsd"]),
+                    "liquidity_usd": (top.get("liquidity") or {}).get("usd"),
+                    "dex_id": top.get("dexId"),
+                    "pair_address": top.get("pairAddress"),
+                    "status": "ok", "fee_bps": fee_bps,
+                    "fee_source": fee_source})
+        if len(pairs) > 1:
+            try:
+                out["price_2"] = float(pairs[1]["priceUsd"])
+                out["dex_id_2"] = pairs[1].get("dexId")
+            except (KeyError, TypeError, ValueError):
+                pass
+        return out
     except urllib.error.HTTPError as e:
-        return None, None, None, None, f"failed: HTTP {e.code}"
+        empty["status"] = f"failed: HTTP {e.code}"
+        return empty
     except Exception as e:
-        return None, None, None, None, f"failed: {type(e).__name__}: {e}"[:200]
+        empty["status"] = f"failed: {type(e).__name__}: {e}"[:200]
+        return empty
 
 
 def spread_bps(price_a, price_b):
@@ -142,23 +368,97 @@ def spread_bps(price_a, price_b):
     return round((price_a - price_b) / price_b * 10000, 2)
 
 
+def validate_spread(dex_price, dex_price_2, cex_median, cex_dispersion_bps,
+                    fetch_span_s, liquidity_usd):
+    """Sanity-check an observed DEX-vs-CEX spread. Paper only.
+
+    Returns (status, reason). status in {"ok", "flagged", "rejected"}.
+    A rejected spread is still recorded, but must not fire to the next
+    stage. Thresholds are starting values to tune on fork/Sepolia data.
+    """
+    if dex_price is None or cex_median is None:
+        return "rejected", "missing DEX or CEX price"
+    spread = spread_bps(dex_price, cex_median)
+    if spread is None:
+        return "rejected", "spread could not be computed"
+    if liquidity_usd is not None and liquidity_usd < SANITY_MIN_LIQUIDITY_USD and abs(spread) > SANITY_SPREAD_BPS:
+        return "rejected", f"thin pool liquidity ${liquidity_usd:,.0f} < $1M, spread {spread} bps not credible at $10k"
+    if abs(spread) > SANITY_SPREAD_BPS:
+        if dex_price_2 is None:
+            return "rejected", f"spread {spread} bps > 15 bps with no second DEX quote to confirm"
+        dex_agree = spread_bps(dex_price, dex_price_2)
+        if dex_agree is not None and abs(dex_agree) > SANITY_DEX_AGREE_BPS:
+            return "rejected", f"DEX quotes disagree by {dex_agree} bps (> 5 bps)"
+    if fetch_span_s is not None and fetch_span_s > SANITY_FETCH_SPAN_S:
+        return "flagged", f"fetch window {fetch_span_s:.1f}s > 5s, quotes may not be simultaneous"
+    if cex_dispersion_bps is not None and cex_dispersion_bps > SANITY_CEX_DISPERSION_BPS:
+        return "flagged", f"CEX feeds disagree by {cex_dispersion_bps} bps (> 15 bps)"
+    return "ok", ""
+
+
 def check_asset(asset, threshold_bps=None):
     threshold = threshold_bps if threshold_bps is not None else asset["threshold_bps"]
     feeds = {}
     cex_prices = []
-    for spec in asset["cex"]:
-        price, status = fetch_cex(spec)
+    fetch_monos = []
+    for spec in asset.get("cex") or []:
+        price, status, fetched_at_utc, fetched_at_mono = fetch_cex(spec)
         feeds[spec["feed"]] = {"price": price, "status": status,
-                               "kind": "cex", "url": spec["url"]}
+                               "kind": "cex", "url": spec["url"],
+                               "fetched_at_utc": fetched_at_utc}
+        fetch_monos.append(fetched_at_mono)
         if price is not None:
             cex_prices.append(price)
-    dex_price, liq, dex_id, pair_addr, dex_status = fetch_dex(asset["dex"])
+    primary = fetch_dex(asset["dex"])
+    fetch_monos.append(primary["fetched_at_mono"])
     feeds[asset["dex"]["feed"]] = {
-        "price": dex_price, "status": dex_status, "kind": "dex",
-        "dex_id": dex_id, "pair_address": pair_addr,
-        "liquidity_usd": liq, "note": asset["dex"]["note"],
+        "price": primary["price"], "status": primary["status"], "kind": "dex",
+        "dex_id": primary["dex_id"], "pair_address": primary["pair_address"],
+        "liquidity_usd": primary["liquidity_usd"], "note": asset["dex"]["note"],
         "url": f"https://api.dexscreener.com/latest/dex/tokens/{asset['dex']['token']}",
+        "fetched_at_utc": primary["fetched_at_utc"],
+        "dex_price_2_usd": primary["price_2"], "dex_id_2": primary["dex_id_2"],
+        "fee_bps": primary["fee_bps"], "fee_source": primary["fee_source"],
     }
+    # Second DEX venue (usually Aero): a real two-venue quote, not a
+    # second pool by liquidity on the same venue.
+    secondary = None
+    sec_quote = None
+    if asset.get("dex_secondary"):
+        secondary = fetch_dex(asset["dex_secondary"])
+        fetch_monos.append(secondary["fetched_at_mono"])
+        sec_quote = asset["dex_secondary"]["quote_symbol"]
+        feeds[asset["dex_secondary"]["feed"]] = {
+            "price": secondary["price"], "status": secondary["status"],
+            "kind": "dex", "dex_id": secondary["dex_id"],
+            "pair_address": secondary["pair_address"],
+            "liquidity_usd": secondary["liquidity_usd"],
+            "note": asset["dex_secondary"]["note"],
+            "url": f"https://api.dexscreener.com/latest/dex/tokens/{asset['dex_secondary']['token']}",
+            "fetched_at_utc": secondary["fetched_at_utc"],
+            "fee_bps": secondary["fee_bps"],
+            "fee_source": secondary["fee_source"],
+        }
+    dex_price = primary["price"]
+    liq = primary["liquidity_usd"]
+    # dex_price_2: the second venue's price when available (the real
+    # two-venue check); otherwise the primary's second-best pair.
+    if secondary is not None and secondary["price"] is not None:
+        dex_price_2 = secondary["price"]
+        dex_id_2 = secondary["dex_id"]
+        dex_price_2_source = secondary["dex_id"] or "secondary"
+    else:
+        dex_price_2 = primary["price_2"]
+        dex_id_2 = primary["dex_id_2"]
+        dex_price_2_source = ("same-venue second-best"
+                              if dex_price_2 is not None else None)
+    # Cross-venue DEX-DEX disagreement (both prices are USD prices of
+    # the same token, so the bps difference is meaningful for every
+    # asset — for BTCETH it IS the observation).
+    dex_dex_spread = None
+    if (secondary is not None and dex_price is not None
+            and secondary["price"] is not None):
+        dex_dex_spread = spread_bps(secondary["price"], dex_price)
 
     cex_mid = round(statistics.median(cex_prices), 2) if cex_prices else None
     cex_spread = None
@@ -166,14 +466,51 @@ def check_asset(asset, threshold_bps=None):
         cex_spread = spread_bps(max(cex_prices), min(cex_prices))
     dex_spread = (spread_bps(dex_price, cex_mid)
                   if dex_price is not None and cex_mid else None)
-    flagged = dex_spread is not None and abs(dex_spread) >= threshold
+    flagged = ((dex_spread is not None and abs(dex_spread) >= threshold)
+               or (dex_dex_spread is not None
+                   and abs(dex_dex_spread) >= threshold))
+    fetch_span_s = round(max(fetch_monos) - min(fetch_monos), 3) if fetch_monos else None
+    watch_only = bool(asset.get("watch_only"))
+    dex_dex_only = bool(asset.get("dex_dex_only"))
+    if watch_only or dex_dex_only:
+        # No CEX-DEX sanity check applies: the spread is the
+        # observation, not a claim to validate against a CEX median.
+        # Only data completeness is checked.
+        if dex_price is None or (secondary is not None
+                                 and secondary["price"] is None):
+            sanity_status, sanity_reason = (
+                "rejected", "missing DEX price (observation only)")
+        else:
+            sanity_status, sanity_reason = (
+                "ok", "observation only — no CEX-DEX sanity check applies")
+        tradable = False
+    else:
+        sanity_status, sanity_reason = validate_spread(
+            dex_price, dex_price_2, cex_mid, cex_spread, fetch_span_s, liq)
+        tradable = sanity_status != "rejected"
 
     # Verdict in risk_assessment.py language. Observing proceeds; a flagged
     # spread only ever means "a human should look at whether this is real"
     # — it is never a green light to trade, and trading is out of scope.
-    if dex_spread is None:
+    if watch_only:
+        verdict = "proceed"
+        verdict_note = ("Watch-only: DEX observation, no CEX reference, "
+                        "no simulation. No action.")
+        if dex_dex_spread is not None and abs(dex_dex_spread) >= threshold:
+            verdict_note += (f" Aero-vs-Uniswap disagreement "
+                             f"{dex_dex_spread} bps — look, do not trade.")
+    elif dex_dex_only:
+        verdict = "proceed"
+        verdict_note = ("DEX-DEX cross leg, observation only — no CEX leg, "
+                        "no simulation.")
+        if dex_dex_spread is not None:
+            verdict_note += f" Cross-venue spread {dex_dex_spread} bps."
+    elif dex_spread is None:
         verdict = "require human review"
         verdict_note = "No DEX-vs-CEX spread could be computed (feed missing)."
+    elif sanity_status == "rejected":
+        verdict = "require human review"
+        verdict_note = f"Sanity check rejected: {sanity_reason}. Observation only — do not trade."
     elif flagged:
         verdict = "require human review"
         verdict_note = (f"Spread {dex_spread} bps exceeds the {threshold} bps "
@@ -182,19 +519,41 @@ def check_asset(asset, threshold_bps=None):
     else:
         verdict = "proceed"
         verdict_note = "Observation only; spread within threshold. No action."
+    if sanity_status == "flagged" and verdict == "proceed":
+        verdict = "require human review"
+        verdict_note = f"Sanity check flagged: {sanity_reason}. Observation only."
 
     return {
         "asset": asset["asset"],
         "quote": asset["quote"],
         "threshold_bps": threshold,
+        "watch_only": watch_only,
+        "dex_dex_only": dex_dex_only,
         "cex_median_usd": cex_mid,
         "cex_feeds_reporting": len(cex_prices),
-        "cex_feeds_total": len(asset["cex"]),
+        "cex_feeds_total": len(asset.get("cex") or []),
         "cex_max_min_spread_bps": cex_spread,
         "dex_price_usd": dex_price,
+        "dex_price_2_usd": dex_price_2,
+        "dex_id_2": dex_id_2,
+        "dex_price_2_source": dex_price_2_source,
         "dex_liquidity_usd": liq,
+        "dex_fee_bps": primary["fee_bps"],
+        "dex_fee_source": primary["fee_source"],
+        "dex_secondary_quote": sec_quote,
+        "dex_secondary_price_usd": (secondary["price"] if secondary else None),
+        "dex_secondary_liquidity_usd": (secondary["liquidity_usd"] if secondary else None),
+        "dex_secondary_dex_id": (secondary["dex_id"] if secondary else None),
+        "dex_secondary_status": (secondary["status"] if secondary else None),
+        "dex_secondary_fee_bps": (secondary["fee_bps"] if secondary else None),
+        "dex_secondary_fee_source": (secondary["fee_source"] if secondary else None),
+        "dex_dex_spread_bps": dex_dex_spread,
         "dex_vs_cex_spread_bps": dex_spread,
         "flagged_above_threshold": flagged,
+        "sanity_status": sanity_status,
+        "sanity_reason": sanity_reason,
+        "fetch_span_s": fetch_span_s,
+        "tradable": tradable,
         "verdict": verdict,
         "verdict_note": verdict_note,
         "feeds": feeds,
@@ -266,6 +625,41 @@ def markdown_summary(report):
         f"Flagged assets: {', '.join(report['flagged_assets']) or 'none'}.",
         f"Failed feeds: {', '.join(report['failed_feeds']) or 'none'}.",
         "",
+        "## DEX-DEX cross / watch-only (no CEX leg, no simulation)",
+        "",
+        "| Asset | Primary DEX | Secondary DEX | Cross-venue spread | Liquidity (primary / secondary) |",
+        "|---|---|---|---|---|",
+    ]
+    for r in report["assets"]:
+        if not (r.get("watch_only") or r.get("dex_dex_only")):
+            continue
+        lines.append(
+            f"| {r['asset']} | "
+            f"{r['dex_price_usd'] if r['dex_price_usd'] is not None else '—'} | "
+            f"{r['dex_secondary_price_usd'] if r['dex_secondary_price_usd'] is not None else '—'} | "
+            f"{r['dex_dex_spread_bps'] if r['dex_dex_spread_bps'] is not None else '—'} bps | "
+            f"{r['dex_liquidity_usd'] if r['dex_liquidity_usd'] is not None else '—'} / "
+            f"{r['dex_secondary_liquidity_usd'] if r['dex_secondary_liquidity_usd'] is not None else '—'} |"
+        )
+    lines += [
+        "",
+        "## Two-venue confirmation (CEX-DEX assets)",
+        "",
+        "| Asset | Primary DEX | Second venue | 2nd price | Agreement | Fee (primary / second) |",
+        "|---|---|---|---|---|---|",
+    ]
+    for r in report["assets"]:
+        if r.get("watch_only") or r.get("dex_dex_only"):
+            continue
+        lines.append(
+            f"| {r['asset']} | {r['dex_price_usd']} | "
+            f"{r.get('dex_price_2_source', '—')} | "
+            f"{r['dex_price_2_usd'] if r['dex_price_2_usd'] is not None else '—'} | "
+            f"{r['dex_dex_spread_bps'] if r['dex_dex_spread_bps'] is not None else '—'} bps | "
+            f"{r.get('dex_fee_bps', '—')} / {r.get('dex_secondary_fee_bps', '—')} bps |"
+        )
+    lines += [
+        "",
         "## Verdicts",
         "",
     ]
@@ -284,14 +678,31 @@ def markdown_summary(report):
 def print_watchlist():
     print("Watchlist (public feeds only, no keys; default threshold "
           f"{DEFAULT_THRESHOLD_BPS} bps):")
+    print("Venues: dexId aero or uniswap only (legacy aerodrome dropped, "
+          "PancakeSwap held).")
     for a in WATCHLIST:
-        print(f"\n{a['asset']}/{a['quote']} — threshold {a['threshold_bps']} bps")
-        for spec in a["cex"]:
+        flags = []
+        if a.get("watch_only"):
+            flags.append("WATCH-ONLY")
+        if a.get("dex_dex_only"):
+            flags.append("DEX-DEX ONLY")
+        print(f"\n{a['asset']}/{a['quote']} — threshold {a['threshold_bps']} bps"
+              + (f" [{', '.join(flags)}]" if flags else ""))
+        for spec in a.get("cex") or []:
             print(f"  CEX  {spec['feed']:12} {spec['url']}")
+        if not a.get("cex"):
+            print("  CEX  (none — no CEX leg)")
         d = a["dex"]
         print(f"  DEX  {d['feed']:12} DexScreener token {d['token']} "
-              f"(quote {d['quote_symbol']}, Base)")
+              f"(quote {d['quote_symbol']}, Base, dexId {d.get('dex_id', '?')}"
+              f"{', pair ' + d['pair_address'] if d.get('pair_address') else ''})")
         print(f"       note: {d['note']}")
+        if a.get("dex_secondary"):
+            s = a["dex_secondary"]
+            print(f"  DEX2 {s['feed']:12} DexScreener token {s['token']} "
+                  f"(quote {s['quote_symbol']}, Base, dexId {s.get('dex_id', '?')}"
+                  f"{', pair ' + s['pair_address'] if s.get('pair_address') else ''})")
+            print(f"       note: {s['note']}")
 
 
 def main(argv):
@@ -312,9 +723,16 @@ def main(argv):
                 sys.exit(2)
         report, json_path, md_path = run_check(threshold)
         for r in report["assets"]:
-            print(f"{r['asset']}: CEX median ${r['cex_median_usd']} | "
-                  f"DEX ${r['dex_price_usd']} | spread "
-                  f"{r['dex_vs_cex_spread_bps']} bps | {r['verdict']}")
+            if r.get("watch_only") or r.get("dex_dex_only"):
+                print(f"{r['asset']}: DEX ${r['dex_price_usd']} | "
+                      f"2nd DEX ${r['dex_secondary_price_usd']} | "
+                      f"cross-venue spread {r['dex_dex_spread_bps']} bps | "
+                      f"{r['verdict']} (observation only)")
+            else:
+                print(f"{r['asset']}: CEX median ${r['cex_median_usd']} | "
+                      f"DEX ${r['dex_price_usd']} | 2nd DEX "
+                      f"${r['dex_price_2_usd']} ({r.get('dex_price_2_source')}) | "
+                      f"spread {r['dex_vs_cex_spread_bps']} bps | {r['verdict']}")
         if report["failed_feeds"]:
             print("failed feeds:", ", ".join(report["failed_feeds"]))
         print(f"report: {json_path}")

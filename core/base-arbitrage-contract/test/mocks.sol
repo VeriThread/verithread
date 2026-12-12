@@ -145,7 +145,6 @@ contract MockRouter {
         address tokenOut;
         uint24 fee;
         address recipient;
-        uint256 deadline;
         uint256 amountIn;
         uint256 amountOutMinimum;
         uint160 sqrtPriceLimitX96;
@@ -160,7 +159,6 @@ contract MockRouter {
         payable
         returns (uint256 amountOut)
     {
-        if (params.deadline < block.timestamp) revert DeadlineExpired();
         uint256 rate = rateE18[params.tokenIn][params.tokenOut];
         require(rate > 0, "MockRouter: no rate set");
         amountOut = (params.amountIn * rate) / 1e18;
