@@ -1,0 +1,1139 @@
+{
+  "summary": {
+    "shadow_run_id": "shadow-20261212T042248Z",
+    "cycle_started_at_utc": "2026-12-12T04:22:48.799468+00:00",
+    "block_number": 69294975,
+    "block_source": "chain",
+    "block_rpc": "public (mainnet.base.org)",
+    "block_time_s": 0.2,
+    "aave_fee_bps": 5.0,
+    "aave_fee_source": "chain",
+    "aave_fee_source_detail": "chain",
+    "aave_fee_status": "CHAIN READ",
+    "aave_rpc": "public (mainnet.base.org)",
+    "gas_gwei": 0.006,
+    "gas_source": "chain",
+    "gas_rpc": "public (mainnet.base.org)",
+    "eth_price_usd": 1458.01,
+    "size_usd": 10000.0,
+    "observer": "polling (not websocket; public WSS blocked HTTP 405)",
+    "decisions": {
+      "ETH": "no_trade",
+      "BTC": "no_trade",
+      "NVDAc": "observation_only",
+      "BTCETH": "observation_only"
+    },
+    "best_net": {
+      "asset": "BTC",
+      "route": "atomic",
+      "fee_basis": "live",
+      "net_usd": -20.1244,
+      "net_bps": -20.12,
+      "breakeven_bps": 21.98,
+      "size_usd": 10000.0
+    },
+    "records_appended": 4,
+    "log_path": "/home/hatch/workspace/verithread-core/shadow-mode/shadow-log.jsonl",
+    "execution": {
+      "enabled": false,
+      "mode": "shadow",
+      "note": "shadow only \u2014 decision recorded, nothing executed; this module has no execution path"
+    }
+  },
+  "records": [
+    {
+      "schema_version": 1,
+      "shadow_run_id": "shadow-20261212T042248Z",
+      "cycle_started_at_utc": "2026-12-12T04:22:48.799468+00:00",
+      "spread_report_id": "spread-20261212T042248Z",
+      "asset": "ETH",
+      "observation_only": false,
+      "watch_only": false,
+      "dex_dex_only": false,
+      "paper_only": true,
+      "shadow_only": true,
+      "mode": "shadow",
+      "size_usd": 10000.0,
+      "feed_timestamps": {
+        "coinbase": {
+          "fetched_at_utc": "2026-12-12T04:22:53.851868+00:00",
+          "status": "ok",
+          "price": 1457.65,
+          "kind": "cex"
+        },
+        "kraken": {
+          "fetched_at_utc": "2026-12-12T04:22:54.262298+00:00",
+          "status": "ok",
+          "price": 1457.79,
+          "kind": "cex"
+        },
+        "binance_us": {
+          "fetched_at_utc": "2026-12-12T04:22:54.479921+00:00",
+          "status": "ok",
+          "price": 1458.65,
+          "kind": "cex"
+        },
+        "coingecko": {
+          "fetched_at_utc": "2026-12-12T04:22:55.423875+00:00",
+          "status": "ok",
+          "price": 1458.23,
+          "kind": "cex"
+        },
+        "dexscreener_base_uniswap": {
+          "fetched_at_utc": "2026-12-12T04:22:55.737817+00:00",
+          "status": "ok",
+          "price": 1456.98,
+          "kind": "dex"
+        },
+        "dexscreener_base_aero": {
+          "fetched_at_utc": "2026-12-12T04:22:56.263065+00:00",
+          "status": "ok",
+          "price": 1458.22,
+          "kind": "dex"
+        }
+      },
+      "fetch_span_s": 2.411,
+      "staleness": {
+        "observer": "polling",
+        "websocket": false,
+        "fetch_span_s": 2.411,
+        "block_time_s": 0.2,
+        "approx_heads_missed_during_fetch": 12.1,
+        "note": "polling observer, not websocket: feeds fetched sequentially over HTTP (public WSS blocked, HTTP 405); fetch_span_s is the span between first and last feed fetch for this asset, and quotes inside that span may not be simultaneous"
+      },
+      "block": {
+        "number": 69294975,
+        "source": "chain",
+        "source_kind": "chain",
+        "rpc": "public (mainnet.base.org)"
+      },
+      "prices": {
+        "dex_usd": 1456.98,
+        "dex_secondary_usd": 1458.22,
+        "cex_median_usd": 1458.01,
+        "dex_liquidity_usd": 71770639.3,
+        "dex_secondary_liquidity_usd": 6368652.84,
+        "eth_price_usd": 1458.01
+      },
+      "spreads": {
+        "dex_vs_cex_bps": -7.06,
+        "dex_dex_cross_bps": 8.51,
+        "cex_dispersion_bps": 6.86
+      },
+      "sanity": {
+        "status": "ok",
+        "reason": ""
+      },
+      "fees": {
+        "aave_bps": 5.0,
+        "aave_source": "chain",
+        "aave_source_detail": "chain",
+        "aave_rpc": "public (mainnet.base.org)",
+        "gas_gwei": 0.006,
+        "gas_source": "chain",
+        "gas_source_detail": "chain",
+        "gas_rpc": "public (mainnet.base.org)",
+        "aero_stress_bps": 8.3,
+        "leg_fees": {
+          "stress": {
+            "leg1_bps": 30.0,
+            "leg2_bps": 8.3,
+            "leg1_source": "leg1 (primary) pool fee recorded live",
+            "leg2_source": "leg2 (second venue) Aero dynamic Smart Fee unknown live \u2014 volatile case 8.3 bps modelled (REPORTED)"
+          },
+          "live": {
+            "leg1_bps": 30.0,
+            "leg2_bps": 2.6,
+            "leg1_source": "leg1 (primary) pool fee recorded live",
+            "leg2_source": "leg2 Aero fee LIVE: 260 pips = 2.6 bps, fee() read at block 69294975 via public (mainnet.base.org) \u2014 no failover configured"
+          }
+        },
+        "live_aero_fees": [
+          {
+            "pool_name": "WETH/USDC Aero",
+            "pool_address": "0x4A7af46bC8aBc00048c6c7920a1488DAF568366c",
+            "leg": "leg2",
+            "fee_pips": 260,
+            "fee_bps": 2.6,
+            "status": "chain",
+            "block": 69294975,
+            "error": null
+          }
+        ]
+      },
+      "simulations": [
+        {
+          "route": "atomic",
+          "fee_basis": "stress",
+          "size_usd": 10000.0,
+          "sizes_considered_usd": [
+            100.0,
+            250.0,
+            500.0,
+            1000.0,
+            2500.0,
+            5000.0,
+            10000.0
+          ],
+          "spread_bps_observed": -7.06,
+          "gross_usd": 7.06,
+          "costs_usd": {
+            "aave": 5.0,
+            "dex_pool": 38.3,
+            "cex_taker": 0.0,
+            "slippage": 10.0,
+            "gas": 0.0044,
+            "total": 53.3044
+          },
+          "costs_bps": {
+            "aave_applied": 5.0,
+            "leg1": 30.0,
+            "leg2": 8.3,
+            "dex_total": 38.3,
+            "cex_taker_applied": 0.0,
+            "slippage": 10.0
+          },
+          "net_usd": -46.2444,
+          "net_bps": -46.24,
+          "breakeven_bps": 53.3,
+          "fires_2usd_gate": false,
+          "min_profit_usd": 2.0,
+          "meets_live_min_profit": false,
+          "dynamic_threshold": {
+            "base_min_profit_usd": 10.0,
+            "priority_reserve_usd": 7.5,
+            "revert_reserve_usd": 5.0,
+            "reserves_usd": 12.5,
+            "required_net_usd": 12.5,
+            "required_gross_spread_bps": 65.8,
+            "net_usd": -46.2444,
+            "shortfall_usd": 58.7444,
+            "would_fire_dynamic": false,
+            "assumptions": "ASSUMPTIONS, not measurements: priority reserve stands in for the inclusion auction, revert reserve for expected failed-attempt burn; calibrate from shadow and Sepolia data before trusting either number"
+          },
+          "would_fire_dynamic": false,
+          "optimal_proxy": {
+            "size_usd": 100.0,
+            "net_usd": -0.4668,
+            "impact_bps": 0.03,
+            "recommendation": "best size $100 nets $-0.4668 (< $2.0 paper min-profit) \u2014 do not fire",
+            "size_cap_reason": ""
+          },
+          "exact": {
+            "optimal_size_usd": 100.0,
+            "optimal_net_usd": -0.4668,
+            "optimal_impact_bps": 0.002,
+            "state_status": "chain",
+            "state_error": null,
+            "pool": "WETH/USDC 0.3%",
+            "venue": "uniswap",
+            "block": 69294975,
+            "recommendation": "EXACT-IMPACT best size $100 nets $-0.4668 (< $2.0 paper min-profit) \u2014 do not fire (proxy decision unchanged)"
+          },
+          "execution_pool_alternative": {
+            "fee_bps": 5.0,
+            "net_usd": -21.2444,
+            "net_bps": -21.24,
+            "breakeven_spread_bps": 28.3,
+            "note": "WETH/USDC Uniswap V3 0.05%, $4.3M Dec 11 \u2014 fee 5 bps fixed tier; address pinned in spread_monitor.UNISWAP_POOL_FEE_BPS. Price reference remains the 0.3% pool ($71.4M)."
+          },
+          "unmodelled": "priority fee / revert cost not modelled; gas here is base fee only. No CEX leg involved."
+        },
+        {
+          "route": "cex-dex",
+          "fee_basis": "stress",
+          "size_usd": 10000.0,
+          "sizes_considered_usd": [
+            100.0,
+            250.0,
+            500.0,
+            1000.0,
+            2500.0,
+            5000.0,
+            10000.0
+          ],
+          "spread_bps_observed": -7.06,
+          "gross_usd": 7.06,
+          "costs_usd": {
+            "aave": 0.0,
+            "dex_pool": 30.0,
+            "cex_taker": 10.0,
+            "slippage": 10.0,
+            "gas": 0.0044,
+            "total": 50.0044
+          },
+          "costs_bps": {
+            "aave_applied": 0.0,
+            "leg1": 30.0,
+            "leg2": 8.3,
+            "dex_total": 30.0,
+            "cex_taker_applied": 10.0,
+            "slippage": 10.0
+          },
+          "net_usd": -42.9444,
+          "net_bps": -42.94,
+          "breakeven_bps": 50.0,
+          "fires_2usd_gate": false,
+          "min_profit_usd": 2.0,
+          "meets_live_min_profit": false,
+          "dynamic_threshold": {
+            "base_min_profit_usd": 10.0,
+            "priority_reserve_usd": 7.5,
+            "revert_reserve_usd": 5.0,
+            "reserves_usd": 12.5,
+            "required_net_usd": 12.5,
+            "required_gross_spread_bps": 62.5,
+            "net_usd": -42.9444,
+            "shortfall_usd": 55.4444,
+            "would_fire_dynamic": false,
+            "assumptions": "ASSUMPTIONS, not measurements: priority reserve stands in for the inclusion auction, revert reserve for expected failed-attempt burn; calibrate from shadow and Sepolia data before trusting either number"
+          },
+          "would_fire_dynamic": false,
+          "optimal_proxy": {
+            "size_usd": 100.0,
+            "net_usd": -0.4338,
+            "impact_bps": 0.03,
+            "recommendation": "best size $100 nets $-0.4338 (< $2.0 paper min-profit) \u2014 do not fire",
+            "size_cap_reason": ""
+          },
+          "exact": {
+            "optimal_size_usd": 100.0,
+            "optimal_net_usd": -0.4338,
+            "optimal_impact_bps": 0.002,
+            "state_status": "chain",
+            "state_error": null,
+            "pool": "WETH/USDC 0.3%",
+            "venue": "uniswap",
+            "block": 69294975,
+            "recommendation": "EXACT-IMPACT best size $100 nets $-0.4338 (< $2.0 paper min-profit) \u2014 do not fire (proxy decision unchanged)"
+          },
+          "execution_pool_alternative": {
+            "fee_bps": 5.0,
+            "net_usd": -17.9444,
+            "net_bps": -17.94,
+            "breakeven_spread_bps": 25.0,
+            "note": "WETH/USDC Uniswap V3 0.05%, $4.3M Dec 11 \u2014 fee 5 bps fixed tier; address pinned in spread_monitor.UNISWAP_POOL_FEE_BPS. Price reference remains the 0.3% pool ($71.4M)."
+          },
+          "unmodelled": "CEX inventory, transfer/withdrawal, custody and stale-price risk NOT modelled. No flash loan."
+        },
+        {
+          "route": "atomic",
+          "fee_basis": "live",
+          "size_usd": 10000.0,
+          "sizes_considered_usd": [
+            100.0,
+            250.0,
+            500.0,
+            1000.0,
+            2500.0,
+            5000.0,
+            10000.0
+          ],
+          "spread_bps_observed": -7.06,
+          "gross_usd": 7.06,
+          "costs_usd": {
+            "aave": 5.0,
+            "dex_pool": 32.6,
+            "cex_taker": 0.0,
+            "slippage": 10.0,
+            "gas": 0.0044,
+            "total": 47.6044
+          },
+          "costs_bps": {
+            "aave_applied": 5.0,
+            "leg1": 30.0,
+            "leg2": 2.6,
+            "dex_total": 32.6,
+            "cex_taker_applied": 0.0,
+            "slippage": 10.0
+          },
+          "net_usd": -40.5444,
+          "net_bps": -40.54,
+          "breakeven_bps": 47.6,
+          "fires_2usd_gate": false,
+          "min_profit_usd": 2.0,
+          "meets_live_min_profit": false,
+          "dynamic_threshold": {
+            "base_min_profit_usd": 10.0,
+            "priority_reserve_usd": 7.5,
+            "revert_reserve_usd": 5.0,
+            "reserves_usd": 12.5,
+            "required_net_usd": 12.5,
+            "required_gross_spread_bps": 60.1,
+            "net_usd": -40.5444,
+            "shortfall_usd": 53.0444,
+            "would_fire_dynamic": false,
+            "assumptions": "ASSUMPTIONS, not measurements: priority reserve stands in for the inclusion auction, revert reserve for expected failed-attempt burn; calibrate from shadow and Sepolia data before trusting either number"
+          },
+          "would_fire_dynamic": false,
+          "optimal_proxy": {
+            "size_usd": 100.0,
+            "net_usd": -0.4098,
+            "impact_bps": 0.03,
+            "recommendation": "best size $100 nets $-0.4098 (< $2.0 paper min-profit) \u2014 do not fire",
+            "size_cap_reason": ""
+          },
+          "exact": {
+            "optimal_size_usd": 100.0,
+            "optimal_net_usd": -0.4098,
+            "optimal_impact_bps": 0.002,
+            "state_status": "chain",
+            "state_error": null,
+            "pool": "WETH/USDC 0.3%",
+            "venue": "uniswap",
+            "block": 69294975,
+            "recommendation": "EXACT-IMPACT best size $100 nets $-0.4098 (< $2.0 paper min-profit) \u2014 do not fire (proxy decision unchanged)"
+          },
+          "execution_pool_alternative": {
+            "fee_bps": 5.0,
+            "net_usd": -15.5444,
+            "net_bps": -15.54,
+            "breakeven_spread_bps": 22.6,
+            "note": "WETH/USDC Uniswap V3 0.05%, $4.3M Dec 11 \u2014 fee 5 bps fixed tier; address pinned in spread_monitor.UNISWAP_POOL_FEE_BPS. Price reference remains the 0.3% pool ($71.4M)."
+          },
+          "unmodelled": "priority fee / revert cost not modelled; gas here is base fee only. No CEX leg involved."
+        },
+        {
+          "route": "cex-dex",
+          "fee_basis": "live",
+          "size_usd": 10000.0,
+          "sizes_considered_usd": [
+            100.0,
+            250.0,
+            500.0,
+            1000.0,
+            2500.0,
+            5000.0,
+            10000.0
+          ],
+          "spread_bps_observed": -7.06,
+          "gross_usd": 7.06,
+          "costs_usd": {
+            "aave": 0.0,
+            "dex_pool": 30.0,
+            "cex_taker": 10.0,
+            "slippage": 10.0,
+            "gas": 0.0044,
+            "total": 50.0044
+          },
+          "costs_bps": {
+            "aave_applied": 0.0,
+            "leg1": 30.0,
+            "leg2": 2.6,
+            "dex_total": 30.0,
+            "cex_taker_applied": 10.0,
+            "slippage": 10.0
+          },
+          "net_usd": -42.9444,
+          "net_bps": -42.94,
+          "breakeven_bps": 50.0,
+          "fires_2usd_gate": false,
+          "min_profit_usd": 2.0,
+          "meets_live_min_profit": false,
+          "dynamic_threshold": {
+            "base_min_profit_usd": 10.0,
+            "priority_reserve_usd": 7.5,
+            "revert_reserve_usd": 5.0,
+            "reserves_usd": 12.5,
+            "required_net_usd": 12.5,
+            "required_gross_spread_bps": 62.5,
+            "net_usd": -42.9444,
+            "shortfall_usd": 55.4444,
+            "would_fire_dynamic": false,
+            "assumptions": "ASSUMPTIONS, not measurements: priority reserve stands in for the inclusion auction, revert reserve for expected failed-attempt burn; calibrate from shadow and Sepolia data before trusting either number"
+          },
+          "would_fire_dynamic": false,
+          "optimal_proxy": {
+            "size_usd": 100.0,
+            "net_usd": -0.4338,
+            "impact_bps": 0.03,
+            "recommendation": "best size $100 nets $-0.4338 (< $2.0 paper min-profit) \u2014 do not fire",
+            "size_cap_reason": ""
+          },
+          "exact": {
+            "optimal_size_usd": 100.0,
+            "optimal_net_usd": -0.4338,
+            "optimal_impact_bps": 0.002,
+            "state_status": "chain",
+            "state_error": null,
+            "pool": "WETH/USDC 0.3%",
+            "venue": "uniswap",
+            "block": 69294975,
+            "recommendation": "EXACT-IMPACT best size $100 nets $-0.4338 (< $2.0 paper min-profit) \u2014 do not fire (proxy decision unchanged)"
+          },
+          "execution_pool_alternative": {
+            "fee_bps": 5.0,
+            "net_usd": -17.9444,
+            "net_bps": -17.94,
+            "breakeven_spread_bps": 25.0,
+            "note": "WETH/USDC Uniswap V3 0.05%, $4.3M Dec 11 \u2014 fee 5 bps fixed tier; address pinned in spread_monitor.UNISWAP_POOL_FEE_BPS. Price reference remains the 0.3% pool ($71.4M)."
+          },
+          "unmodelled": "CEX inventory, transfer/withdrawal, custody and stale-price risk NOT modelled. No flash loan."
+        }
+      ],
+      "decision": {
+        "decision": "no_trade",
+        "would_fire": false,
+        "would_fire_dynamic": false,
+        "fires_2usd_gate": false,
+        "reasons": [
+          "best simulated net $-40.5444 < $2.0 paper gate on every route/fee basis",
+          "dynamic threshold not met on any route/fee basis (reporting only; reserves are assumptions)"
+        ],
+        "execution": {
+          "enabled": false,
+          "mode": "shadow",
+          "note": "shadow only \u2014 decision recorded, nothing executed; this module has no execution path"
+        }
+      }
+    },
+    {
+      "schema_version": 1,
+      "shadow_run_id": "shadow-20261212T042248Z",
+      "cycle_started_at_utc": "2026-12-12T04:22:48.799468+00:00",
+      "spread_report_id": "spread-20261212T042248Z",
+      "asset": "BTC",
+      "observation_only": false,
+      "watch_only": false,
+      "dex_dex_only": false,
+      "paper_only": true,
+      "shadow_only": true,
+      "mode": "shadow",
+      "size_usd": 10000.0,
+      "feed_timestamps": {
+        "coinbase": {
+          "fetched_at_utc": "2026-12-12T04:22:56.702316+00:00",
+          "status": "ok",
+          "price": 47438.42,
+          "kind": "cex"
+        },
+        "kraken": {
+          "fetched_at_utc": "2026-12-12T04:22:57.119661+00:00",
+          "status": "ok",
+          "price": 47434.0,
+          "kind": "cex"
+        },
+        "binance_us": {
+          "fetched_at_utc": "2026-12-12T04:22:57.520448+00:00",
+          "status": "ok",
+          "price": 47460.38,
+          "kind": "cex"
+        },
+        "coingecko": {
+          "fetched_at_utc": "2026-12-12T04:22:58.323795+00:00",
+          "status": "ok",
+          "price": 47452.0,
+          "kind": "cex"
+        },
+        "dexscreener_base_uniswap": {
+          "fetched_at_utc": "2026-12-12T04:22:58.623403+00:00",
+          "status": "ok",
+          "price": 47454.033,
+          "kind": "dex"
+        },
+        "dexscreener_base_aero": {
+          "fetched_at_utc": "2026-12-12T04:22:59.102232+00:00",
+          "status": "ok",
+          "price": 47444.05,
+          "kind": "dex"
+        }
+      },
+      "fetch_span_s": 2.4,
+      "staleness": {
+        "observer": "polling",
+        "websocket": false,
+        "fetch_span_s": 2.4,
+        "block_time_s": 0.2,
+        "approx_heads_missed_during_fetch": 12.0,
+        "note": "polling observer, not websocket: feeds fetched sequentially over HTTP (public WSS blocked, HTTP 405); fetch_span_s is the span between first and last feed fetch for this asset, and quotes inside that span may not be simultaneous"
+      },
+      "block": {
+        "number": 69294975,
+        "source": "chain",
+        "source_kind": "chain",
+        "rpc": "public (mainnet.base.org)"
+      },
+      "prices": {
+        "dex_usd": 47454.033,
+        "dex_secondary_usd": 47444.05,
+        "cex_median_usd": 47445.21,
+        "dex_liquidity_usd": 4578910.73,
+        "dex_secondary_liquidity_usd": 4635457.97,
+        "eth_price_usd": 1458.01
+      },
+      "spreads": {
+        "dex_vs_cex_bps": 1.86,
+        "dex_dex_cross_bps": -2.1,
+        "cex_dispersion_bps": 5.56
+      },
+      "sanity": {
+        "status": "ok",
+        "reason": ""
+      },
+      "fees": {
+        "aave_bps": 5.0,
+        "aave_source": "chain",
+        "aave_source_detail": "chain",
+        "aave_rpc": "public (mainnet.base.org)",
+        "gas_gwei": 0.006,
+        "gas_source": "chain",
+        "gas_source_detail": "chain",
+        "gas_rpc": "public (mainnet.base.org)",
+        "aero_stress_bps": 8.3,
+        "leg_fees": {
+          "stress": {
+            "leg1_bps": 5.0,
+            "leg2_bps": 8.3,
+            "leg1_source": "leg1 (primary) pool fee recorded live",
+            "leg2_source": "leg2 (second venue) Aero dynamic Smart Fee unknown live \u2014 volatile case 8.3 bps modelled (REPORTED)"
+          },
+          "live": {
+            "leg1_bps": 5.0,
+            "leg2_bps": 1.98,
+            "leg1_source": "leg1 (primary) pool fee recorded live",
+            "leg2_source": "leg2 Aero fee LIVE: 198 pips = 1.98 bps, fee() read at block 69294975 via public (mainnet.base.org) \u2014 no failover configured"
+          }
+        },
+        "live_aero_fees": [
+          {
+            "pool_name": "cbBTC/USDC Aero",
+            "pool_address": "0x42609aA1E58C5dD7E5a012DC74118fFf975F0Eac",
+            "leg": "leg2",
+            "fee_pips": 198,
+            "fee_bps": 1.98,
+            "status": "chain",
+            "block": 69294975,
+            "error": null
+          }
+        ]
+      },
+      "simulations": [
+        {
+          "route": "atomic",
+          "fee_basis": "stress",
+          "size_usd": 10000.0,
+          "sizes_considered_usd": [
+            100.0,
+            250.0,
+            500.0,
+            1000.0,
+            2500.0,
+            5000.0,
+            10000.0
+          ],
+          "spread_bps_observed": 1.86,
+          "gross_usd": 1.86,
+          "costs_usd": {
+            "aave": 5.0,
+            "dex_pool": 13.3,
+            "cex_taker": 0.0,
+            "slippage": 10.0,
+            "gas": 0.0044,
+            "total": 28.3044
+          },
+          "costs_bps": {
+            "aave_applied": 5.0,
+            "leg1": 5.0,
+            "leg2": 8.3,
+            "dex_total": 13.3,
+            "cex_taker_applied": 0.0,
+            "slippage": 10.0
+          },
+          "net_usd": -26.4444,
+          "net_bps": -26.44,
+          "breakeven_bps": 28.3,
+          "fires_2usd_gate": false,
+          "min_profit_usd": 2.0,
+          "meets_live_min_profit": false,
+          "dynamic_threshold": {
+            "base_min_profit_usd": 10.0,
+            "priority_reserve_usd": 7.5,
+            "revert_reserve_usd": 5.0,
+            "reserves_usd": 12.5,
+            "required_net_usd": 12.5,
+            "required_gross_spread_bps": 40.8,
+            "net_usd": -26.4444,
+            "shortfall_usd": 38.9444,
+            "would_fire_dynamic": false,
+            "assumptions": "ASSUMPTIONS, not measurements: priority reserve stands in for the inclusion auction, revert reserve for expected failed-attempt burn; calibrate from shadow and Sepolia data before trusting either number"
+          },
+          "would_fire_dynamic": false,
+          "optimal_proxy": {
+            "size_usd": 100.0,
+            "net_usd": -0.2688,
+            "impact_bps": 0.44,
+            "recommendation": "best size $100 nets $-0.2688 (< $2.0 paper min-profit) \u2014 do not fire",
+            "size_cap_reason": ""
+          },
+          "exact": {
+            "optimal_size_usd": 100.0,
+            "optimal_net_usd": -0.2688,
+            "optimal_impact_bps": 0.042,
+            "state_status": "chain",
+            "state_error": null,
+            "pool": "cbBTC/USDC 0.05%",
+            "venue": "uniswap",
+            "block": 69294975,
+            "recommendation": "EXACT-IMPACT best size $100 nets $-0.2688 (< $2.0 paper min-profit) \u2014 do not fire (proxy decision unchanged)"
+          },
+          "execution_pool_alternative": null,
+          "unmodelled": "priority fee / revert cost not modelled; gas here is base fee only. No CEX leg involved."
+        },
+        {
+          "route": "cex-dex",
+          "fee_basis": "stress",
+          "size_usd": 10000.0,
+          "sizes_considered_usd": [
+            100.0,
+            250.0,
+            500.0,
+            1000.0,
+            2500.0,
+            5000.0,
+            10000.0
+          ],
+          "spread_bps_observed": 1.86,
+          "gross_usd": 1.86,
+          "costs_usd": {
+            "aave": 0.0,
+            "dex_pool": 5.0,
+            "cex_taker": 10.0,
+            "slippage": 10.0,
+            "gas": 0.0044,
+            "total": 25.0044
+          },
+          "costs_bps": {
+            "aave_applied": 0.0,
+            "leg1": 5.0,
+            "leg2": 8.3,
+            "dex_total": 5.0,
+            "cex_taker_applied": 10.0,
+            "slippage": 10.0
+          },
+          "net_usd": -23.1444,
+          "net_bps": -23.14,
+          "breakeven_bps": 25.0,
+          "fires_2usd_gate": false,
+          "min_profit_usd": 2.0,
+          "meets_live_min_profit": false,
+          "dynamic_threshold": {
+            "base_min_profit_usd": 10.0,
+            "priority_reserve_usd": 7.5,
+            "revert_reserve_usd": 5.0,
+            "reserves_usd": 12.5,
+            "required_net_usd": 12.5,
+            "required_gross_spread_bps": 37.5,
+            "net_usd": -23.1444,
+            "shortfall_usd": 35.6444,
+            "would_fire_dynamic": false,
+            "assumptions": "ASSUMPTIONS, not measurements: priority reserve stands in for the inclusion auction, revert reserve for expected failed-attempt burn; calibrate from shadow and Sepolia data before trusting either number"
+          },
+          "would_fire_dynamic": false,
+          "optimal_proxy": {
+            "size_usd": 100.0,
+            "net_usd": -0.2358,
+            "impact_bps": 0.44,
+            "recommendation": "best size $100 nets $-0.2358 (< $2.0 paper min-profit) \u2014 do not fire",
+            "size_cap_reason": ""
+          },
+          "exact": {
+            "optimal_size_usd": 100.0,
+            "optimal_net_usd": -0.2358,
+            "optimal_impact_bps": 0.042,
+            "state_status": "chain",
+            "state_error": null,
+            "pool": "cbBTC/USDC 0.05%",
+            "venue": "uniswap",
+            "block": 69294975,
+            "recommendation": "EXACT-IMPACT best size $100 nets $-0.2358 (< $2.0 paper min-profit) \u2014 do not fire (proxy decision unchanged)"
+          },
+          "execution_pool_alternative": null,
+          "unmodelled": "CEX inventory, transfer/withdrawal, custody and stale-price risk NOT modelled. No flash loan."
+        },
+        {
+          "route": "atomic",
+          "fee_basis": "live",
+          "size_usd": 10000.0,
+          "sizes_considered_usd": [
+            100.0,
+            250.0,
+            500.0,
+            1000.0,
+            2500.0,
+            5000.0,
+            10000.0
+          ],
+          "spread_bps_observed": 1.86,
+          "gross_usd": 1.86,
+          "costs_usd": {
+            "aave": 5.0,
+            "dex_pool": 6.98,
+            "cex_taker": 0.0,
+            "slippage": 10.0,
+            "gas": 0.0044,
+            "total": 21.9844
+          },
+          "costs_bps": {
+            "aave_applied": 5.0,
+            "leg1": 5.0,
+            "leg2": 1.98,
+            "dex_total": 6.98,
+            "cex_taker_applied": 0.0,
+            "slippage": 10.0
+          },
+          "net_usd": -20.1244,
+          "net_bps": -20.12,
+          "breakeven_bps": 21.98,
+          "fires_2usd_gate": false,
+          "min_profit_usd": 2.0,
+          "meets_live_min_profit": false,
+          "dynamic_threshold": {
+            "base_min_profit_usd": 10.0,
+            "priority_reserve_usd": 7.5,
+            "revert_reserve_usd": 5.0,
+            "reserves_usd": 12.5,
+            "required_net_usd": 12.5,
+            "required_gross_spread_bps": 34.48,
+            "net_usd": -20.1244,
+            "shortfall_usd": 32.6244,
+            "would_fire_dynamic": false,
+            "assumptions": "ASSUMPTIONS, not measurements: priority reserve stands in for the inclusion auction, revert reserve for expected failed-attempt burn; calibrate from shadow and Sepolia data before trusting either number"
+          },
+          "would_fire_dynamic": false,
+          "optimal_proxy": {
+            "size_usd": 100.0,
+            "net_usd": -0.2056,
+            "impact_bps": 0.44,
+            "recommendation": "best size $100 nets $-0.2056 (< $2.0 paper min-profit) \u2014 do not fire",
+            "size_cap_reason": ""
+          },
+          "exact": {
+            "optimal_size_usd": 100.0,
+            "optimal_net_usd": -0.2056,
+            "optimal_impact_bps": 0.042,
+            "state_status": "chain",
+            "state_error": null,
+            "pool": "cbBTC/USDC 0.05%",
+            "venue": "uniswap",
+            "block": 69294975,
+            "recommendation": "EXACT-IMPACT best size $100 nets $-0.2056 (< $2.0 paper min-profit) \u2014 do not fire (proxy decision unchanged)"
+          },
+          "execution_pool_alternative": null,
+          "unmodelled": "priority fee / revert cost not modelled; gas here is base fee only. No CEX leg involved."
+        },
+        {
+          "route": "cex-dex",
+          "fee_basis": "live",
+          "size_usd": 10000.0,
+          "sizes_considered_usd": [
+            100.0,
+            250.0,
+            500.0,
+            1000.0,
+            2500.0,
+            5000.0,
+            10000.0
+          ],
+          "spread_bps_observed": 1.86,
+          "gross_usd": 1.86,
+          "costs_usd": {
+            "aave": 0.0,
+            "dex_pool": 5.0,
+            "cex_taker": 10.0,
+            "slippage": 10.0,
+            "gas": 0.0044,
+            "total": 25.0044
+          },
+          "costs_bps": {
+            "aave_applied": 0.0,
+            "leg1": 5.0,
+            "leg2": 1.98,
+            "dex_total": 5.0,
+            "cex_taker_applied": 10.0,
+            "slippage": 10.0
+          },
+          "net_usd": -23.1444,
+          "net_bps": -23.14,
+          "breakeven_bps": 25.0,
+          "fires_2usd_gate": false,
+          "min_profit_usd": 2.0,
+          "meets_live_min_profit": false,
+          "dynamic_threshold": {
+            "base_min_profit_usd": 10.0,
+            "priority_reserve_usd": 7.5,
+            "revert_reserve_usd": 5.0,
+            "reserves_usd": 12.5,
+            "required_net_usd": 12.5,
+            "required_gross_spread_bps": 37.5,
+            "net_usd": -23.1444,
+            "shortfall_usd": 35.6444,
+            "would_fire_dynamic": false,
+            "assumptions": "ASSUMPTIONS, not measurements: priority reserve stands in for the inclusion auction, revert reserve for expected failed-attempt burn; calibrate from shadow and Sepolia data before trusting either number"
+          },
+          "would_fire_dynamic": false,
+          "optimal_proxy": {
+            "size_usd": 100.0,
+            "net_usd": -0.2358,
+            "impact_bps": 0.44,
+            "recommendation": "best size $100 nets $-0.2358 (< $2.0 paper min-profit) \u2014 do not fire",
+            "size_cap_reason": ""
+          },
+          "exact": {
+            "optimal_size_usd": 100.0,
+            "optimal_net_usd": -0.2358,
+            "optimal_impact_bps": 0.042,
+            "state_status": "chain",
+            "state_error": null,
+            "pool": "cbBTC/USDC 0.05%",
+            "venue": "uniswap",
+            "block": 69294975,
+            "recommendation": "EXACT-IMPACT best size $100 nets $-0.2358 (< $2.0 paper min-profit) \u2014 do not fire (proxy decision unchanged)"
+          },
+          "execution_pool_alternative": null,
+          "unmodelled": "CEX inventory, transfer/withdrawal, custody and stale-price risk NOT modelled. No flash loan."
+        }
+      ],
+      "decision": {
+        "decision": "no_trade",
+        "would_fire": false,
+        "would_fire_dynamic": false,
+        "fires_2usd_gate": false,
+        "reasons": [
+          "best simulated net $-20.1244 < $2.0 paper gate on every route/fee basis",
+          "dynamic threshold not met on any route/fee basis (reporting only; reserves are assumptions)"
+        ],
+        "execution": {
+          "enabled": false,
+          "mode": "shadow",
+          "note": "shadow only \u2014 decision recorded, nothing executed; this module has no execution path"
+        }
+      }
+    },
+    {
+      "schema_version": 1,
+      "shadow_run_id": "shadow-20261212T042248Z",
+      "cycle_started_at_utc": "2026-12-12T04:22:48.799468+00:00",
+      "spread_report_id": "spread-20261212T042248Z",
+      "asset": "NVDAc",
+      "observation_only": true,
+      "watch_only": true,
+      "dex_dex_only": false,
+      "paper_only": true,
+      "shadow_only": true,
+      "mode": "shadow",
+      "size_usd": 10000.0,
+      "feed_timestamps": {
+        "dexscreener_base_aero": {
+          "fetched_at_utc": "2026-12-12T04:22:59.477696+00:00",
+          "status": "ok",
+          "price": 127.92,
+          "kind": "dex"
+        },
+        "dexscreener_base_uniswap": {
+          "fetched_at_utc": "2026-12-12T04:22:59.862012+00:00",
+          "status": "ok",
+          "price": 128.26,
+          "kind": "dex"
+        }
+      },
+      "fetch_span_s": 0.384,
+      "staleness": {
+        "observer": "polling",
+        "websocket": false,
+        "fetch_span_s": 0.384,
+        "block_time_s": 0.2,
+        "approx_heads_missed_during_fetch": 1.9,
+        "note": "polling observer, not websocket: feeds fetched sequentially over HTTP (public WSS blocked, HTTP 405); fetch_span_s is the span between first and last feed fetch for this asset, and quotes inside that span may not be simultaneous"
+      },
+      "block": {
+        "number": 69294975,
+        "source": "chain",
+        "source_kind": "chain",
+        "rpc": "public (mainnet.base.org)"
+      },
+      "prices": {
+        "dex_usd": 127.92,
+        "dex_secondary_usd": 128.26,
+        "cex_median_usd": null,
+        "dex_liquidity_usd": 4257752.97,
+        "dex_secondary_liquidity_usd": 144112.09,
+        "eth_price_usd": 1458.01
+      },
+      "spreads": {
+        "dex_vs_cex_bps": null,
+        "dex_dex_cross_bps": 26.58,
+        "cex_dispersion_bps": null
+      },
+      "sanity": {
+        "status": "ok",
+        "reason": "observation only \u2014 no CEX-DEX sanity check applies"
+      },
+      "fees": {
+        "aave_bps": 5.0,
+        "aave_source": "chain",
+        "aave_source_detail": "chain",
+        "aave_rpc": "public (mainnet.base.org)",
+        "gas_gwei": 0.006,
+        "gas_source": "chain",
+        "gas_source_detail": "chain",
+        "gas_rpc": "public (mainnet.base.org)",
+        "aero_stress_bps": 8.3,
+        "leg_fees": {
+          "stress": {
+            "leg1_bps": null,
+            "leg2_bps": null,
+            "leg1_source": "not simulated \u2014 observation only",
+            "leg2_source": "not simulated \u2014 observation only"
+          },
+          "live": {
+            "leg1_bps": null,
+            "leg2_bps": null,
+            "leg1_source": "not simulated \u2014 observation only",
+            "leg2_source": "not simulated \u2014 observation only"
+          }
+        },
+        "live_aero_fees": [
+          {
+            "pool_name": "NVDAc/USDC Aero",
+            "pool_address": "0xF668e21993f0ACd7ab00BB1cFbAeD0df28A3C8EC",
+            "leg": "leg1",
+            "fee_pips": 218,
+            "fee_bps": 2.18,
+            "status": "chain",
+            "block": 69294975,
+            "error": null
+          }
+        ]
+      },
+      "simulations": [],
+      "decision": {
+        "decision": "observation_only",
+        "would_fire": false,
+        "would_fire_dynamic": false,
+        "fires_2usd_gate": false,
+        "reasons": [
+          "watch-only: recorded every cycle, never simulated",
+          "cross-venue spread 26.58 bps observed"
+        ],
+        "execution": {
+          "enabled": false,
+          "mode": "shadow",
+          "note": "shadow only \u2014 decision recorded, nothing executed; this module has no execution path"
+        }
+      }
+    },
+    {
+      "schema_version": 1,
+      "shadow_run_id": "shadow-20261212T042248Z",
+      "cycle_started_at_utc": "2026-12-12T04:22:48.799468+00:00",
+      "spread_report_id": "spread-20261212T042248Z",
+      "asset": "BTCETH",
+      "observation_only": true,
+      "watch_only": false,
+      "dex_dex_only": true,
+      "paper_only": true,
+      "shadow_only": true,
+      "mode": "shadow",
+      "size_usd": 10000.0,
+      "feed_timestamps": {
+        "dexscreener_base_uniswap": {
+          "fetched_at_utc": "2026-12-12T04:23:00.210197+00:00",
+          "status": "ok",
+          "price": 47476.39,
+          "kind": "dex"
+        },
+        "dexscreener_base_aero": {
+          "fetched_at_utc": "2026-12-12T04:23:00.635897+00:00",
+          "status": "ok",
+          "price": 47469.57,
+          "kind": "dex"
+        }
+      },
+      "fetch_span_s": 0.426,
+      "staleness": {
+        "observer": "polling",
+        "websocket": false,
+        "fetch_span_s": 0.426,
+        "block_time_s": 0.2,
+        "approx_heads_missed_during_fetch": 2.1,
+        "note": "polling observer, not websocket: feeds fetched sequentially over HTTP (public WSS blocked, HTTP 405); fetch_span_s is the span between first and last feed fetch for this asset, and quotes inside that span may not be simultaneous"
+      },
+      "block": {
+        "number": 69294975,
+        "source": "chain",
+        "source_kind": "chain",
+        "rpc": "public (mainnet.base.org)"
+      },
+      "prices": {
+        "dex_usd": 47476.39,
+        "dex_secondary_usd": 47469.57,
+        "cex_median_usd": null,
+        "dex_liquidity_usd": 20338556.62,
+        "dex_secondary_liquidity_usd": 2414114.46,
+        "eth_price_usd": 1458.01
+      },
+      "spreads": {
+        "dex_vs_cex_bps": null,
+        "dex_dex_cross_bps": -1.44,
+        "cex_dispersion_bps": null
+      },
+      "sanity": {
+        "status": "ok",
+        "reason": "observation only \u2014 no CEX-DEX sanity check applies"
+      },
+      "fees": {
+        "aave_bps": 5.0,
+        "aave_source": "chain",
+        "aave_source_detail": "chain",
+        "aave_rpc": "public (mainnet.base.org)",
+        "gas_gwei": 0.006,
+        "gas_source": "chain",
+        "gas_source_detail": "chain",
+        "gas_rpc": "public (mainnet.base.org)",
+        "aero_stress_bps": 8.3,
+        "leg_fees": {
+          "stress": {
+            "leg1_bps": null,
+            "leg2_bps": null,
+            "leg1_source": "not simulated \u2014 observation only",
+            "leg2_source": "not simulated \u2014 observation only"
+          },
+          "live": {
+            "leg1_bps": null,
+            "leg2_bps": null,
+            "leg1_source": "not simulated \u2014 observation only",
+            "leg2_source": "not simulated \u2014 observation only"
+          }
+        },
+        "live_aero_fees": [
+          {
+            "pool_name": "cbBTC/WETH Aero",
+            "pool_address": "0xbB5507DaaE822ba89C4dA61BbfDf4b49a1666BAc",
+            "leg": "leg2",
+            "fee_pips": 441,
+            "fee_bps": 4.41,
+            "status": "chain",
+            "block": 69294975,
+            "error": null
+          }
+        ]
+      },
+      "simulations": [],
+      "decision": {
+        "decision": "observation_only",
+        "would_fire": false,
+        "would_fire_dynamic": false,
+        "fires_2usd_gate": false,
+        "reasons": [
+          "DEX-DEX only: recorded every cycle, never simulated",
+          "cross-venue spread -1.44 bps observed"
+        ],
+        "execution": {
+          "enabled": false,
+          "mode": "shadow",
+          "note": "shadow only \u2014 decision recorded, nothing executed; this module has no execution path"
+        }
+      }
+    }
+  ]
+}
