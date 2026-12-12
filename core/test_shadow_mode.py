@@ -4,9 +4,14 @@
 Pure-function tests only — no RPC, no network. Synthetic spread
 reports and live-read dicts exercise:
 
-- record schema completeness (every required section/field),
-- rejection logging (recorded, never simulated, never would_fire),
-- observation-only assets never simulated (NVDAc / BTCETH shape),
+- record schema completeness (every required section/field, v2),
+- route-specific rejection logging (CEX-DEX rejected unchanged;
+  atomic disagreement flagged for same-block verification, ok and
+  eligible when verified; ineligible routes never would_fire),
+- observation-only assets never simulated (NVDAc / BTCETH shape)
+  with both venue fees + excess gap logged,
+- exact two-leg primary atomic gate vs proxy diagnostic,
+- v1+v2 shadow log summary backward compatibility,
 - dynamic-threshold math, exactly,
 - would-fire logic ($2 gate, flagged sanity, dynamic alongside),
 - aggregation over a synthetic JSONL log,
@@ -22,6 +27,7 @@ import tempfile
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import paper_arbitrage as pa
 import shadow_mode as sm
+import swap_math_multitick as swap_sm
 
 ETH_PRICE = 1450.0
 AERO_ETH_POOL = "0x4a7af46bc8abc00048c6c7920a1488daf568366c"
@@ -104,10 +110,18 @@ def test_schema_completeness():
     assert record["block"] == {"number": 69280000, "source": "chain",
                                "source_kind": "chain",
                                "rpc": "public (mainnet.base.org)"}
-    assert record["spreads"] == {"dex_vs_cex_bps": 13.06,
-                                 "dex_dex_cross_bps": -2.0,
-                                 "cex_dispersion_bps": 4.0}
-    assert record["sanity"] == {"status": "ok", "reason": ""}
+    assert record["schema_version"] == 2
+    assert record["spreads"]["dex_vs_cex_bps"] == 13.06
+    assert record["spreads"]["dex_dex_cross_bps"] == -2.0
+    assert record["spreads"]["cex_dispersion_bps"] == 4.0
+    # Excess: |−2| − 30 (Uni leg1) − 3.01 (Aero live leg2) = −31.01.
+    assert record["spreads"]["dex_dex_excess_gap_bps"] == -31.01, \
+        record["spreads"]
+    assert record["sanity"]["status"] == "ok"
+    assert record["sanity"]["reason"] == ""
+    assert record["sanity"]["by_route"]["atomic"]["status"] == "ok"
+    assert record["sanity"]["by_route"]["cex-dex"]["status"] == "ok"
+    assert record["fees"]["venue_fees"]["live"]["leg2_bps"] == 3.01
     fees = record["fees"]
     assert fees["aave_bps"] == 5.0 and fees["aave_source"] == "chain"
     assert fees["gas_gwei"] == 0.006 and fees["gas_source"] == "chain"
@@ -131,6 +145,13 @@ def test_schema_completeness():
         assert sim["sizes_considered_usd"] == pa.SIZING_GRID_USD
         assert sim["size_usd"] == 10000.0
         assert sim["exact"]["state_status"] == "unavailable — no block read"
+        assert "excess_gap_bps" in sim and "route_sanity" in sim
+        if sim["route"] == "atomic":
+            assert sim["decision_basis"] == "exact_two_leg_primary"
+            # No exact state in this fixture: primary unavailable,
+            # atomic cannot fire on proxy net alone.
+            assert sim["primary_net_usd"] is None, sim
+            assert sim["fires_2usd_gate"] is False
         assert sim["execution_pool_alternative"]["fee_bps"] == 5.0
     # JSON-serializable end to end (it lands in a JSONL log).
     json.dumps(record)
@@ -140,20 +161,32 @@ def test_schema_completeness():
 
 
 def test_rejection_is_logged_not_simulated():
+    # Dec 12, 2026 route semantics: CEX-DEX rejection unchanged;
+    # atomic disagreement is flagged for same-block verification
+    # (no exact entry here), so no route is eligible and the asset
+    # decision is rejected — diagnostic sims are built and logged,
+    # but nothing fires.
     asset = _eth_asset(
-        dex_vs_cex_spread_bps=40.0, sanity_status="rejected",
+        dex_vs_cex_spread_bps=40.0, dex_dex_spread_bps=-20.16,
+        dex_price_usd=1455.8, dex_secondary_price_usd=1452.87,
+        sanity_status="rejected",
         sanity_reason="DEX quotes disagree by 20.16 bps (> 5 bps)")
     live = _live_reads()
-    assert sm.build_simulations_for_asset(asset, live) == []
+    sims = sm.build_simulations_for_asset(asset, live)
+    assert sims, "diagnostic sims logged even when routes ineligible"
+    for sim in sims:
+        assert sim["route_sanity"]["eligible_to_fire"] is False, sim
     (record,) = _records([asset], live)
-    assert record["simulations"] == []
-    assert record["decision"]["decision"] == "rejected"
+    assert record["decision"]["decision"] == "rejected", record["decision"]
     assert record["decision"]["would_fire"] is False
     assert record["decision"]["fires_2usd_gate"] is False
-    assert any("20.16" in r for r in record["decision"]["reasons"])
-    assert record["sanity"]["status"] == "rejected"
+    assert record["sanity"]["status"] == "rejected"  # CEX-DEX legacy
+    assert record["sanity"]["by_route"]["cex-dex"]["status"] == "rejected"
+    assert record["sanity"]["by_route"]["atomic"]["status"] == "flagged"
+    assert record["sanity"]["by_route"]["atomic"][
+        "requires_same_block_verification"] is True
     # Even a caller that wrongly supplies a firing sim cannot make a
-    # rejected spread would_fire.
+    # rejected spread would_fire (legacy sim, no route sanity).
     fake = [{"route": "atomic", "fee_basis": "live", "size_usd": 10000.0,
              "net_usd": 500.0, "net_bps": 500.0,
              "breakeven_spread_bps": 20.0}]
@@ -161,7 +194,6 @@ def test_rejection_is_logged_not_simulated():
     assert record2["decision"]["decision"] == "rejected"
     assert record2["decision"]["would_fire"] is False
     assert record2["decision"]["would_fire_dynamic"] is False
-
 
 def test_observation_only_never_simulated():
     nvdac = _eth_asset(asset="NVDAc", watch_only=True,
@@ -185,9 +217,13 @@ def test_observation_only_never_simulated():
         assert record["simulations"] == [], record["asset"]
         assert record["decision"]["decision"] == "observation_only"
         assert record["decision"]["would_fire"] is False
-        assert record["fees"]["leg_fees"]["stress"]["leg1_bps"] is None
+        # Venue fees logged for fee-band accounting, labelled
+        # observation-only; still never simulated.
         assert "observation only" in \
             record["fees"]["leg_fees"]["live"]["leg2_source"]
+        assert "dex_dex_excess_gap_bps" in record["spreads"]
+        assert record["sanity"]["by_route"]["atomic"]["status"] == \
+            "observation_only"
 
 
 def test_no_data_decision():
@@ -274,7 +310,8 @@ def test_would_fire_logic():
                          sanity_reason="fetch window 6.0s > 5s")
     (record,) = _records([flagged], live, {"ETH": [_fake_sim(5.0)]})
     assert record["decision"]["decision"] == "would_fire"
-    assert any("flagged" in r for r in record["decision"]["reasons"])
+    assert any("route sanity" in r
+               for r in record["decision"]["reasons"])
 
 
 def test_fallback_labels_are_honest():
@@ -304,6 +341,10 @@ def test_aggregation_on_synthetic_log():
     live = _live_reads()
     cycle1 = _records([_eth_asset()], live, {"ETH": [_fake_sim(-30.0)]})
     rejected = _eth_asset(sanity_status="rejected",
+                          dex_price_usd=1455.8,
+                          dex_secondary_price_usd=1452.87,
+                          dex_dex_spread_bps=-20.16,
+                          dex_vs_cex_spread_bps=40.0,
                           sanity_reason="DEX quotes disagree by 20.16 bps")
     cycle2 = sm.build_shadow_records(
         {"run_id": "spread-test2", "assets": [_eth_asset(), rejected]},
@@ -405,6 +446,119 @@ def test_wss_env_status_never_emits_values():
                 os.environ.pop(n, None)
             else:
                 os.environ[n] = value
+
+
+def _two_leg_exact_entry(price_a=1450.0, price_b=1470.0):
+    import math
+    pool_a = {"name": "WETH/USDC 0.3%", "pool": "0xa",
+              "token0": "WETH", "token1": "USDC", "fee": 3000}
+    pool_b = {"name": "WETH/USDC Aero", "pool": "0xb",
+              "token0": "WETH", "token1": "USDC", "fee": None}
+    def _state(price, fee):
+        sqrt_p = int(swap_sm.Q96 * math.sqrt(price * 10 ** 6 / 10 ** 18))
+        return swap_sm.SyntheticPoolState(
+            sqrt_p, swap_sm.get_tick_at_sqrt_ratio(sqrt_p),
+            10 ** 18, 10, fee, {})
+    return {"block": 69280000, "pool": pool_a, "venue": "uniswap",
+            "state": _state(price_a, 3000), "status": "chain",
+            "leg2_pool": pool_b, "leg2_venue": "aero",
+            "leg2_state": _state(price_b, 301), "leg2_status": "chain",
+            "two_leg_status": "chain", "same_block_verified": True}
+
+
+def test_atomic_verified_disagreement_can_fire_cex_rejected():
+    # Cross-venue disagreement 20.16 bps, CEX-DEX rejected, but
+    # same-block exact two-leg state verifies atomic and the exact
+    # primary net clears the $2 gate: would_fire on atomic only.
+    asset = _eth_asset(
+        dex_vs_cex_spread_bps=40.0, dex_dex_spread_bps=-20.16,
+        dex_price_usd=1452.9, dex_secondary_price_usd=1450.0,
+        sanity_status="rejected",
+        sanity_reason="DEX quotes disagree by 20.16 bps (> 5 bps)")
+    live = _live_reads()
+    sims = sm.build_simulations_for_asset(
+        asset, live, exact_entry=_two_leg_exact_entry())
+    atomic = [x for x in sims if x["route"] == "atomic"]
+    cex = [x for x in sims if x["route"] == "cex-dex"]
+    assert atomic and all(
+        x["route_sanity"]["status"] == "ok" for x in atomic), atomic
+    assert all(x["primary_net_usd"] is not None
+               and x["primary_net_usd"] >= 2.0 for x in atomic), atomic
+    assert cex and all(
+        x["route_sanity"]["status"] == "rejected" for x in cex), cex
+    (record,) = _records([asset], live, {"ETH": sims})
+    assert record["decision"]["decision"] == "would_fire", \
+        record["decision"]
+    assert record["sanity"]["by_route"]["atomic"][
+        "same_block_verified"] is True
+    norm_atomic = [x for x in record["simulations"]
+                   if x["route"] == "atomic"][0]
+    assert norm_atomic["exact_two_leg"]["buffer_bps"] == 2.0
+    assert norm_atomic["exact_two_leg"]["old_floor_net_usd"] < \
+        norm_atomic["primary_net_usd"]
+    assert norm_atomic["proxy_net_usd"] is not None  # diagnostic kept
+    # Without exact state the same asset cannot fire (proxy alone).
+    sims2 = sm.build_simulations_for_asset(asset, live)
+    (record2,) = _records([asset], live, {"ETH": sims2})
+    assert record2["decision"]["decision"] == "rejected", \
+        record2["decision"]
+    assert record2["decision"]["would_fire"] is False
+
+
+def test_nvdac_btceth_venue_fees_and_excess_logged():
+    nvdac = _eth_asset(
+        asset="NVDAc", watch_only=True, dex_vs_cex_spread_bps=None,
+        dex_dex_spread_bps=26.58, dex_fee_bps=None,
+        dex_secondary_fee_bps=30.0, dex_secondary_dex_id="uniswap",
+        sanity_status="ok", sanity_reason="observation only")
+    live = _live_reads(live_aero_fees={"fees": {
+        "0xf668e21993f0acd7ab00bb1cfbaed0df28a3c8ec": {
+            "pool_address": "0xF668e21993f0ACd7ab00BB1cFbAeD0df28A3C8EC",
+            "pool_name": "NVDAc/USDC Aero", "asset": "NVDAc",
+            "leg": "leg1", "fee_pips": 278, "fee_bps": 2.78,
+            "block": 69280000, "status": "chain",
+            "rpc": "public (mainnet.base.org)", "error": None}},
+        "block": 69280000, "rpc": "public (mainnet.base.org)"})
+    (record,) = _records([nvdac], live)
+    assert record["decision"]["decision"] == "observation_only"
+    assert record["simulations"] == []
+    vf = record["fees"]["venue_fees"]["live"]
+    assert vf["leg1_bps"] == 2.78 and vf["leg2_bps"] == 30.0, vf
+    assert record["spreads"]["dex_dex_excess_gap_bps"] == -6.2
+    btceth = _eth_asset(asset="BTCETH", dex_dex_only=True,
+                        dex_vs_cex_spread_bps=None,
+                        dex_dex_spread_bps=-1.24, dex_fee_bps=5.0,
+                        sanity_status="ok",
+                        sanity_reason="observation only")
+    (record2,) = _records([btceth], live)
+    assert record2["decision"]["decision"] == "observation_only"
+    assert record2["simulations"] == []
+    # Aero leg2 live fee not in this fixture: excess unknown, honest.
+    assert record2["spreads"]["dex_dex_excess_gap_bps"] is None
+    assert record2["fees"]["venue_fees"]["stress"][
+        "dex_dex_excess_gap_bps"] == -12.06
+
+
+def test_v1_v2_log_summary_backward_compatible():
+    (v2,) = _records([_eth_asset()])
+    v1 = {"schema_version": 1, "shadow_run_id": "shadow-v1",
+          "cycle_started_at_utc": "2026-12-11T00:00:00+00:00",
+          "asset": "ETH", "observation_only": False,
+          "spreads": {"dex_vs_cex_bps": 5.0, "dex_dex_cross_bps": 1.0},
+          "sanity": {"status": "ok", "reason": ""},
+          "fees": {"aave_source": "chain", "live_aero_fees": []},
+          "fetch_span_s": 1.0, "block": {"number": 1},
+          "simulations": [], "decision": {"decision": "no_trade",
+                                          "would_fire": False,
+                                          "would_fire_dynamic": False}}
+    with tempfile.TemporaryDirectory() as tmp:
+        log = os.path.join(tmp, "shadow-log.jsonl")
+        sm.append_records([v1, v2], log)
+        summary = sm.summarize_shadow_log(log)
+    assert summary["records"] == 2, summary
+    assert summary["schema_versions"] == {1: 1, 2: 1}, summary
+    assert summary["dex_dex_excess_gap_bps"]["n"] == 1  # v2 only
+    assert summary["route_sanity_status"], summary
 
 
 def main():

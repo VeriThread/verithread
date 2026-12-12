@@ -153,6 +153,14 @@ DEFAULT_CEX_TAKER_FEE_BPS = 10.0  # assumption: ~0.10% taker; varies by venue/ti
 DEFAULT_SLIPPAGE_BPS = 10.0       # assumption, not measured (Warden used 0.1%/hop)
 DEFAULT_GAS_UNITS = 500000        # assumption: flash loan + 2 swaps, ~300-600k
 
+# Schema v2 (Dec 12, 2026, fee-band + exact two-leg batch): additive
+# report/ledger fields (excess_gap_bps, sanity_by_route, exact_two_leg
+# primary net, proxy/old-floor diagnostics). v1 rows lack them; read
+# with .get(). Atomic decision basis changes: exact two-leg primary
+# (see exact_two_leg_sizing), proxy + 10 bps floor diagnostic only.
+SCHEMA_VERSION = 2
+EXACT_TWO_LEG_BUFFER_BPS = 2.0  # labelled buffer replacing 10 bps floor, atomic exact only
+TOKEN_DECIMALS = {"USDC": 6, "WETH": 18, "cbBTC": 8, "NVDAc": 8}
 REPORT_DIR = os.path.expanduser("~/workspace/verithread-core/paper-arbitrage/reports")
 LEDGER_PATH = os.path.expanduser("~/workspace/verithread-core/paper-arbitrage/ledger.jsonl")
 TIMEOUT = 20
@@ -633,6 +641,18 @@ def simulate(spread_bps, size_usd, aave_fee_bps, gas_price_gwei,
     breakeven_bps = (aave_fee_applied_bps + dex_fee_total_bps
                      + cex_taker_applied_bps + slippage_bps
                      + gas_usd / size_usd * 10000.0)
+    # Fee band (Dec 12, 2026): excess = |gap| - fee_A - fee_B, logged
+    # for every route. Atomic: leg1 + leg2 venue fees. CEX-DEX:
+    # leg1 DEX fee + CEX taker fee (labelled; taker is an assumption).
+    if route == "atomic":
+        _fb = spread_monitor.fee_band(
+            spread_bps, leg1_fee_bps, leg2_fee_bps,
+            "leg1 (primary venue) fee", "leg2 (second venue) fee")
+    else:
+        _fb = spread_monitor.fee_band(
+            spread_bps, leg1_fee_bps, cex_taker_applied_bps,
+            "leg1 (DEX venue) fee",
+            "CEX taker fee (assumption, not measured)")
     return {
         "asset": asset,
         "route": route,
@@ -663,6 +683,9 @@ def simulate(spread_bps, size_usd, aave_fee_bps, gas_price_gwei,
         "net_usd": round(net_usd, 4),
         "net_bps": round(net_bps, 2),
         "breakeven_spread_bps": round(breakeven_bps, 2),
+        "fee_band": _fb,
+        "excess_gap_bps": _fb["excess_gap_bps"],
+        "excess_gap_status": _fb["excess_status"],
         "unmodelled": unmodelled,
         "profitable": net_usd > 0,
         "min_profit_usd": min_profit_usd,
@@ -766,6 +789,8 @@ def optimal_size_usd(spread_bps, liquidity_usd, route, aave_fee_bps,
     if best is None:
         all_reasons = sorted({r for g in grid for r in g["cap_reasons"]})
         return {"asset": asset, "route": route, "spread_bps": spread_bps,
+                "decision_basis": ("proxy_diagnostic" if route == "atomic"
+                                   else "proxy_primary_cex_dex"),
                 "liquidity_usd": liquidity_usd, "grid": grid,
                 "optimal_size_usd": 0.0, "optimal_net_usd": None,
                 "optimal_impact_bps": None,
@@ -778,6 +803,8 @@ def optimal_size_usd(spread_bps, liquidity_usd, route, aave_fee_bps,
         rec = (f"best size ${best['size_usd']:,.0f} nets ${best['net_usd']} "
                f"(< ${min_profit_usd} paper min-profit) — do not fire")
     return {"asset": asset, "route": route, "spread_bps": spread_bps,
+            "decision_basis": ("proxy_diagnostic" if route == "atomic"
+                               else "proxy_primary_cex_dex"),
             "liquidity_usd": liquidity_usd, "grid": grid,
             "optimal_size_usd": best["size_usd"],
             "optimal_net_usd": best["net_usd"],
@@ -788,19 +815,18 @@ def optimal_size_usd(spread_bps, liquidity_usd, route, aave_fee_bps,
 # ---------------------------------------------------------------------------
 # Exact-impact sizing (M1-full integration, Dec 11, 2026 evening)
 #
-# DECISION IMPACT — READ THIS: exact-impact sizing is reported
-# ALONGSIDE the constant-product proxy sizing above. It does NOT
-# replace it, and it does NOT change any trading decision:
-# optimal_size_usd, fires_to_next_stage, the $2 paper gate, the
-# 8.3 bps stress case and the live-fee route are all computed
-# exactly as before. Why not replace the proxy outright? The exact
-# simulation covers ONE leg (the primary pool) in ONE direction;
-# the second leg's depth, the direction actually taken on each
-# route, and CEX inventory are still unmodelled, so silently
-# swapping the sizing basis would change decisions on partial
-# evidence. Exact impact is the better measurement of leg-1 price
-# impact; promoting it to the decision basis is a separate,
-# explicit gate decision for Taylor.
+# DECISION IMPACT — UPDATED Dec 12, 2026 (replay-first batch, per
+# Claude/Gemini/Grok/Copilot stopping-point reviews): the exact
+# TWO-LEG round trip (exact_two_leg_sizing below: leg1 exact output
+# feeds leg2 exact multi-tick SwapMath, both pools at one pinned
+# block, Aero fee live at that block) is now the PRIMARY atomic
+# decision basis, with exact impact + 2 bps labelled buffer
+# replacing the 10 bps floor on that route. The constant-product
+# proxy, the one-leg exact sizing here, and the old 10 bps floor
+# are diagnostics. CEX-DEX is labelling only (exact DEX math cannot
+# see CEX drift/inventory). Without same-block exact state the
+# atomic route cannot would_fire — disagreement alone is signal,
+# but unverified signal does not fire.
 # ---------------------------------------------------------------------------
 def exact_pool_for_asset(asset):
     """The primary (leg1) pool dict for an asset, from the watchlist
@@ -820,32 +846,74 @@ def exact_pool_for_asset(asset):
     return None, None
 
 
+def exact_pools_for_asset(asset):
+    """Both pinned pools for an asset: {"leg1": (pool, venue),
+    "leg2": (pool, venue)} matched by watchlist pair address against
+    quoter_parity pinned pools; a leg is (None, None) when its pool
+    is not pinned there (e.g. NVDAc/WETH Uniswap secondary — fee tier
+    known, 30 bps, but observation-only and not in the quoter set)."""
+    from quoter_parity import UNISWAP_POOLS, AERO_POOLS
+    cfg = next((a for a in spread_monitor.WATCHLIST
+                if a["asset"] == asset), None)
+    out = {"leg1": (None, None), "leg2": (None, None)}
+    if cfg is None:
+        return out
+    for leg, key in (("leg1", "dex"), ("leg2", "dex_secondary")):
+        addr = ((cfg.get(key) or {}).get("pair_address") or "").lower()
+        for venue, pools in (("uniswap", UNISWAP_POOLS),
+                             ("aero", AERO_POOLS)):
+            for pool in pools:
+                if pool["pool"].lower() == addr:
+                    out[leg] = (pool, venue)
+    return out
+
+
 def fetch_exact_pool_states(block):
-    """Fetch LivePoolState once per simulated asset's primary pool
-    at the run's pinned block. Returns {asset: {...}} with status
-    "chain" (state attached) or "error" (error labelled, state
-    None) — a failed fetch never fabricates a state and never
-    blocks the proxy sizing / decision path."""
+    """Fetch LivePoolState for BOTH legs' pools per simulated asset
+    at the run's pinned block (Dec 12, 2026: leg2 added for exact
+    two-leg; leg1 keys unchanged for backward compatibility).
+    Returns {asset: {...}} with leg1 status/state plus leg2_* keys
+    and two_leg_status "chain" only when both states are chain reads
+    at the same pinned block — that is the same-block verification
+    the atomic sanity route requires. A failed fetch is labelled,
+    never fabricated, and never blocks the proxy diagnostic."""
     import swap_math_multitick as sm
     out = {}
     for cfg in spread_monitor.WATCHLIST:
         if cfg.get("watch_only") or cfg.get("dex_dex_only"):
             continue
         asset = cfg["asset"]
-        pool, venue = exact_pool_for_asset(asset)
-        if pool is None:
-            out[asset] = {"status": "error", "pool": None, "venue": None,
-                          "state": None, "block": block,
-                          "error": "primary pool not in pinned quoter pools"}
-            continue
-        try:
-            state = sm.LivePoolState(pool["pool"], block)
-            out[asset] = {"status": "chain", "pool": pool, "venue": venue,
-                          "state": state, "block": block, "error": None}
-        except Exception as e:
-            out[asset] = {"status": "error", "pool": pool, "venue": venue,
-                          "state": None, "block": block,
-                          "error": f"{type(e).__name__}: {e}"}
+        legs = exact_pools_for_asset(asset)
+        entry = {"block": block}
+        for leg in ("leg1", "leg2"):
+            pool, venue = legs[leg]
+            prefix = "" if leg == "leg1" else "leg2_"
+            if pool is None:
+                entry[prefix + "status"] = "error"
+                entry[prefix + "pool"] = None
+                entry[prefix + "venue"] = None
+                entry[prefix + "state"] = None
+                entry[prefix + "error"] = (
+                    f"{leg} pool not in pinned quoter pools")
+                continue
+            try:
+                state = sm.LivePoolState(pool["pool"], block)
+                entry[prefix + "status"] = "chain"
+                entry[prefix + "pool"] = pool
+                entry[prefix + "venue"] = venue
+                entry[prefix + "state"] = state
+                entry[prefix + "error"] = None
+            except Exception as e:
+                entry[prefix + "status"] = "error"
+                entry[prefix + "pool"] = pool
+                entry[prefix + "venue"] = venue
+                entry[prefix + "state"] = None
+                entry[prefix + "error"] = f"{type(e).__name__}: {e}"
+        entry["two_leg_status"] = (
+            "chain" if entry.get("status") == "chain"
+            and entry.get("leg2_status") == "chain" else "error")
+        entry["same_block_verified"] = entry["two_leg_status"] == "chain"
+        out[asset] = entry
     return out
 
 
@@ -912,8 +980,13 @@ def exact_impact_sizing(spread_bps, liquidity_usd, route, aave_fee_bps,
     DEX dearer sells the asset for USDC. Same caps as the proxy
     (size <= 1% liquidity, impact <= 1/3 gross spread) plus:
     a partial fill never passes — its remainder is reported.
-    Effective slippage = max(flat 10 bps floor, exact impact),
-    same convention as the proxy, so nets are comparable."""
+    Effective slippage: atomic exact route = exact impact +
+    2 bps labelled buffer (Dec 12, 2026; the old max(10 bps floor,
+    impact) is kept per-row as old_floor diagnostic). CEX-DEX keeps
+    max(10 bps floor, impact) — labelling only, the floor there
+    stands in for CEX drift/inventory risk exact DEX math cannot
+    see. One-leg exact is diagnostic; atomic primary is the exact
+    two-leg round trip (exact_two_leg_sizing)."""
     import swap_math_multitick as sm
     base = {
         "asset": asset, "route": route, "spread_bps": spread_bps,
@@ -922,17 +995,17 @@ def exact_impact_sizing(spread_bps, liquidity_usd, route, aave_fee_bps,
         "pool_address": pool["pool"] if pool else None,
         "venue": venue, "block": block,
         "state_status": state_status, "state_error": state_error,
-        "decision_impact": ("reported alongside proxy sizing; does NOT "
-                            "change optimal_size_usd, fires_to_next_stage, "
-                            "the $2 paper gate, the 8.3 bps stress case, "
-                            "or the live-fee route"),
+        "decision_impact": ("one-leg exact diagnostic; atomic primary "
+                            "is exact two-leg (exact_two_leg_sizing), "
+                            "proxy + old 10 bps floor are diagnostics; "
+                            "CEX-DEX labelling only"),
     }
     if state is None or pool is None:
         return {**base, "grid": [], "exact_optimal_size_usd": 0.0,
                 "exact_optimal_net_usd": None,
                 "exact_optimal_impact_bps": None,
                 "recommendation": ("EXACT-IMPACT UNAVAILABLE — no pool "
-                                   "state; proxy sizing/decision unchanged"),
+                                   "state; atomic cannot fire, proxy diagnostic only"),
                 "size_cap_reason": state_error or "no pool state fetched"}
     asset_token = next((t for t in (pool["token0"], pool["token1"])
                         if t != "USDC"), None)
@@ -979,8 +1052,17 @@ def exact_impact_sizing(spread_bps, liquidity_usd, route, aave_fee_bps,
                 f"partial fill: {sim['amount_remaining']} raw units "
                 f"(~${_raw_to_usd(token_in, sim['amount_remaining'], asset_price_usd, eth_price_usd):,.2f}) "
                 "unfilled at pool price limit / exhausted liquidity")
-        eff_slippage = (max(DEFAULT_SLIPPAGE_BPS, impact)
-                        if impact is not None else DEFAULT_SLIPPAGE_BPS)
+        if route == "atomic":
+            eff_slippage = ((impact + EXACT_TWO_LEG_BUFFER_BPS)
+                            if impact is not None
+                            else DEFAULT_SLIPPAGE_BPS)
+        else:
+            eff_slippage = (max(DEFAULT_SLIPPAGE_BPS, impact)
+                            if impact is not None
+                            else DEFAULT_SLIPPAGE_BPS)
+        old_floor_slippage = (max(DEFAULT_SLIPPAGE_BPS, impact)
+                              if impact is not None
+                              else DEFAULT_SLIPPAGE_BPS)
         net_sim = simulate(spread_abs, size, aave_fee_bps, gas_price_gwei,
                            eth_price_usd, asset=asset,
                            min_profit_usd=min_profit_usd, route=route,
@@ -990,6 +1072,13 @@ def exact_impact_sizing(spread_bps, liquidity_usd, route, aave_fee_bps,
                "exact_impact_bps": impact,
                "proxy_impact_bps": estimate_impact_bps(size, liquidity_usd),
                "effective_slippage_bps": eff_slippage,
+               "slippage_basis": ("exact_impact_plus_2bps_buffer"
+                                  if route == "atomic" else
+                                  "old_10bps_floor_cex_dex_labelling_only"),
+               "old_floor_slippage_bps": old_floor_slippage,
+               "old_floor_net_usd": round(
+                   net_sim["net_usd"]
+                   - size * (old_floor_slippage - eff_slippage) / 10000.0, 4),
                "net_usd": net_sim["net_usd"], "net_bps": net_sim["net_bps"],
                "breakeven_spread_bps": net_sim["breakeven_spread_bps"],
                "partial_fill": sim["partial_fill"],
@@ -1011,23 +1100,445 @@ def exact_impact_sizing(spread_bps, liquidity_usd, route, aave_fee_bps,
                 "exact_optimal_impact_bps": None,
                 "recommendation": ("EXACT-IMPACT SKIP — no size passes "
                                    "depth/exact-impact/partial-fill caps "
-                                   "(proxy decision unchanged)"),
+                                   "(proxy diagnostic only)"),
                 "size_cap_reason": "; ".join(all_reasons) or "no passing size"}
     if best["net_usd"] >= min_profit_usd:
         rec = (f"EXACT-IMPACT size candidate ${best['size_usd']:,.0f} "
                f"(net ${best['net_usd']}, exact impact "
                f"{best['exact_impact_bps']} bps; reported alongside, "
-               "proxy decision unchanged)")
+               "proxy diagnostic only)")
     else:
         rec = (f"EXACT-IMPACT best size ${best['size_usd']:,.0f} nets "
                f"${best['net_usd']} (< ${min_profit_usd} paper min-profit) "
-               "— do not fire (proxy decision unchanged)")
+               "— do not fire (proxy diagnostic only)")
     return {**base, "grid": grid,
             "exact_optimal_size_usd": best["size_usd"],
             "exact_optimal_net_usd": best["net_usd"],
             "exact_optimal_impact_bps": best["exact_impact_bps"],
             "exact_optimal_partial_fill": best["partial_fill"],
             "recommendation": rec, "size_cap_reason": ""}
+
+
+# ---------------------------------------------------------------------------
+# Route sanity + venue fees + exact two-leg (Dec 12, 2026)
+# ---------------------------------------------------------------------------
+def route_sanity(asset_report, exact_entry=None, leg1_fee_bps=None,
+                 leg2_fee_bps=None):
+    """Route-specific sanity verdicts for one asset report.
+
+    CEX-DEX: legacy gate unchanged (>15 bps needs an agreeing second
+    DEX; thin/stale/CEX-dispersion protections kept). Atomic:
+    cross-venue disagreement is signal, never rejected for
+    disagreement alone; >15 bps requires same-block verification —
+    both pools' exact state chain-read at one pinned block
+    (exact_entry from fetch_exact_pool_states) — before would_fire.
+    Thin-pool protection kept on atomic too. Works on v1 asset
+    reports (no sanity_by_route) by recomputing from raw fields.
+    Returns {"atomic": {...}, "cex-dex": {...}} each with status,
+    reason, same_block_verified, requires_same_block_verification,
+    fee_band, excess_gap_bps, eligible_to_fire (status not rejected
+    and no pending verification). Observation-only assets get
+    status "observation_only" on both routes.
+    """
+    if asset_report.get("watch_only") or asset_report.get("dex_dex_only"):
+        band = spread_monitor.fee_band(
+            asset_report.get("dex_dex_spread_bps"),
+            leg1_fee_bps if leg1_fee_bps is not None
+            else asset_report.get("dex_fee_bps"),
+            leg2_fee_bps if leg2_fee_bps is not None
+            else asset_report.get("dex_secondary_fee_bps"),
+            "primary venue fee", "second venue fee")
+        obs = {"status": "observation_only",
+               "reason": "observation only — never simulated, never fires",
+               "same_block_verified": False,
+               "requires_same_block_verification": False,
+               "fee_band": band,
+               "excess_gap_bps": band["excess_gap_bps"],
+               "eligible_to_fire": False}
+        return {"atomic": dict(obs), "cex-dex": dict(obs)}
+    entry = exact_entry or {}
+    verified = bool(entry.get("same_block_verified")
+                    or entry.get("two_leg_status") == "chain")
+    dex_price = asset_report.get("dex_price_usd")
+    dex_price_2 = asset_report.get("dex_secondary_price_usd")
+    if dex_price_2 is None:
+        dex_price_2 = asset_report.get("dex_price_2_usd")
+    common = dict(
+        cex_median=asset_report.get("cex_median_usd"),
+        cex_dispersion_bps=asset_report.get("cex_max_min_spread_bps"),
+        fetch_span_s=asset_report.get("fetch_span_s"),
+        liquidity_usd=asset_report.get("dex_liquidity_usd"))
+    a_status, a_reason, a_det = spread_monitor.validate_spread_route(
+        "atomic", dex_price, dex_price_2,
+        secondary_liquidity_usd=asset_report.get(
+            "dex_secondary_liquidity_usd"),
+        same_block_verified=verified,
+        dex_dex_gap_bps=asset_report.get("dex_dex_spread_bps"),
+        fee_a_bps=(leg1_fee_bps if leg1_fee_bps is not None
+                   else asset_report.get("dex_fee_bps")),
+        fee_b_bps=(leg2_fee_bps if leg2_fee_bps is not None
+                   else asset_report.get("dex_secondary_fee_bps")),
+        **common)
+    c_status, c_reason, c_det = spread_monitor.validate_spread_route(
+        "cex-dex", dex_price, dex_price_2,
+        fee_a_bps=(leg1_fee_bps if leg1_fee_bps is not None
+                   else asset_report.get("dex_fee_bps")),
+        fee_b_bps=DEFAULT_CEX_TAKER_FEE_BPS, **common)
+    # Missing DEX-vs-CEX spread: CEX-DEX has nothing to validate.
+    if asset_report.get("dex_vs_cex_spread_bps") is None \
+            and c_status != "rejected":
+        c_status, c_reason = "rejected", "missing DEX or CEX price"
+    out = {}
+    for route, status, reason, det in (
+            ("atomic", a_status, a_reason, a_det),
+            ("cex-dex", c_status, c_reason, c_det)):
+        out[route] = {
+            "status": status, "reason": reason,
+            "same_block_verified": bool(det.get("same_block_verified")),
+            "requires_same_block_verification": bool(
+                det.get("requires_same_block_verification")),
+            "fee_band": det.get("fee_band"),
+            "excess_gap_bps": (det.get("fee_band") or {}).get(
+                "excess_gap_bps"),
+            "eligible_to_fire": (
+                status != "rejected"
+                and not det.get("requires_same_block_verification")),
+        }
+    return out
+
+
+def venue_fees(asset_report, live_aero=None):
+    """Both venues' fees for any asset incl. observation-only
+    (NVDAc/BTCETH), on stress and live bases, with sources.
+
+    Stress: recorded fixed tier, else Aero volatile 8.3 bps modelled.
+    Live: Aero leg at its live fee() read when present, else None
+    labelled unknown (never dressed as a chain read); fixed tiers
+    as recorded. Returns {"stress": {...}, "live": {...}} with
+    leg1/leg2 bps + sources + dex_dex fee band / excess per basis.
+    These are venue fees for observation/logging; for tradable
+    assets the simulated leg fees remain resolve_leg_fees[_live]."""
+    cfg = next((a for a in spread_monitor.WATCHLIST
+                if a["asset"] == asset_report.get("asset")), None)
+    fees = (live_aero or {}).get("fees", {})
+    out = {}
+    for basis in ("stress", "live"):
+        legs = {}
+        for leg, spec_key, fee_key in (
+                ("leg1", "dex", "dex_fee_bps"),
+                ("leg2", "dex_secondary", "dex_secondary_fee_bps")):
+            spec = (cfg or {}).get(spec_key) or {}
+            dex_id = (spec.get("dex_id")
+                      or asset_report.get(
+                          "dex_id" if leg == "leg1"
+                          else "dex_secondary_dex_id") or "")
+            recorded = asset_report.get(fee_key)
+            addr = (spec.get("pair_address") or "").lower()
+            entry = fees.get(addr) if addr else None
+            if basis == "live" and dex_id.lower() == "aero":
+                if entry is not None and entry.get("status") == "chain":
+                    fee = entry["fee_bps"]
+                    src = (f"{leg} Aero fee LIVE: {entry['fee_pips']} "
+                           f"pips = {fee} bps at block {entry['block']}")
+                elif entry is not None:
+                    fee = None
+                    src = (f"{leg} Aero live fee() read FAILED at block "
+                           f"{entry.get('block')} — fee unknown on live "
+                           "basis, not assumed")
+                else:
+                    fee = None
+                    src = (f"{leg} Aero dynamic fee — no live read; "
+                           "unknown on live basis, not assumed")
+            elif recorded is not None:
+                fee = float(recorded)
+                src = f"{leg} fixed tier recorded ({dex_id or 'venue'})"
+            elif dex_id.lower() == "aero":
+                fee = float(spread_monitor.AERO_FEE_VOLATILE_BPS)
+                src = (f"{leg} Aero dynamic fee unknown live — volatile "
+                       f"case {fee} bps modelled (REPORTED, stress)")
+            else:
+                fee = None
+                src = f"{leg} fee unknown — not assumed"
+            legs[leg] = (fee, src)
+        band = spread_monitor.fee_band(
+            asset_report.get("dex_dex_spread_bps"),
+            legs["leg1"][0], legs["leg2"][0],
+            "primary venue fee", "second venue fee")
+        out[basis] = {
+            "leg1_bps": legs["leg1"][0], "leg1_source": legs["leg1"][1],
+            "leg2_bps": legs["leg2"][0], "leg2_source": legs["leg2"][1],
+            "dex_dex_fee_band": band,
+            "dex_dex_excess_gap_bps": band["excess_gap_bps"],
+        }
+    return out
+
+
+def _pool_asset_price_usd(state, pool):
+    """Spot asset price in USDC from pool slot0 sqrtPriceX96.
+    Pool must be asset/USDC. Returns (asset_token, price_usd)."""
+    from fractions import Fraction
+    tokens = (pool["token0"], pool["token1"])
+    if "USDC" not in tokens:
+        raise ValueError(f"pool {pool['name']} is not a USDC pair")
+    asset_token = tokens[1] if tokens[0] == "USDC" else tokens[0]
+    raw = Fraction(state.sqrt_price_x96, 2 ** 96) ** 2  # token1/token0 raw
+    dec0 = TOKEN_DECIMALS[tokens[0]]
+    dec1 = TOKEN_DECIMALS[tokens[1]]
+    # Whole-token price of token1 in token0, then orient to USDC/asset.
+    price_t1_in_t0 = raw * Fraction(10 ** dec0, 10 ** dec1)
+    if tokens[0] == "USDC":  # asset is token1; USDC per asset = 1/price
+        return asset_token, float(1 / price_t1_in_t0)
+    return asset_token, float(price_t1_in_t0)  # USDC (token1) per asset (token0)
+
+
+def _state_with_fee(state, fee_pips):
+    """Shallow copy of a pool state with a modelled fee (stress
+    basis Aero leg at 830 pips). Bitmap/tick caches are shared via
+    the copy's references for LivePoolState; synthetic states copy
+    their tick dict reference (read-only in simulation)."""
+    import copy
+    clone = copy.copy(state)
+    clone.fee_pips = int(fee_pips)
+    return clone
+
+
+def exact_two_leg_round_trip(state_a, pool_a, state_b, pool_b, size_usd,
+                             aave_fee_bps, gas_price_gwei, eth_price_usd,
+                             direction="a_to_b",
+                             buffer_bps=EXACT_TWO_LEG_BUFFER_BPS,
+                             gas_units=DEFAULT_GAS_UNITS):
+    """Sequential exact round trip, one direction, pinned-block state.
+
+    a_to_b: USDC -> asset on pool A (leg1 exact output), that exact
+    asset amount -> USDC on pool B (leg2 exact multi-tick SwapMath).
+    Pool fees are inside SwapMath (state.fee_pips; Aero = live
+    dynamic fee at the pinned block unless a stress copy overrides
+    it) and are NOT subtracted again. Net = final USDC (+ unspent
+    leg1 remainder if partial) - size - Aave premium - gas - buffer
+    (buffer_bps of size, labelled). Old-floor diagnostic net swaps
+    the buffer for max(10 bps, exact impact). Partial fills are
+    reported and never pass. Pure given states; no network."""
+    import swap_math_multitick as sm
+    if direction not in ("a_to_b", "b_to_a"):
+        raise ValueError(f"unknown direction {direction!r}")
+    first = (state_a, pool_a, "leg1") if direction == "a_to_b" \
+        else (state_b, pool_b, "leg2")
+    second = (state_b, pool_b, "leg2") if direction == "a_to_b" \
+        else (state_a, pool_a, "leg1")
+    asset_token, price_a = _pool_asset_price_usd(state_a, pool_a)
+    _, price_b = _pool_asset_price_usd(state_b, pool_b)
+    gap_bps = round((price_b - price_a) / price_a * 10000.0, 4) \
+        if price_a else None
+    band = spread_monitor.fee_band(
+        gap_bps, state_a.fee_pips / 100.0, state_b.fee_pips / 100.0,
+        "leg1 (primary venue) fee at pinned block",
+        "leg2 (second venue) fee at pinned block")
+    amount_in_raw = int(size_usd * 10 ** 6)  # USDC 6 dec
+    legs = []
+    current_raw = amount_in_raw
+    current_token = "USDC"
+    unspent_usdc_raw = 0
+    for state, pool, leg_name in (first, second):
+        token_out = asset_token if current_token == "USDC" else "USDC"
+        zero_for_one = current_token == pool["token0"]
+        sim = sm.simulate_exact_input(state, current_raw, zero_for_one)
+        impact = exact_impact_bps(state, sim)
+        legs.append({
+            "leg": leg_name, "pool": pool["name"],
+            "pool_address": pool["pool"],
+            "token_in": current_token, "token_out": token_out,
+            "zero_for_one": zero_for_one,
+            "fee_pips": state.fee_pips,
+            "fee_bps": state.fee_pips / 100.0,
+            "amount_in_raw": current_raw,
+            "amount_out_raw": sim["amount_out"],
+            "amount_remaining_raw": sim["amount_remaining"],
+            "partial_fill": sim["partial_fill"],
+            "exact_impact_bps": impact,
+            "fee_total_raw": sim["fee_total"],
+            "tick_before": state.tick, "tick_after": sim["tick_after"],
+            "initialized_ticks_crossed": len(
+                sim["initialized_ticks_crossed"]),
+            "steps": sim["steps"],
+        })
+        if current_token == "USDC":
+            unspent_usdc_raw = sim["amount_remaining"]
+        current_raw = sim["amount_out"]
+        current_token = token_out
+    final_usdc = (current_raw + unspent_usdc_raw) / 10 ** 6
+    impacts = [l["exact_impact_bps"] for l in legs]
+    exact_impact = (round(sum(impacts), 4)
+                    if all(i is not None for i in impacts) else None)
+    aave_usd = size_usd * aave_fee_bps / 10000.0
+    gas_usd = gas_units * gas_price_gwei * 1e-9 * eth_price_usd
+    buffer_usd = size_usd * buffer_bps / 10000.0
+    net_usd = final_usdc - size_usd - aave_usd - gas_usd \
+        - buffer_usd
+    old_floor_bps = (max(DEFAULT_SLIPPAGE_BPS, exact_impact)
+                     if exact_impact is not None else DEFAULT_SLIPPAGE_BPS)
+    old_floor_net = final_usdc - size_usd - aave_usd - gas_usd \
+        - size_usd * old_floor_bps / 10000.0
+    partial = any(l["partial_fill"] for l in legs)
+    return {
+        "direction": direction,
+        "size_usd": size_usd,
+        "asset_token": asset_token,
+        "price_leg1_usd": round(price_a, 6),
+        "price_leg2_usd": round(price_b, 6),
+        "same_block_gap_bps": gap_bps,
+        "fee_band": band,
+        "excess_gap_bps": band["excess_gap_bps"],
+        "legs": legs,
+        "final_usdc": round(final_usdc, 6),
+        "gross_usd": round(final_usdc - size_usd, 4),
+        "aave_fee_bps": aave_fee_bps, "aave_fee_usd": round(aave_usd, 4),
+        "gas_usd": round(gas_usd, 4),
+        "exact_impact_bps": exact_impact,
+        "buffer_bps": buffer_bps, "buffer_usd": round(buffer_usd, 4),
+        "slippage_basis": "exact_two_leg_impact_plus_2bps_buffer",
+        "net_usd": round(net_usd, 4),
+        "net_bps": round(net_usd / size_usd * 10000.0, 2) if size_usd else 0.0,
+        "old_floor_slippage_bps": old_floor_bps,
+        "old_floor_net_usd": round(old_floor_net, 4),
+        "partial_fill": partial,
+        "breakeven_gap_bps": round(
+            state_a.fee_pips / 100.0 + state_b.fee_pips / 100.0
+            + aave_fee_bps + (exact_impact or 0.0) + buffer_bps
+            + (gas_usd / size_usd * 10000.0 if size_usd else 0.0), 2),
+    }
+
+
+def exact_two_leg_sizing(asset, liquidity_a_usd, liquidity_b_usd,
+                         aave_fee_bps, gas_price_gwei, eth_price_usd,
+                         exact_entry=None, fee_basis="live",
+                         min_profit_usd=DEFAULT_MIN_PROFIT_USD):
+    """Grid-search size on the exact two-leg round trip (both
+    directions per size; best direction kept). PRIMARY atomic
+    decision basis when both pool states are chain reads at one
+    pinned block; otherwise unavailable and atomic cannot fire.
+    Caps kept: size <= 1% of shallower venue liquidity (unknown
+    liquidity fails the cap, labelled), exact impact <= 1/3 of
+    |same-block gap| when a gap exists, partial fill never passes.
+    Stress basis models the Aero leg at 8.3 bps (830 pips) on a
+    state copy — labelled modelled, not a chain fee read."""
+    entry = exact_entry or {}
+    base = {"asset": asset, "route": "atomic", "fee_basis": fee_basis,
+            "decision_basis": "exact_two_leg_primary",
+            "block": entry.get("block"),
+            "buffer_bps": EXACT_TWO_LEG_BUFFER_BPS,
+            "pool_leg1": (entry.get("pool") or {}).get("name"),
+            "pool_leg2": (entry.get("leg2_pool") or {}).get("name"),
+            "venue_leg1": entry.get("venue"),
+            "venue_leg2": entry.get("leg2_venue"),
+            "state_status": entry.get("two_leg_status", "unavailable"),
+            "same_block_verified": bool(entry.get("same_block_verified"))}
+    state_a, state_b = entry.get("state"), entry.get("leg2_state")
+    pool_a, pool_b = entry.get("pool"), entry.get("leg2_pool")
+    if state_a is None or state_b is None or pool_a is None \
+            or pool_b is None:
+        err = entry.get("error") or entry.get("leg2_error") \
+            or "exact two-leg state unavailable"
+        return {**base, "grid": [], "exact_optimal_size_usd": 0.0,
+                "exact_optimal_net_usd": None,
+                "exact_optimal_impact_bps": None,
+                "primary_net_usd": None, "primary_size_usd": 0.0,
+                "recommendation": ("EXACT TWO-LEG UNAVAILABLE — "
+                                   f"{err}; atomic cannot would_fire "
+                                   "without same-block exact state "
+                                   "(proxy is diagnostic only)"),
+                "size_cap_reason": str(err)}
+    # Stress basis: Aero leg(s) at volatile 8.3 bps modelled.
+    fee_note = "pool fees at pinned block (Aero live dynamic fee)"
+    if fee_basis == "stress":
+        stress_pips = int(round(
+            spread_monitor.AERO_FEE_VOLATILE_BPS * 100))
+        if entry.get("venue") == "aero":
+            state_a = _state_with_fee(state_a, stress_pips)
+        if entry.get("leg2_venue") == "aero":
+            state_b = _state_with_fee(state_b, stress_pips)
+        fee_note = ("Aero leg modelled at volatile 8.3 bps stress "
+                    "(830 pips, REPORTED) on pinned-block state; "
+                    "not a chain fee read")
+    base["fee_note"] = fee_note
+    base["fee_leg1_bps"] = state_a.fee_pips / 100.0
+    base["fee_leg2_bps"] = state_b.fee_pips / 100.0
+    liqs = [x for x in (liquidity_a_usd, liquidity_b_usd) if x is not None]
+    shallower = min(liqs) if liqs else None
+    grid, best = [], None
+    for size in SIZING_GRID_USD:
+        trips = [exact_two_leg_round_trip(
+            state_a, pool_a, state_b, pool_b, size, aave_fee_bps,
+            gas_price_gwei, eth_price_usd, direction=d)
+            for d in ("a_to_b", "b_to_a")]
+        trip = max(trips, key=lambda t: t["net_usd"])
+        reasons = []
+        if shallower is None:
+            reasons.append("venue liquidity unknown, cannot verify "
+                           "1% depth cap")
+        elif size > MAX_DEPTH_FRACTION * shallower:
+            reasons.append(f"size ${size:,.0f} > 1% of shallower "
+                           f"venue liquidity ${shallower:,.0f}")
+        gap = trip["same_block_gap_bps"]
+        if trip["exact_impact_bps"] is None:
+            reasons.append("exact impact unmeasurable (no filled output)")
+        elif gap is not None and abs(gap) > 0 and \
+                trip["exact_impact_bps"] > \
+                MAX_IMPACT_FRACTION_OF_SPREAD * abs(gap):
+            reasons.append(
+                f"exact impact {trip['exact_impact_bps']} bps > 1/3 "
+                f"of same-block gap {gap} bps")
+        if trip["partial_fill"]:
+            reasons.append("partial fill on a leg — remainder reported "
+                           "in legs; never passes")
+        row = {"size_usd": size, "direction": trip["direction"],
+               "same_block_gap_bps": gap,
+               "excess_gap_bps": trip["excess_gap_bps"],
+               "exact_impact_bps": trip["exact_impact_bps"],
+               "buffer_bps": trip["buffer_bps"],
+               "net_usd": trip["net_usd"], "net_bps": trip["net_bps"],
+               "old_floor_net_usd": trip["old_floor_net_usd"],
+               "old_floor_slippage_bps": trip["old_floor_slippage_bps"],
+               "final_usdc": trip["final_usdc"],
+               "partial_fill": trip["partial_fill"],
+               "legs": trip["legs"],
+               "both_directions_net_usd": {
+                   t["direction"]: t["net_usd"] for t in trips},
+               "passes_caps": not reasons, "cap_reasons": reasons}
+        grid.append(row)
+        if not reasons and (best is None
+                            or row["net_usd"] > best["net_usd"]):
+            best = row
+    # Headline gap/excess from the largest grid row's trip shape.
+    head = grid[-1] if grid else {}
+    base.update({"same_block_gap_bps": head.get("same_block_gap_bps"),
+                 "excess_gap_bps": head.get("excess_gap_bps"),
+                 "grid": grid})
+    if best is None:
+        all_reasons = sorted({r for g in grid for r in g["cap_reasons"]})
+        return {**base, "exact_optimal_size_usd": 0.0,
+                "exact_optimal_net_usd": None,
+                "exact_optimal_impact_bps": None,
+                "primary_net_usd": None, "primary_size_usd": 0.0,
+                "recommendation": ("EXACT TWO-LEG SKIP — no size "
+                                   "passes depth/impact/partial-fill "
+                                   "caps; atomic does not fire"),
+                "size_cap_reason": "; ".join(all_reasons)}
+    rec = (f"EXACT TWO-LEG primary size ${best['size_usd']:,.0f} "
+           f"({best['direction']}) nets ${best['net_usd']} "
+           f"(impact {best['exact_impact_bps']} bps + "
+           f"{EXACT_TWO_LEG_BUFFER_BPS} bps buffer; old-floor "
+           f"diagnostic ${best['old_floor_net_usd']})"
+           + (" — meets paper gate" if best["net_usd"] >= min_profit_usd
+              else f" — below ${min_profit_usd} paper gate, do not fire"))
+    return {**base, "exact_optimal_size_usd": best["size_usd"],
+            "exact_optimal_net_usd": best["net_usd"],
+            "exact_optimal_impact_bps": best["exact_impact_bps"],
+            "exact_optimal_direction": best["direction"],
+            "primary_net_usd": best["net_usd"],
+            "primary_size_usd": best["size_usd"],
+            "old_floor_net_usd": best["old_floor_net_usd"],
+            "recommendation": rec, "size_cap_reason": ""}
+
 
 
 def append_ledger(entry):
@@ -1112,6 +1623,13 @@ def paper_run(size_usd=DEFAULT_SIZE_USD, threshold_bps=DEFAULT_THRESHOLD_BPS,
                 "dex_dex_spread_bps": r.get("dex_dex_spread_bps"),
                 "dex_liquidity_usd": r["dex_liquidity_usd"],
                 "dex_secondary_liquidity_usd": r.get("dex_secondary_liquidity_usd"),
+                # Both venues' fees + band-adjusted excess, stress
+                # and live bases (NVDAc: Aero dynamic + Uniswap
+                # 0.3% = 30 bps fixed tier, verified Dec 12, 2026).
+                "venue_fees": venue_fees(r, live_aero),
+                "dex_fee_bps": r.get("dex_fee_bps"),
+                "dex_secondary_fee_bps": r.get("dex_secondary_fee_bps"),
+                "sanity_by_route": route_sanity(r),
                 "reason": r.get("verdict_note", ""),
                 "run_id": f"paper-{stamp}",
                 "generated_at_utc": now.isoformat(),
@@ -1121,12 +1639,22 @@ def paper_run(size_usd=DEFAULT_SIZE_USD, threshold_bps=DEFAULT_THRESHOLD_BPS,
         spread = r["dex_vs_cex_spread_bps"]
         if spread is None:
             continue
-        # Sanity check, Dec 11, 2026: a rejected spread is recorded,
-        # but never simulated and never fires to the next stage.
-        if r.get("sanity_status") == "rejected":
+        # Route-specific sanity (Dec 12, 2026): CEX-DEX keeps the
+        # legacy >15 bps rejection; atomic disagreement is signal
+        # flagged for same-block verification, not rejected. An
+        # asset is skipped only when NO route is eligible (both
+        # rejected, or atomic pending verification with CEX-DEX
+        # rejected); the rejection is recorded per route either way
+        # in each sim / the rejected list. Exact states were fetched
+        # at the pinned block above, so verified atomic can proceed
+        # even when CEX-DEX is rejected.
+        _exact_entry0 = exact_states.get(r["asset"]) or {}
+        _routes0 = route_sanity(r, exact_entry=_exact_entry0)
+        if not any(v["eligible_to_fire"] for v in _routes0.values()):
             rej = {
                 "asset": r["asset"],
                 "observed_spread_bps": spread,
+                "dex_dex_spread_bps": r.get("dex_dex_spread_bps"),
                 "dex_price_usd": r["dex_price_usd"],
                 "dex_price_2_usd": r.get("dex_price_2_usd"),
                 "cex_median_usd": r["cex_median_usd"],
@@ -1134,6 +1662,8 @@ def paper_run(size_usd=DEFAULT_SIZE_USD, threshold_bps=DEFAULT_THRESHOLD_BPS,
                 "cex_max_min_spread_bps": r["cex_max_min_spread_bps"],
                 "fetch_span_s": r.get("fetch_span_s"),
                 "reason": r.get("sanity_reason"),
+                "sanity_by_route": _routes0,
+                "venue_fees": venue_fees(r, live_aero),
                 "run_id": f"paper-{stamp}",
                 "generated_at_utc": now.isoformat(),
                 "fires_to_next_stage": False,
@@ -1141,10 +1671,18 @@ def paper_run(size_usd=DEFAULT_SIZE_USD, threshold_bps=DEFAULT_THRESHOLD_BPS,
             }
             rejected.append(rej)
             append_ledger({
+                "schema_version": SCHEMA_VERSION,
                 "timestamp_utc": now.isoformat(),
                 "run_id": f"paper-{stamp}",
                 "pair": f"{r['asset']}/USD",
                 "spread_bps": spread,
+                "dex_dex_spread_bps": r.get("dex_dex_spread_bps"),
+                "excess_gap_bps": _routes0["atomic"]["excess_gap_bps"],
+                "sanity_by_route": {k: {"status": v["status"],
+                                        "reason": v["reason"],
+                                        "eligible_to_fire":
+                                            v["eligible_to_fire"]}
+                                    for k, v in _routes0.items()},
                 "size_usd": size_usd,
                 "aave_fee_bps": fee_bps,
                 "aave_fee_source": fee_source,
@@ -1287,10 +1825,11 @@ def paper_run(size_usd=DEFAULT_SIZE_USD, threshold_bps=DEFAULT_THRESHOLD_BPS,
                         "exact_optimal_net_usd": None,
                         "exact_optimal_impact_bps": None,
                         "recommendation": ("EXACT-IMPACT UNAVAILABLE — "
-                                           f"{type(e).__name__}: {e}; proxy "
-                                           "sizing/decision unchanged"),
-                        "decision_impact": ("reported alongside proxy "
-                                            "sizing; changes no decision"),
+                                           f"{type(e).__name__}: {e}; "
+                                           "diagnostic only"),
+                        "decision_impact": ("one-leg exact diagnostic; "
+                                            "atomic primary is exact "
+                                            "two-leg"),
                     }
                 sim["exact_impact_sizing"] = exact_sizing
                 sim["exact_optimal_size_usd"] = \
@@ -1299,8 +1838,61 @@ def paper_run(size_usd=DEFAULT_SIZE_USD, threshold_bps=DEFAULT_THRESHOLD_BPS,
                     exact_sizing["exact_optimal_net_usd"]
                 sim["exact_optimal_impact_bps"] = \
                     exact_sizing["exact_optimal_impact_bps"]
+                # Route sanity + exact two-leg primary (Dec 12, 2026).
+                _routes = route_sanity(
+                    r, exact_entry=_exact_entry,
+                    leg1_fee_bps=f_leg1, leg2_fee_bps=f_leg2)
+                sim["sanity_by_route"] = _routes
+                sim["route_sanity"] = _routes[route_name]
+                sim["venue_fees"] = venue_fees(r, live_aero)
+                sim["proxy_net_usd"] = sim["net_usd"]
+                if route_name == "atomic":
+                    try:
+                        two_leg = exact_two_leg_sizing(
+                            r["asset"], r["dex_liquidity_usd"],
+                            r.get("dex_secondary_liquidity_usd"),
+                            fee_bps, gas_gwei, eth_price,
+                            exact_entry=_exact_entry,
+                            fee_basis=fee_basis,
+                            min_profit_usd=min_profit_usd)
+                    except Exception as e:
+                        two_leg = {
+                            "decision_basis": "exact_two_leg_primary",
+                            "state_status": "error",
+                            "primary_net_usd": None,
+                            "primary_size_usd": 0.0,
+                            "recommendation": (
+                                "EXACT TWO-LEG UNAVAILABLE — "
+                                f"{type(e).__name__}: {e}; atomic "
+                                "cannot would_fire"),
+                        }
+                    sim["exact_two_leg"] = two_leg
+                    sim["primary_net_usd"] = two_leg.get("primary_net_usd")
+                    sim["primary_size_usd"] = two_leg.get("primary_size_usd")
+                    sim["decision_basis"] = "exact_two_leg_primary"
+                    # Primary gate: exact two-leg net at optimal size
+                    # AND atomic route eligible (same-block verified
+                    # when disagreement >15 bps, thin/stale kept).
+                    sim["fires_to_next_stage"] = bool(
+                        sim["primary_net_usd"] is not None
+                        and sim["primary_net_usd"] >= min_profit_usd
+                        and _routes["atomic"]["eligible_to_fire"])
+                    sim["meets_live_min_profit"] = bool(
+                        sim["primary_net_usd"] is not None
+                        and sim["primary_net_usd"] >= LIVE_MIN_PROFIT_USD
+                        and _routes["atomic"]["eligible_to_fire"])
+                else:
+                    sim["exact_two_leg"] = None
+                    sim["primary_net_usd"] = sim["net_usd"]
+                    sim["primary_size_usd"] = size_usd
+                    sim["decision_basis"] = (
+                        "proxy_primary_cex_dex_exact_labelling_only")
+                    if not _routes["cex-dex"]["eligible_to_fire"]:
+                        sim["fires_to_next_stage"] = False
+                        sim["meets_live_min_profit"] = False
                 f_target.append(sim)
                 append_ledger({
+                    "schema_version": SCHEMA_VERSION,
                     "timestamp_utc": now.isoformat(),
                     "run_id": f"paper-{stamp}",
                     "pair": f"{r['asset']}/USD",
@@ -1328,6 +1920,30 @@ def paper_run(size_usd=DEFAULT_SIZE_USD, threshold_bps=DEFAULT_THRESHOLD_BPS,
                         sim["exact_optimal_impact_bps"],
                     "exact_state_status":
                         sim["exact_impact_sizing"].get("state_status"),
+                    "excess_gap_bps": sim.get("excess_gap_bps"),
+                    "dex_dex_spread_bps": r.get("dex_dex_spread_bps"),
+                    "route_sanity_status":
+                        sim["route_sanity"]["status"],
+                    "route_eligible_to_fire":
+                        sim["route_sanity"]["eligible_to_fire"],
+                    "same_block_verified":
+                        sim["route_sanity"]["same_block_verified"],
+                    "decision_basis": sim["decision_basis"],
+                    "primary_net_usd": sim["primary_net_usd"],
+                    "primary_size_usd": sim["primary_size_usd"],
+                    "proxy_net_usd": sim["proxy_net_usd"],
+                    "exact_two_leg_net_usd": (
+                        (sim.get("exact_two_leg") or {}).get(
+                            "primary_net_usd")),
+                    "exact_two_leg_impact_bps": (
+                        (sim.get("exact_two_leg") or {}).get(
+                            "exact_optimal_impact_bps")),
+                    "exact_two_leg_buffer_bps": (
+                        EXACT_TWO_LEG_BUFFER_BPS
+                        if route_name == "atomic" else None),
+                    "old_floor_net_usd": (
+                        (sim.get("exact_two_leg") or {}).get(
+                            "old_floor_net_usd")),
                     "profitable": sim["profitable"],
                     "min_profit_usd": min_profit_usd,
                     "fires_to_next_stage": sim["fires_to_next_stage"],
@@ -1342,6 +1958,11 @@ def paper_run(size_usd=DEFAULT_SIZE_USD, threshold_bps=DEFAULT_THRESHOLD_BPS,
         {"spend": 0.0, "pact": 0.0, "operational": 0.1, "trust": 0.0, "learning": 0.1})
 
     report = {
+        "schema_version": SCHEMA_VERSION,
+        "schema_note": ("v2 additive: excess_gap_bps, sanity_by_route, "
+                        "exact_two_leg primary net, proxy/old-floor "
+                        "diagnostics; v1 reports lack these — .get(). "
+                        "Atomic fires on exact two-leg primary only."),
         "run_id": f"paper-{stamp}",
         "generated_at_utc": now.isoformat(),
         "module": "paper_arbitrage.py",
@@ -1388,8 +2009,22 @@ def paper_run(size_usd=DEFAULT_SIZE_USD, threshold_bps=DEFAULT_THRESHOLD_BPS,
         },
         "cost_model": {
             "split": "Dec 11, 2026 (Claude): atomic vs cex-dex, separate break-evens",
-            "atomic": ("Aave premium + TWO DEX pool fees + slippage + gas. "
-                       "No CEX taker. Priority/revert cost not modelled."),
+            "atomic": ("PRIMARY (Dec 12, 2026): exact two-leg sequential "
+                       "SwapMath at pinned block, pool fees inside the "
+                       "math, exact impact + 2 bps labelled buffer, "
+                       "Aave + gas. Proxy simulate() net + old 10 bps "
+                       "floor are diagnostics. No CEX taker. "
+                       "Priority/revert cost not modelled."),
+            "fee_band": ("excess_gap_bps = |gap| - fee_A - fee_B logged "
+                         "per route/asset; only excess > 0 is signal "
+                         "beyond the no-arb band. NVDAc other venue is "
+                         "Uniswap NVDAc/WETH 0.3% = 30 bps (fee() = "
+                         "3000 pips, block 69310947, Dec 12, 2026)."),
+            "route_sanity": ("CEX-DEX keeps >15 bps rejection without "
+                             "agreeing second DEX. Atomic disagreement "
+                             "is signal: flagged for same-block exact "
+                             "verification, never rejected for "
+                             "disagreement alone; thin/stale kept."),
             "cex-dex": ("ONE DEX pool fee + CEX taker fee + slippage + gas. "
                         "No Aave premium. CEX inventory, transfer, custody "
                         "and stale-price risk NOT modelled."),
@@ -1443,25 +2078,20 @@ def paper_run(size_usd=DEFAULT_SIZE_USD, threshold_bps=DEFAULT_THRESHOLD_BPS,
             "grid_usd": SIZING_GRID_USD,
             "max_depth_fraction": MAX_DEPTH_FRACTION,
             "max_impact_fraction_of_spread": MAX_IMPACT_FRACTION_OF_SPREAD,
-            "note": ("Paper-only grid search: size <= 1% of the observed "
-                     "DEX leg's liquidity (proxy for in-range depth) and "
-                     "modelled impact <= 1/3 of gross spread. Second-leg "
-                     "depth is not measured. Impact is a coarse proxy; "
-                     "the Quoter is the real measurement (M1)."),
+            "note": ("Proxy grid (diagnostic for atomic, primary "
+                     "labelling for CEX-DEX): size <= 1% of observed "
+                     "DEX liquidity, proxy impact <= 1/3 of spread. "
+                     "Atomic primary sizing is exact two-leg: size "
+                     "<= 1% of shallower venue, exact impact <= 1/3 "
+                     "of same-block gap, partial fill never passes."),
             "exact_impact": {
-                "note": ("M1-full integration Dec 11, 2026: exact "
-                         "multi-tick simulation of the primary pool at "
-                         "each grid size, state fetched once per pool "
-                         "at the run's pinned block, impact measured "
-                         "ex-fee, partial-fill remainders reported. "
-                         "Reported ALONGSIDE the proxy in each "
-                         "simulation's exact_impact_sizing; it does NOT "
-                         "change optimal_size_usd, fires_to_next_stage, "
-                         "the $2 paper gate, the 8.3 bps stress case, "
-                         "or the live-fee route. Promoting exact impact "
-                         "to the decision basis is a separate gate "
-                         "decision (second-leg depth/direction still "
-                         "unmodelled)."),
+                "note": ("Exact multi-tick state for BOTH pools at "
+                         "the pinned block. Atomic primary = exact "
+                         "two-leg sequential round trip per sim "
+                         "(exact_two_leg), impact + 2 bps buffer, "
+                         "old 10 bps floor diagnostic. One-leg "
+                         "exact_impact_sizing is diagnostic; CEX-DEX "
+                         "exact is labelling only (floor kept)."),
                 "block": latest_block,
                 "pools": {
                     asset: {
@@ -1475,6 +2105,17 @@ def paper_run(size_usd=DEFAULT_SIZE_USD, threshold_bps=DEFAULT_THRESHOLD_BPS,
                         "tick": e["state"].tick if e["state"] else None,
                         "state_rpc_calls": (e["state"].rpc_calls
                                             if e["state"] else None),
+                        "leg2_status": e.get("leg2_status"),
+                        "leg2_pool": (e["leg2_pool"]["name"]
+                                      if e.get("leg2_pool") else None),
+                        "leg2_venue": e.get("leg2_venue"),
+                        "leg2_error": e.get("leg2_error"),
+                        "leg2_fee_pips": (e["leg2_state"].fee_pips
+                                          if e.get("leg2_state")
+                                          else None),
+                        "two_leg_status": e.get("two_leg_status"),
+                        "same_block_verified":
+                            e.get("same_block_verified"),
                     } for asset, e in exact_states.items()
                 },
             },
@@ -1671,15 +2312,14 @@ def markdown_summary(report):
         )
     lines += [
         "",
-        "## Exact-impact sizing (alongside the proxy — decision unchanged)",
+        "## Exact two-leg primary (atomic) + one-leg exact diagnostic",
         "",
-        "Exact multi-tick simulation of the primary pool at each grid "
-        "size (state fetched once per pool at the run's pinned block; "
-        "impact measured ex-fee so the leg fee in simulate() is not "
-        "double-counted; partial-fill remainders reported in the JSON "
-        "grid). This does NOT change the proxy optimal size, the $2 "
-        "paper gate, the 8.3 bps stress case, or the live-fee route "
-        "above.",
+        "Atomic primary (Dec 12, 2026): sequential exact two-leg "
+        "round trip, both pools at the pinned block, exact impact + "
+        "2 bps buffer; proxy net and old 10 bps floor are diagnostics "
+        "in the JSON. Table below is the one-leg exact diagnostic; "
+        "per-sim exact_two_leg carries the primary net/size, "
+        "same-block gap and excess_gap_bps.",
         "",
         "| Asset | Fee basis | Route | Pool (state) | Direction | Exact optimal size | Net at exact optimal | Exact impact | Proxy optimal size | Recommendation |",
         "|---|---|---|---|---|---|---|---|---|---|",
@@ -1728,14 +2368,17 @@ def markdown_summary(report):
     ]
     if observed:
         lines += [
-            "| Asset | DEX | 2nd DEX | Cross-venue spread | Liquidity | Note |",
-            "|---|---|---|---|---|---|",
+            "| Asset | DEX | 2nd DEX | Cross-venue spread | Venue fees live (primary / secondary) | Excess gap live | Liquidity | Note |",
+            "|---|---|---|---|---|---|---|---|",
         ]
         for o in observed:
             lines.append(
                 f"| {o['asset']} | {o['dex_price_usd']} | "
                 f"{o['dex_secondary_price_usd']} | "
                 f"{o['dex_dex_spread_bps']} bps | "
+                f"{(o.get('venue_fees') or {}).get('live', {}).get('leg1_bps')} / "
+                f"{(o.get('venue_fees') or {}).get('live', {}).get('leg2_bps')} bps | "
+                f"{(o.get('venue_fees') or {}).get('live', {}).get('dex_dex_excess_gap_bps')} bps | "
                 f"{o['dex_liquidity_usd']} / {o['dex_secondary_liquidity_usd']} | "
                 f"{o['reason']} |"
             )
@@ -1864,7 +2507,7 @@ def main(argv):
                   f"exact_optimal=${s.get('exact_optimal_size_usd', 0):,.0f} "
                   f"exact_net=${s.get('exact_optimal_net_usd')} "
                   f"exact_impact={s.get('exact_optimal_impact_bps')}bps "
-                  f"(alongside, decision unchanged) | "
+                  f"(diagnostic; atomic primary is exact two-leg) | "
                   f"fires_to_next_stage={s['fires_to_next_stage']} "
                   f"(min-profit ${s['min_profit_usd']}, live ${LIVE_MIN_PROFIT_USD}) | {s['verdict']}")
         for s in report.get("live_fee_simulations") or []:
@@ -1879,7 +2522,7 @@ def main(argv):
                   f"exact_optimal=${s.get('exact_optimal_size_usd', 0):,.0f} "
                   f"exact_net=${s.get('exact_optimal_net_usd')} "
                   f"exact_impact={s.get('exact_optimal_impact_bps')}bps "
-                  f"(alongside, decision unchanged) | "
+                  f"(diagnostic; atomic primary is exact two-leg) | "
                   f"fires_to_next_stage={s['fires_to_next_stage']} | {s['verdict']}")
         for r in report["rejected_opportunities"]:
             print(f"{r['asset']}: spread {r['observed_spread_bps']} bps REJECTED: {r['reason']}")

@@ -1,0 +1,632 @@
+{
+ "mode": "sampled_snapshot_fallback_NOT_swap_log_replay",
+ "step_blocks": 2500,
+ "step_seconds_at_200ms": 500.0,
+ "samples": 347,
+ "routes": {
+  "ETH uni0.05-aero": {
+   "pool_a": "WETH/USDC Uni 0.05% exec",
+   "pool_b": "WETH/USDC Aero",
+   "fee_a_bps_calm": 5.0,
+   "fee_b_bps_calm": 3.01,
+   "samples": 347,
+   "gap_abs_bps_pct": {
+    "50": 1.0736121779431869,
+    "90": 2.438808693327761,
+    "99": 5.101192446914765,
+    "99.9": 7.765534198120029,
+    "max": 7.765534198120029,
+    "n": 347,
+    "mean": 1.271208352436602
+   },
+   "excess_gt0_samples": 0,
+   "excess_gt0_episodes": 0,
+   "excess_stress_gt0_samples": 0,
+   "excess_bps_pct_when_pos": {
+    "50": null,
+    "90": null,
+    "99": null,
+    "99.9": null,
+    "max": null,
+    "n": 0
+   },
+   "persist_next_sample_of_excess_gt0": 0,
+   "would_fire": {
+    "net_pre_ge_2": 0,
+    "net_pre_ge_10": 0,
+    "net_pre_ge_12.50_dynamic": 0,
+    "net_phi_0.5_ge_10": 0,
+    "net_phi_0.76_ge_10": 0
+   },
+   "best_net_pre_usd_pct": {
+    "50": null,
+    "90": null,
+    "99": null,
+    "99.9": null,
+    "max": null,
+    "n": 0
+   },
+   "triggers": []
+  },
+  "ETH uni0.3-aero": {
+   "pool_a": "WETH/USDC Uni 0.3%",
+   "pool_b": "WETH/USDC Aero",
+   "fee_a_bps_calm": 30.0,
+   "fee_b_bps_calm": 3.01,
+   "samples": 347,
+   "gap_abs_bps_pct": {
+    "50": 14.138691473631114,
+    "90": 24.493675961760225,
+    "99": 26.64435529371546,
+    "99.9": 27.555533468646242,
+    "max": 27.555533468646242,
+    "n": 347,
+    "mean": 13.78993687891041
+   },
+   "excess_gt0_samples": 0,
+   "excess_gt0_episodes": 0,
+   "excess_stress_gt0_samples": 0,
+   "excess_bps_pct_when_pos": {
+    "50": null,
+    "90": null,
+    "99": null,
+    "99.9": null,
+    "max": null,
+    "n": 0
+   },
+   "persist_next_sample_of_excess_gt0": 0,
+   "would_fire": {
+    "net_pre_ge_2": 0,
+    "net_pre_ge_10": 0,
+    "net_pre_ge_12.50_dynamic": 0,
+    "net_phi_0.5_ge_10": 0,
+    "net_phi_0.76_ge_10": 0
+   },
+   "best_net_pre_usd_pct": {
+    "50": null,
+    "90": null,
+    "99": null,
+    "99.9": null,
+    "max": null,
+    "n": 0
+   },
+   "triggers": []
+  },
+  "ETH uni0.3-uni0.05": {
+   "pool_a": "WETH/USDC Uni 0.3%",
+   "pool_b": "WETH/USDC Uni 0.05% exec",
+   "fee_a_bps_calm": 30.0,
+   "fee_b_bps_calm": 5.0,
+   "samples": 347,
+   "gap_abs_bps_pct": {
+    "50": 14.437644623189227,
+    "90": 24.576569627774344,
+    "99": 26.439581741852127,
+    "99.9": 30.017632050133415,
+    "max": 30.017632050133415,
+    "n": 347,
+    "mean": 14.076824616902515
+   },
+   "excess_gt0_samples": 0,
+   "excess_gt0_episodes": 0,
+   "excess_stress_gt0_samples": 0,
+   "excess_bps_pct_when_pos": {
+    "50": null,
+    "90": null,
+    "99": null,
+    "99.9": null,
+    "max": null,
+    "n": 0
+   },
+   "persist_next_sample_of_excess_gt0": 0,
+   "would_fire": {
+    "net_pre_ge_2": 0,
+    "net_pre_ge_10": 0,
+    "net_pre_ge_12.50_dynamic": 0,
+    "net_phi_0.5_ge_10": 0,
+    "net_phi_0.76_ge_10": 0
+   },
+   "best_net_pre_usd_pct": {
+    "50": null,
+    "90": null,
+    "99": null,
+    "99.9": null,
+    "max": null,
+    "n": 0
+   },
+   "triggers": []
+  },
+  "BTC uni-aero": {
+   "pool_a": "cbBTC/USDC Uni 0.05%",
+   "pool_b": "cbBTC/USDC Aero",
+   "fee_a_bps_calm": 5.0,
+   "fee_b_bps_calm": 1.98,
+   "samples": 347,
+   "gap_abs_bps_pct": {
+    "50": 1.768380164785232,
+    "90": 3.020543519214043,
+    "99": 4.060359482941975,
+    "99.9": 7.980034514531408,
+    "max": 7.980034514531408,
+    "n": 347,
+    "mean": 1.7230880502628354
+   },
+   "excess_gt0_samples": 1,
+   "excess_gt0_episodes": 1,
+   "excess_stress_gt0_samples": 0,
+   "excess_bps_pct_when_pos": {
+    "50": 1.0000345145314085,
+    "90": 1.0000345145314085,
+    "99": 1.0000345145314085,
+    "99.9": 1.0000345145314085,
+    "max": 1.0000345145314085,
+    "n": 1,
+    "mean": 1.0000345145314085
+   },
+   "persist_next_sample_of_excess_gt0": 0,
+   "would_fire": {
+    "net_pre_ge_2": 0,
+    "net_pre_ge_10": 0,
+    "net_pre_ge_12.50_dynamic": 0,
+    "net_phi_0.5_ge_10": 0,
+    "net_phi_0.76_ge_10": 0
+   },
+   "best_net_pre_usd_pct": {
+    "50": null,
+    "90": null,
+    "99": null,
+    "99.9": null,
+    "max": null,
+    "n": 0
+   },
+   "triggers": [
+    {
+     "route": "BTC uni-aero",
+     "block": 68595291,
+     "sample_index": 59,
+     "gap_bps": -7.980034514531408,
+     "excess_bps": 1.0000345145314085,
+     "excess_stress_bps": -5.319965485468592,
+     "buy_pool": "uni_cbbtc_usdc",
+     "sell_pool": "aero_cbbtc_usdc",
+     "eth_price": 1475.972752062856,
+     "excess_next_sample_bps": -4.827024291019872,
+     "persist_next_sample": false
+    }
+   ]
+  },
+  "BTCETH uni-aero": {
+   "pool_a": "cbBTC/WETH Uni 0.05%",
+   "pool_b": "cbBTC/WETH Aero tick-10",
+   "fee_a_bps_calm": 5.0,
+   "fee_b_bps_calm": 4.41,
+   "samples": 347,
+   "gap_abs_bps_pct": {
+    "50": 1.1003895404937871,
+    "90": 2.827668917552136,
+    "99": 9.195932168234213,
+    "99.9": 14.413779959622232,
+    "max": 14.413779959622232,
+    "n": 347,
+    "mean": 1.4574720368651142
+   },
+   "excess_gt0_samples": 3,
+   "excess_gt0_episodes": 2,
+   "excess_stress_gt0_samples": 1,
+   "excess_bps_pct_when_pos": {
+    "50": 1.6304071839137322,
+    "90": 5.003779959622232,
+    "99": 5.003779959622232,
+    "99.9": 5.003779959622232,
+    "max": 5.003779959622232,
+    "n": 3,
+    "mean": 2.3140599223994225
+   },
+   "persist_next_sample_of_excess_gt0": 1,
+   "would_fire": {
+    "net_pre_ge_2": 0,
+    "net_pre_ge_10": 0,
+    "net_pre_ge_12.50_dynamic": 0,
+    "net_phi_0.5_ge_10": 0,
+    "net_phi_0.76_ge_10": 0
+   },
+   "best_net_pre_usd_pct": {
+    "50": null,
+    "90": null,
+    "99": null,
+    "99.9": null,
+    "max": null,
+    "n": 0
+   },
+   "triggers": [
+    {
+     "route": "BTCETH uni-aero",
+     "block": 68595291,
+     "sample_index": 59,
+     "gap_bps": -14.413779959622232,
+     "excess_bps": 5.003779959622232,
+     "excess_stress_bps": 1.1137799596222315,
+     "buy_pool": "uni_cbbtc_weth",
+     "sell_pool": "aero_cbbtc_weth",
+     "eth_price": 1475.972752062856,
+     "excess_next_sample_bps": 0.30799262366230273,
+     "persist_next_sample": true
+    },
+    {
+     "route": "BTCETH uni-aero",
+     "block": 68597791,
+     "sample_index": 60,
+     "gap_bps": -9.717992623662303,
+     "excess_bps": 0.30799262366230273,
+     "excess_stress_bps": -3.582007376337698,
+     "buy_pool": "uni_cbbtc_weth",
+     "sell_pool": "aero_cbbtc_weth",
+     "eth_price": 1471.5996137575833,
+     "excess_next_sample_bps": -8.322824666166454,
+     "persist_next_sample": false
+    },
+    {
+     "route": "BTCETH uni-aero",
+     "block": 69070291,
+     "sample_index": 249,
+     "gap_bps": 11.040407183913732,
+     "excess_bps": 1.6304071839137322,
+     "excess_stress_bps": -2.2595928160862684,
+     "buy_pool": "aero_cbbtc_weth",
+     "sell_pool": "uni_cbbtc_weth",
+     "eth_price": 1443.8721402806966,
+     "excess_next_sample_bps": -8.711466774798517,
+     "persist_next_sample": false
+    }
+   ]
+  },
+  "NVDAc aero-uniWETH": {
+   "pool_a": "NVDAc/USDC Aero",
+   "pool_b": "NVDAc/WETH Uni 0.3%",
+   "fee_a_bps_calm": 3.38,
+   "fee_b_bps_calm": 30.0,
+   "samples": 347,
+   "gap_abs_bps_pct": {
+    "50": 14.095397419671167,
+    "90": 25.563217385402734,
+    "99": 31.24193510187831,
+    "99.9": 39.77029949022128,
+    "max": 39.77029949022128,
+    "n": 347,
+    "mean": 14.212839546752466
+   },
+   "excess_gt0_samples": 2,
+   "excess_gt0_episodes": 2,
+   "excess_stress_gt0_samples": 1,
+   "excess_bps_pct_when_pos": {
+    "50": 6.390299490221274,
+    "90": 6.390299490221274,
+    "99": 6.390299490221274,
+    "99.9": 6.390299490221274,
+    "max": 6.390299490221274,
+    "n": 2,
+    "mean": 3.7853749382663704
+   },
+   "persist_next_sample_of_excess_gt0": 0,
+   "would_fire": {
+    "net_pre_ge_2": 0,
+    "net_pre_ge_10": 0,
+    "net_pre_ge_12.50_dynamic": 0,
+    "net_phi_0.5_ge_10": 0,
+    "net_phi_0.76_ge_10": 0
+   },
+   "best_net_pre_usd_pct": {
+    "50": -0.46836499880498955,
+    "90": -0.46836499880498955,
+    "99": -0.46836499880498955,
+    "99.9": -0.46836499880498955,
+    "max": -0.46836499880498955,
+    "n": 1,
+    "mean": -0.46836499880498955
+   },
+   "triggers": [
+    {
+     "route": "NVDAc aero-uniWETH",
+     "block": 68625291,
+     "sample_index": 71,
+     "gap_bps": -39.77029949022128,
+     "excess_bps": 6.390299490221274,
+     "excess_stress_bps": 1.4702994902212758,
+     "buy_pool": "aero_nvdac_usdc",
+     "sell_pool": "uni_nvdac_weth",
+     "eth_price": 1456.3460624203385,
+     "best": {
+      "size_usd": 500,
+      "gross_profit_usd": -0.11399596061772854,
+      "out_usd": 499.88600403938227,
+      "leg1_partial": false,
+      "leg2_partial": false,
+      "leg1_fee_raw": 169000,
+      "leg2_fee_raw": 1164263,
+      "conversion_bps": 5.0,
+      "aave_usd": 0.25,
+      "buffer_usd": 0.1,
+      "gas_calm_usd": 0.004369038187261015,
+      "gas_stress_usd": 10.92259546815254,
+      "net_pre_usd": -0.46836499880498955,
+      "net_phi_0.5_usd": -0.46836499880498955,
+      "net_phi_0.76_usd": -0.46836499880498955,
+      "net_flat_12.50_usd": -12.96836499880499,
+      "net_gas_stress_usd": -11.386591428770268
+     },
+     "excess_next_sample_bps": -7.816782614597265,
+     "persist_next_sample": false
+    },
+    {
+     "route": "NVDAc aero-uniWETH",
+     "block": 69070291,
+     "sample_index": 249,
+     "gap_bps": -34.560450386311466,
+     "excess_bps": 1.1804503863114668,
+     "excess_stress_bps": -3.739549613688535,
+     "buy_pool": "aero_nvdac_usdc",
+     "sell_pool": "uni_nvdac_weth",
+     "eth_price": 1443.8721402806966,
+     "excess_next_sample_bps": -27.548956233443583,
+     "persist_next_sample": false
+    }
+   ]
+  }
+ },
+ "window": {
+  "start_block": 68447791,
+  "end_block": 69311790,
+  "start_ts": 1796879933,
+  "end_ts": 1797052733,
+  "span_hours": 48.0,
+  "requested_hours": 48.0
+ },
+ "aero_fee_samples_pips": {
+  "WETH/USDC Aero": {
+   "samples": [
+    [
+     68447791,
+     343
+    ],
+    [
+     68555791,
+     301
+    ],
+    [
+     68663791,
+     509
+    ],
+    [
+     68771791,
+     384
+    ],
+    [
+     68879791,
+     384
+    ],
+    [
+     68987791,
+     468
+    ],
+    [
+     69095791,
+     343
+    ],
+    [
+     69203791,
+     343
+    ],
+    [
+     69311790,
+     260
+    ]
+   ],
+   "min_bps": 2.6,
+   "max_bps": 5.09,
+   "assumed_calm_bps": 3.01
+  },
+  "cbBTC/USDC Aero": {
+   "samples": [
+    [
+     68447791,
+     198
+    ],
+    [
+     68555791,
+     129
+    ],
+    [
+     68663791,
+     268
+    ],
+    [
+     68771791,
+     233
+    ],
+    [
+     68879791,
+     268
+    ],
+    [
+     68987791,
+     338
+    ],
+    [
+     69095791,
+     233
+    ],
+    [
+     69203791,
+     163
+    ],
+    [
+     69311790,
+     163
+    ]
+   ],
+   "min_bps": 1.29,
+   "max_bps": 3.38,
+   "assumed_calm_bps": 1.98
+  },
+  "cbBTC/WETH Aero tick-10": {
+   "samples": [
+    [
+     68447791,
+     441
+    ],
+    [
+     68555791,
+     250
+    ],
+    [
+     68663791,
+     250
+    ],
+    [
+     68771791,
+     441
+    ],
+    [
+     68879791,
+     250
+    ],
+    [
+     68987791,
+     823
+    ],
+    [
+     69095791,
+     250
+    ],
+    [
+     69203791,
+     250
+    ],
+    [
+     69311790,
+     441
+    ]
+   ],
+   "min_bps": 2.5,
+   "max_bps": 8.23,
+   "assumed_calm_bps": 4.41
+  },
+  "NVDAc/USDC Aero": {
+   "samples": [
+    [
+     68447791,
+     338
+    ],
+    [
+     68555791,
+     399
+    ],
+    [
+     68663791,
+     218
+    ],
+    [
+     68771791,
+     278
+    ],
+    [
+     68879791,
+     338
+    ],
+    [
+     68987791,
+     459
+    ],
+    [
+     69095791,
+     218
+    ],
+    [
+     69203791,
+     278
+    ],
+    [
+     69311790,
+     459
+    ]
+   ],
+   "min_bps": 2.18,
+   "max_bps": 4.59,
+   "assumed_calm_bps": 3.38
+  }
+ },
+ "pool_metadata_at_end": {
+  "WETH/USDC Uni 0.3%": {
+   "token0": "0x4200000000000000000000000000000000000006",
+   "token1": "0x833589fcd6edb6e08f4c7c32d4f71b54bda02913",
+   "fee_pips_at_end": 3000,
+   "tick_spacing": 60
+  },
+  "WETH/USDC Uni 0.05% exec": {
+   "token0": "0x4200000000000000000000000000000000000006",
+   "token1": "0x833589fcd6edb6e08f4c7c32d4f71b54bda02913",
+   "fee_pips_at_end": 500,
+   "tick_spacing": 10
+  },
+  "WETH/USDC Aero": {
+   "token0": "0x4200000000000000000000000000000000000006",
+   "token1": "0x833589fcd6edb6e08f4c7c32d4f71b54bda02913",
+   "fee_pips_at_end": 260,
+   "tick_spacing": 50
+  },
+  "cbBTC/USDC Uni 0.05%": {
+   "token0": "0x833589fcd6edb6e08f4c7c32d4f71b54bda02913",
+   "token1": "0xcbb7c0000ab88b473b1f5afd9ef808440eed33bf",
+   "fee_pips_at_end": 500,
+   "tick_spacing": 10
+  },
+  "cbBTC/USDC Aero": {
+   "token0": "0x833589fcd6edb6e08f4c7c32d4f71b54bda02913",
+   "token1": "0xcbb7c0000ab88b473b1f5afd9ef808440eed33bf",
+   "fee_pips_at_end": 163,
+   "tick_spacing": 50
+  },
+  "cbBTC/WETH Uni 0.05%": {
+   "token0": "0x4200000000000000000000000000000000000006",
+   "token1": "0xcbb7c0000ab88b473b1f5afd9ef808440eed33bf",
+   "fee_pips_at_end": 500,
+   "tick_spacing": 10
+  },
+  "cbBTC/WETH Aero tick-10": {
+   "token0": "0x4200000000000000000000000000000000000006",
+   "token1": "0xcbb7c0000ab88b473b1f5afd9ef808440eed33bf",
+   "fee_pips_at_end": 441,
+   "tick_spacing": 10
+  },
+  "NVDAc/USDC Aero": {
+   "token0": "0x833589fcd6edb6e08f4c7c32d4f71b54bda02913",
+   "token1": "0xb20000000000000000000078ee7ce2fe4908108c",
+   "fee_pips_at_end": 459,
+   "tick_spacing": 10
+  },
+  "NVDAc/WETH Uni 0.3%": {
+   "token0": "0x4200000000000000000000000000000000000006",
+   "token1": "0xb20000000000000000000078ee7ce2fe4908108c",
+   "fee_pips_at_end": 3000,
+   "tick_spacing": 60
+  }
+ },
+ "seed_prices": {
+  "WETH/USDC Uni 0.3%": 1481.0339283437502,
+  "WETH/USDC Uni 0.05% exec": 1479.4262526749583,
+  "WETH/USDC Aero": 1479.1601467192224,
+  "cbBTC/USDC Uni 0.05%": 48802.75426592237,
+  "cbBTC/USDC Aero": 48789.60526851696,
+  "cbBTC/WETH Uni 0.05%": 32.97236160032531,
+  "cbBTC/WETH Aero tick-10": 32.97784261414177,
+  "NVDAc/USDC Aero": 132.74225741006208,
+  "NVDAc/WETH Uni 0.3%": 0.08993848973719794
+ },
+ "rpc_stats": {
+  "transient:RemoteDisconnected": 365,
+  "ok:eth_call": 2936,
+  "transient:IncompleteRead": 20
+ },
+ "rpc_errors": [],
+ "cache_bytes": 453647
+}

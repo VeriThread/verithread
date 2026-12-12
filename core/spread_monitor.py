@@ -50,6 +50,12 @@ import urllib.error
 from datetime import datetime, timezone
 
 REPORT_DIR = os.path.expanduser("~/workspace/verithread-core/spread-monitor/reports")
+# Schema v2 (Dec 12, 2026, fee-band + route-sanity batch): additive
+# fields only (dex_id/pair addresses top-level, dex_dex_fee_band,
+# dex_dex_excess_gap_bps, sanity_by_route). v1 readers using .get()
+# keep working; sanity_status/reason remain the CEX-DEX verdict for
+# backward compatibility, atomic gets its own verdict alongside.
+SCHEMA_VERSION = 2
 DEFAULT_THRESHOLD_BPS = 50.0
 TIMEOUT = 15
 # Sanity-check thresholds, Dec 11, 2026, per Claude / feed debug.
@@ -95,6 +101,14 @@ UNISWAP_POOL_FEE_BPS = {
     "0xd0b53d9277642d899df5c87a3966a349a798f224": 5.0,   # WETH/USDC 0.05%
     "0xfbb6eed8e7aa03b138556eedaf5d271a5e1e43ef": 5.0,   # cbBTC/USDC 0.05%
     "0x7aea2e8a3843516afa07293a10ac8e49906dabd1": 5.0,   # cbBTC/WETH 0.05%
+    # NVDAc/WETH Uniswap V3 0.3% — the NVDAc "other venue" (secondary
+    # to Aero NVDAc/USDC). Verified live read-only Dec 12, 2026 at
+    # block 69310947 via public RPC: fee() = 3000 pips = 30 bps,
+    # tickSpacing() = 60, token0 = WETH, token1 = NVDAc. So an
+    # NVDAc cross-venue gap must clear ~30 bps + the Aero dynamic
+    # fee before any excess exists; the +26.58 bps print discussed
+    # Dec 11 was inside that band. Watch-only regardless.
+    "0x8e740d5fa742b763cd82159894b9919ed57e4f70": 30.0,  # NVDAc/WETH 0.3%
 }
 
 # Watchlist: each asset has CEX feeds (name, url, price extractor),
@@ -396,6 +410,142 @@ def validate_spread(dex_price, dex_price_2, cex_median, cex_dispersion_bps,
     return "ok", ""
 
 
+# ---------------------------------------------------------------------------
+# Fee band + route-specific sanity (Dec 12, 2026, per Claude/Gemini)
+#
+# Fee-band blindness fix: a pool with fee f legitimately sits up to
+# ~f bps from fair value, so a cross-venue gap is only signal beyond
+# BOTH venues' fees: excess_gap_bps = |gap| - fee_A - fee_B. Only
+# excess > 0 can pay for anything else. Unknown fee => excess is
+# None and labelled unknown, never silently assumed.
+#
+# Route-specific sanity: the >15 bps / second-DEX-agreement gate is
+# right for CEX-DEX (a DEX price far from CEX with no agreeing second
+# DEX is probably a stale/thin print) and WRONG for atomic DEX-DEX,
+# where cross-venue disagreement IS the signal. Atomic disagreement
+# is therefore never rejected for disagreement alone; it is flagged
+# as requiring same-block exact quotes / pinned-block pool state
+# (paper_arbitrage exact two-leg) before it may would_fire. Thin-pool
+# and stale-fetch protections are kept on both routes; CEX dispersion
+# applies only to the CEX-DEX route.
+# ---------------------------------------------------------------------------
+def fee_band(gap_bps, fee_a_bps, fee_b_bps,
+             fee_a_label="venue A fee", fee_b_label="venue B fee"):
+    """Band-adjusted excess gap. Pure; honest about unknowns."""
+    if gap_bps is None:
+        return {"gap_bps": None, "abs_gap_bps": None,
+                "fee_a_bps": fee_a_bps, "fee_b_bps": fee_b_bps,
+                "fee_a_label": fee_a_label, "fee_b_label": fee_b_label,
+                "band_bps": None, "excess_gap_bps": None,
+                "excess_status": "unknown_gap",
+                "signal": "unknown",
+                "note": "no gap observed — excess unknown"}
+    if fee_a_bps is None or fee_b_bps is None:
+        missing = [lbl for lbl, f in ((fee_a_label, fee_a_bps),
+                                      (fee_b_label, fee_b_bps)) if f is None]
+        return {"gap_bps": gap_bps, "abs_gap_bps": round(abs(gap_bps), 2),
+                "fee_a_bps": fee_a_bps, "fee_b_bps": fee_b_bps,
+                "fee_a_label": fee_a_label, "fee_b_label": fee_b_label,
+                "band_bps": None, "excess_gap_bps": None,
+                "excess_status": "unknown_fee",
+                "signal": "unknown",
+                "note": ("excess unknown — fee unknown for "
+                         + ", ".join(missing)
+                         + "; not assumed")}
+    band = round(float(fee_a_bps) + float(fee_b_bps), 4)
+    excess = round(abs(gap_bps) - band, 4)
+    return {"gap_bps": gap_bps, "abs_gap_bps": round(abs(gap_bps), 2),
+            "fee_a_bps": float(fee_a_bps), "fee_b_bps": float(fee_b_bps),
+            "fee_a_label": fee_a_label, "fee_b_label": fee_b_label,
+            "band_bps": band, "excess_gap_bps": excess,
+            "excess_status": "known",
+            "signal": ("excess_positive" if excess > 0 else "inside_band"),
+            "note": ("excess = |gap| - fee_A - fee_B; only excess > 0 "
+                     "is signal beyond the no-arb fee band")}
+
+
+def excess_gap_bps(gap_bps, fee_a_bps, fee_b_bps):
+    """|gap| - fee_A - fee_B, or None when gap/either fee unknown."""
+    return fee_band(gap_bps, fee_a_bps, fee_b_bps)["excess_gap_bps"]
+
+
+def validate_spread_route(route, dex_price, dex_price_2, cex_median,
+                          cex_dispersion_bps, fetch_span_s, liquidity_usd,
+                          secondary_liquidity_usd=None,
+                          same_block_verified=False,
+                          dex_dex_gap_bps=None,
+                          fee_a_bps=None, fee_b_bps=None):
+    """Route-specific sanity. Returns (status, reason, details).
+
+    status in {"ok", "flagged", "rejected"}. "cex-dex" is exactly the
+    legacy validate_spread() semantics. "atomic" never rejects for
+    cross-venue disagreement alone (see header); it requires
+    same_block_verified (exact quotes / pinned-block state for BOTH
+    pools at one block) before a >15 bps disagreement may proceed,
+    and keeps thin-pool / stale protections.
+    """
+    if route == "cex-dex":
+        status, reason = validate_spread(
+            dex_price, dex_price_2, cex_median, cex_dispersion_bps,
+            fetch_span_s, liquidity_usd)
+        gap = (spread_bps(dex_price, cex_median)
+               if dex_price is not None and cex_median else None)
+        return status, reason, {
+            "route": route, "same_block_verified": False,
+            "requires_same_block_verification": False,
+            "fee_band": fee_band(gap, fee_a_bps, fee_b_bps,
+                                 "primary DEX fee", "CEX taker fee")}
+    if route != "atomic":
+        raise ValueError(f"unknown route: {route!r}")
+    gap = dex_dex_gap_bps
+    if gap is None and dex_price is not None and dex_price_2 is not None:
+        gap = spread_bps(dex_price_2, dex_price)
+    band = fee_band(gap, fee_a_bps, fee_b_bps,
+                    "leg1 (primary venue) fee",
+                    "leg2 (second venue) fee")
+    details = {"route": route,
+               "same_block_verified": bool(same_block_verified),
+               "requires_same_block_verification": False,
+               "dex_dex_gap_bps": gap, "fee_band": band,
+               "excess_gap_bps": band["excess_gap_bps"]}
+    if dex_price is None or dex_price_2 is None or gap is None:
+        return ("rejected",
+                "atomic: missing second-venue DEX price — no "
+                "cross-venue gap to verify", details)
+    liqs = [x for x in (liquidity_usd, secondary_liquidity_usd)
+            if x is not None]
+    if liqs and min(liqs) < SANITY_MIN_LIQUIDITY_USD \
+            and abs(gap) > SANITY_SPREAD_BPS:
+        return ("rejected",
+                f"atomic: thin pool liquidity ${min(liqs):,.0f} < $1M "
+                f"(shallower venue), cross-venue gap {gap} bps not "
+                "credible at $10k", details)
+    excess_txt = (f"excess {band['excess_gap_bps']} bps beyond "
+                  f"{band['band_bps']} bps fee band"
+                  if band["excess_gap_bps"] is not None
+                  else "excess unknown (a venue fee is unknown)")
+    if abs(gap) > SANITY_SPREAD_BPS and not same_block_verified:
+        details["requires_same_block_verification"] = True
+        return ("flagged",
+                f"atomic: cross-venue disagreement {gap} bps "
+                f"(> {SANITY_SPREAD_BPS:.0f} bps) is the signal, not "
+                "a rejection — requires same-block exact quotes / "
+                "pinned-block state for both pools before would_fire; "
+                + excess_txt, details)
+    if fetch_span_s is not None and fetch_span_s > SANITY_FETCH_SPAN_S \
+            and not same_block_verified:
+        return ("flagged",
+                f"atomic: fetch window {fetch_span_s:.1f}s > 5s, "
+                "quotes may not be simultaneous; " + excess_txt,
+                details)
+    if same_block_verified:
+        return ("ok",
+                f"atomic: cross-venue gap {gap} bps verified with "
+                "same-block exact quotes / pinned-block state; "
+                + excess_txt, details)
+    return "ok", f"atomic: cross-venue gap {gap} bps; " + excess_txt, details
+
+
 def check_asset(asset, threshold_bps=None):
     threshold = threshold_bps if threshold_bps is not None else asset["threshold_bps"]
     feeds = {}
@@ -472,6 +622,45 @@ def check_asset(asset, threshold_bps=None):
     fetch_span_s = round(max(fetch_monos) - min(fetch_monos), 3) if fetch_monos else None
     watch_only = bool(asset.get("watch_only"))
     dex_dex_only = bool(asset.get("dex_dex_only"))
+    # Fee band for the cross-venue gap (both venues' fees as recorded
+    # by the monitor; Aero dynamic fee is None here — paper/shadow
+    # recompute excess with the live/stress Aero fee and label it).
+    dex_dex_band = fee_band(
+        dex_dex_spread, primary["fee_bps"],
+        secondary["fee_bps"] if secondary else None,
+        f"primary venue ({primary['dex_id'] or 'unknown'}) fee",
+        "second venue ("
+        + ((secondary["dex_id"] or "unknown") if secondary else "none")
+        + ") fee")
+    # Route-specific sanity (schema v2). The monitor alone cannot
+    # same-block-verify (DexScreener prints, no pinned block), so
+    # atomic disagreement lands flagged/requires-verification here;
+    # paper/shadow upgrade it when exact pinned-block state exists.
+    if watch_only or dex_dex_only:
+        _obs = {"status": "observation_only",
+                "reason": "observation only — never simulated",
+                "same_block_verified": False,
+                "requires_same_block_verification": False,
+                "fee_band": dex_dex_band,
+                "excess_gap_bps": dex_dex_band["excess_gap_bps"]}
+        sanity_by_route = {"atomic": dict(_obs), "cex-dex": dict(_obs)}
+    else:
+        _a_status, _a_reason, _a_det = validate_spread_route(
+            "atomic", dex_price, dex_price_2, cex_mid, cex_spread,
+            fetch_span_s, liq,
+            secondary_liquidity_usd=(secondary["liquidity_usd"]
+                                     if secondary else None),
+            same_block_verified=False, dex_dex_gap_bps=dex_dex_spread,
+            fee_a_bps=primary["fee_bps"],
+            fee_b_bps=secondary["fee_bps"] if secondary else None)
+        _c_status, _c_reason, _c_det = validate_spread_route(
+            "cex-dex", dex_price, dex_price_2, cex_mid, cex_spread,
+            fetch_span_s, liq, fee_a_bps=primary["fee_bps"],
+            fee_b_bps=None)
+        sanity_by_route = {
+            "atomic": {"status": _a_status, "reason": _a_reason, **_a_det},
+            "cex-dex": {"status": _c_status, "reason": _c_reason, **_c_det},
+        }
     if watch_only or dex_dex_only:
         # No CEX-DEX sanity check applies: the spread is the
         # observation, not a claim to validate against a CEX median.
@@ -485,9 +674,14 @@ def check_asset(asset, threshold_bps=None):
                 "ok", "observation only — no CEX-DEX sanity check applies")
         tradable = False
     else:
+        # Legacy sanity_status/reason stay the CEX-DEX verdict
+        # (backward compatible); tradable means at least one route
+        # is not rejected — atomic disagreement alone no longer
+        # rejects the asset (it flags for same-block verification).
         sanity_status, sanity_reason = validate_spread(
             dex_price, dex_price_2, cex_mid, cex_spread, fetch_span_s, liq)
-        tradable = sanity_status != "rejected"
+        tradable = (sanity_by_route["atomic"]["status"] != "rejected"
+                    or sanity_status != "rejected")
 
     # Verdict in risk_assessment.py language. Observing proceeds; a flagged
     # spread only ever means "a human should look at whether this is real"
@@ -533,6 +727,11 @@ def check_asset(asset, threshold_bps=None):
         "cex_feeds_reporting": len(cex_prices),
         "cex_feeds_total": len(asset.get("cex") or []),
         "cex_max_min_spread_bps": cex_spread,
+        "schema_version": SCHEMA_VERSION,
+        "dex_id": primary["dex_id"],
+        "dex_pair_address": primary["pair_address"],
+        "dex_secondary_pair_address": (secondary["pair_address"]
+                                       if secondary else None),
         "dex_price_usd": dex_price,
         "dex_price_2_usd": dex_price_2,
         "dex_id_2": dex_id_2,
@@ -548,6 +747,9 @@ def check_asset(asset, threshold_bps=None):
         "dex_secondary_fee_bps": (secondary["fee_bps"] if secondary else None),
         "dex_secondary_fee_source": (secondary["fee_source"] if secondary else None),
         "dex_dex_spread_bps": dex_dex_spread,
+        "dex_dex_fee_band": dex_dex_band,
+        "dex_dex_excess_gap_bps": dex_dex_band["excess_gap_bps"],
+        "sanity_by_route": sanity_by_route,
         "dex_vs_cex_spread_bps": dex_spread,
         "flagged_above_threshold": flagged,
         "sanity_status": sanity_status,
@@ -569,6 +771,11 @@ def run_check(threshold_bps=None):
                     for r in results for name, f in r["feeds"].items()
                     if f["status"] != "ok"]
     report = {
+        "schema_version": SCHEMA_VERSION,
+        "schema_note": ("v2 additive: per-asset dex_dex_fee_band / "
+                        "dex_dex_excess_gap_bps / sanity_by_route; "
+                        "sanity_status remains the CEX-DEX verdict. "
+                        "v1 reports lack these fields — read with .get()."),
         "run_id": f"spread-{stamp}",
         "generated_at_utc": now.isoformat(),
         "module": "spread_monitor.py",
@@ -627,8 +834,8 @@ def markdown_summary(report):
         "",
         "## DEX-DEX cross / watch-only (no CEX leg, no simulation)",
         "",
-        "| Asset | Primary DEX | Secondary DEX | Cross-venue spread | Liquidity (primary / secondary) |",
-        "|---|---|---|---|---|",
+        "| Asset | Primary DEX | Secondary DEX | Cross-venue spread | Fees (primary / secondary) | Excess gap | Liquidity (primary / secondary) |",
+        "|---|---|---|---|---|---|---|",
     ]
     for r in report["assets"]:
         if not (r.get("watch_only") or r.get("dex_dex_only")):
@@ -638,6 +845,9 @@ def markdown_summary(report):
             f"{r['dex_price_usd'] if r['dex_price_usd'] is not None else '—'} | "
             f"{r['dex_secondary_price_usd'] if r['dex_secondary_price_usd'] is not None else '—'} | "
             f"{r['dex_dex_spread_bps'] if r['dex_dex_spread_bps'] is not None else '—'} bps | "
+            f"{r.get('dex_fee_bps') if r.get('dex_fee_bps') is not None else 'unknown (dynamic)'} / "
+            f"{r.get('dex_secondary_fee_bps') if r.get('dex_secondary_fee_bps') is not None else 'unknown (dynamic)'} bps | "
+            f"{r.get('dex_dex_excess_gap_bps') if r.get('dex_dex_excess_gap_bps') is not None else 'unknown'} bps | "
             f"{r['dex_liquidity_usd'] if r['dex_liquidity_usd'] is not None else '—'} / "
             f"{r['dex_secondary_liquidity_usd'] if r['dex_secondary_liquidity_usd'] is not None else '—'} |"
         )
@@ -645,8 +855,8 @@ def markdown_summary(report):
         "",
         "## Two-venue confirmation (CEX-DEX assets)",
         "",
-        "| Asset | Primary DEX | Second venue | 2nd price | Agreement | Fee (primary / second) |",
-        "|---|---|---|---|---|---|",
+        "| Asset | Primary DEX | Second venue | 2nd price | Agreement | Fee (primary / second) | Excess gap | Atomic sanity |",
+        "|---|---|---|---|---|---|---|---|",
     ]
     for r in report["assets"]:
         if r.get("watch_only") or r.get("dex_dex_only"):
@@ -656,7 +866,10 @@ def markdown_summary(report):
             f"{r.get('dex_price_2_source', '—')} | "
             f"{r['dex_price_2_usd'] if r['dex_price_2_usd'] is not None else '—'} | "
             f"{r['dex_dex_spread_bps'] if r['dex_dex_spread_bps'] is not None else '—'} bps | "
-            f"{r.get('dex_fee_bps', '—')} / {r.get('dex_secondary_fee_bps', '—')} bps |"
+            f"{r.get('dex_fee_bps') if r.get('dex_fee_bps') is not None else 'unknown (dynamic)'} / "
+            f"{r.get('dex_secondary_fee_bps') if r.get('dex_secondary_fee_bps') is not None else 'unknown (dynamic)'} bps | "
+            f"{r.get('dex_dex_excess_gap_bps') if r.get('dex_dex_excess_gap_bps') is not None else 'unknown'} bps | "
+            f"{(r.get('sanity_by_route') or {}).get('atomic', {}).get('status', '—')} |"
         )
     lines += [
         "",

@@ -27,14 +27,22 @@ What this module is NOT, by design:
   through secure entry or a browser login he performs. No keyed URL
   is written here or in any record — RPCs are named by host only.
 
-Unchanged from the paper engine, deliberately:
+From the paper engine:
 - $2 paper gate (DEFAULT_MIN_PROFIT_USD) decides would_fire.
 - 8.3 bps Aero volatile stress case is the default fee basis; the
   live-fee route is reported alongside, never instead.
-- Sanity check: a rejected spread is recorded, never simulated,
-  never would_fire.
-- Exact-impact sizing is reported alongside the constant-product
-  proxy; it changes no decision.
+- Route-specific sanity (Dec 12, 2026): CEX-DEX keeps the legacy
+  >15 bps rejection; atomic cross-venue disagreement is signal,
+  flagged for same-block exact verification, never rejected for
+  disagreement alone. Thin/stale protections kept; a route that is
+  rejected or pending verification never would_fires.
+- Exact two-leg sequential SwapMath at the pinned block is the
+  PRIMARY atomic decision basis (exact impact + 2 bps buffer);
+  proxy net, one-leg exact and the old 10 bps floor are
+  diagnostics. CEX-DEX exact is labelling only.
+- excess_gap_bps = |gap| - fee_A - fee_B logged per route/asset,
+  including NVDAc/BTCETH venue fees (NVDAc other venue Uniswap
+  0.3% = 30 bps).
 - NVDAc (watch-only) and BTCETH (DEX-DEX only) are observation-only:
   recorded every cycle, never simulated.
 
@@ -65,7 +73,12 @@ import spread_monitor
 # there is no execution code in this module to enable.
 SHADOW_ONLY = True
 
-SCHEMA_VERSION = 1
+# Schema v2 (Dec 12, 2026, fee-band + exact two-leg batch): additive
+# fields (spreads.excess gaps, sanity.by_route, fees.venue_fees,
+# per-sim fee_band/excess/route_sanity/exact_two_leg/primary net).
+# v1 records lack them; read_shadow_log/summarize handle both via
+# .get(). Atomic would_fire basis: exact two-leg primary only.
+SCHEMA_VERSION = 2
 SHADOW_DIR = os.path.expanduser("~/workspace/verithread-core/shadow-mode")
 LOG_PATH = os.path.join(SHADOW_DIR, "shadow-log.jsonl")
 REPORT_DIR = os.path.join(SHADOW_DIR, "reports")
@@ -215,8 +228,11 @@ def build_simulations_for_asset(asset_report, live_reads, exact_entry=None,
     if asset_report.get("watch_only") or asset_report.get("dex_dex_only"):
         return []
     spread = asset_report.get("dex_vs_cex_spread_bps")
-    if spread is None or asset_report.get("sanity_status") == "rejected":
+    if spread is None:
         return []
+    # Route-specific: build diagnostic sims even when CEX-DEX is
+    # rejected (atomic may be same-block verified); eligibility to
+    # fire is per-route in _normalize_sim/_decide, never assumed.
     eth_price = live_reads.get("eth_price_usd")
     if not eth_price:
         return []
@@ -304,6 +320,42 @@ def build_simulations_for_asset(asset_report, live_reads, exact_entry=None,
                                        "sizing/decision unchanged"),
                 }
             sim["exact_impact_sizing"] = exact
+            # Route sanity + exact two-leg primary (Dec 12, 2026).
+            routes = pa.route_sanity(
+                asset_report, exact_entry=exact_entry,
+                leg1_fee_bps=f_leg1, leg2_fee_bps=f_leg2)
+            sim["sanity_by_route"] = routes
+            sim["route_sanity"] = routes[route_name]
+            sim["venue_fees"] = pa.venue_fees(asset_report, live_aero)
+            sim["proxy_net_usd"] = sim["net_usd"]
+            if route_name == "atomic":
+                try:
+                    two_leg = pa.exact_two_leg_sizing(
+                        asset_report["asset"],
+                        asset_report.get("dex_liquidity_usd"),
+                        asset_report.get("dex_secondary_liquidity_usd"),
+                        fee_bps, gas_gwei, eth_price,
+                        exact_entry=exact_entry, fee_basis=fee_basis,
+                        min_profit_usd=min_profit_usd)
+                except Exception as e:
+                    two_leg = {"decision_basis": "exact_two_leg_primary",
+                               "state_status": "error",
+                               "primary_net_usd": None,
+                               "primary_size_usd": 0.0,
+                               "recommendation": (
+                                   "EXACT TWO-LEG UNAVAILABLE — "
+                                   f"{type(e).__name__}: {e}; atomic "
+                                   "cannot would_fire")}
+                sim["exact_two_leg"] = two_leg
+                sim["primary_net_usd"] = two_leg.get("primary_net_usd")
+                sim["primary_size_usd"] = two_leg.get("primary_size_usd")
+                sim["decision_basis"] = "exact_two_leg_primary"
+            else:
+                sim["exact_two_leg"] = None
+                sim["primary_net_usd"] = sim["net_usd"]
+                sim["primary_size_usd"] = size_usd
+                sim["decision_basis"] = (
+                    "proxy_primary_cex_dex_exact_labelling_only")
             sims.append(sim)
     return sims
 
@@ -320,9 +372,19 @@ def _normalize_sim(sim, dynamic_params=None):
     size = sim.get("size_usd")
     breakeven = sim.get("breakeven_spread_bps", sim.get("breakeven_bps"))
     exact = sim.get("exact_impact_sizing") or {}
+    two_leg = sim.get("exact_two_leg") or {}
+    # Primary net: exact two-leg for atomic built sims; legacy /
+    # synthetic sims without a decision basis keep net_usd.
+    if sim.get("decision_basis") == "exact_two_leg_primary":
+        primary_net = sim.get("primary_net_usd",
+                              two_leg.get("primary_net_usd"))
+    else:
+        primary_net = sim.get("primary_net_usd", net)
+    route_sanity = sim.get("route_sanity") or {}
+    eligible = route_sanity.get("eligible_to_fire", True)
     dyn = None
     if size and breakeven is not None:
-        dyn = dynamic_threshold(size, breakeven, net_usd=net,
+        dyn = dynamic_threshold(size, breakeven, net_usd=primary_net,
                                 **(dynamic_params or {}))
     return {
         "route": sim.get("route"),
@@ -351,11 +413,22 @@ def _normalize_sim(sim, dynamic_params=None):
         },
         "net_usd": net,
         "net_bps": sim.get("net_bps"),
+        "primary_net_usd": primary_net,
+        "primary_size_usd": sim.get("primary_size_usd", size),
+        "proxy_net_usd": sim.get("proxy_net_usd", net),
+        "decision_basis": sim.get("decision_basis",
+                                  "legacy_net_usd"),
+        "fee_band": sim.get("fee_band"),
+        "excess_gap_bps": sim.get("excess_gap_bps"),
+        "route_sanity": route_sanity or None,
+        "eligible_to_fire": bool(eligible),
         "breakeven_bps": breakeven,
-        "fires_2usd_gate": (net is not None and net >= PAPER_GATE_USD),
+        "fires_2usd_gate": bool(eligible and primary_net is not None
+                                and primary_net >= PAPER_GATE_USD),
         "min_profit_usd": PAPER_GATE_USD,
-        "meets_live_min_profit": (net is not None
-                                  and net >= LIVE_MIN_PROFIT_USD),
+        "meets_live_min_profit": bool(
+            eligible and primary_net is not None
+            and primary_net >= LIVE_MIN_PROFIT_USD),
         "dynamic_threshold": dyn,
         "would_fire_dynamic": bool(dyn and dyn["would_fire_dynamic"]),
         "optimal_proxy": {
@@ -376,6 +449,25 @@ def _normalize_sim(sim, dynamic_params=None):
             "block": exact.get("block"),
             "recommendation": exact.get("recommendation"),
         },
+        "exact_two_leg": ({
+            "primary_net_usd": two_leg.get("primary_net_usd"),
+            "primary_size_usd": two_leg.get("primary_size_usd"),
+            "optimal_impact_bps": two_leg.get(
+                "exact_optimal_impact_bps"),
+            "direction": two_leg.get("exact_optimal_direction"),
+            "same_block_gap_bps": two_leg.get("same_block_gap_bps"),
+            "excess_gap_bps": two_leg.get("excess_gap_bps"),
+            "buffer_bps": two_leg.get("buffer_bps"),
+            "old_floor_net_usd": two_leg.get("old_floor_net_usd"),
+            "state_status": two_leg.get("state_status"),
+            "same_block_verified": two_leg.get("same_block_verified"),
+            "block": two_leg.get("block"),
+            "fee_leg1_bps": two_leg.get("fee_leg1_bps"),
+            "fee_leg2_bps": two_leg.get("fee_leg2_bps"),
+            "fee_note": two_leg.get("fee_note"),
+            "recommendation": two_leg.get("recommendation"),
+            "grid": two_leg.get("grid"),
+        } if two_leg else None),
         "execution_pool_alternative": sim.get("execution_pool"),
         "unmodelled": sim.get("unmodelled"),
     }
@@ -386,13 +478,16 @@ def _normalize_sim(sim, dynamic_params=None):
 # ---------------------------------------------------------------------------
 def _leg_fees_section(asset_report, live_reads, provided):
     """Leg fees on both bases, with sources. Observation-only assets
-    are never simulated, so their leg fees are recorded as not
-    applicable rather than as numbers that imply a tradable leg."""
+    are never simulated; their VENUE fees are still logged (both
+    venues, stress + live, with excess gap) for fee-band accounting,
+    labelled observation-only so they imply no tradable leg."""
     if asset_report.get("watch_only") or asset_report.get("dex_dex_only"):
-        na = {"leg1_bps": None, "leg2_bps": None,
-              "leg1_source": "not simulated — observation only",
-              "leg2_source": "not simulated — observation only"}
-        return {"stress": dict(na), "live": dict(na)}
+        live_aero = live_reads.get("live_aero_fees") or {"fees": {}}
+        vf = pa.venue_fees(asset_report, live_aero)
+        for basis in vf.values():
+            basis["leg1_source"] += " (observation only — not simulated)"
+            basis["leg2_source"] += " (observation only — not simulated)"
+        return vf
     if provided:
         return provided
     leg1, leg2, src1, src2 = pa.resolve_leg_fees(asset_report)
@@ -426,17 +521,48 @@ def _live_aero_for_asset(asset, live_reads):
 
 
 def _decide(asset_report, sims):
-    """Decision for one asset-cycle. would_fire follows the paper
-    engine exactly: any simulation at or above the $2 gate on a
-    spread the sanity check did not reject (flagged still counts,
-    with the flag named in the reasons — same as paper_run)."""
+    """Decision for one asset-cycle, route-specific (Dec 12, 2026).
+
+    would_fire: any ELIGIBLE route/fee-basis sim whose PRIMARY net
+    (exact two-leg for atomic, proxy net for CEX-DEX) meets the $2
+    gate. A route rejected by its sanity gate, or atomic pending
+    same-block verification, never fires — but CEX-DEX rejection no
+    longer rejects a same-block-verified atomic route, and atomic
+    disagreement alone is never a rejection. Legacy synthetic sims
+    without route sanity keep the old asset-level gate."""
     observation_only = bool(asset_report.get("watch_only")
                             or asset_report.get("dex_dex_only"))
     spread = asset_report.get("dex_vs_cex_spread_bps")
     sanity_status = asset_report.get("sanity_status")
     reasons = []
-    fires_gate = any(s["fires_2usd_gate"] for s in sims)
-    fires_dynamic = any(s["would_fire_dynamic"] for s in sims)
+    routes = {}
+    for sim in sims:
+        rs = sim.get("route_sanity")
+        if rs and sim.get("route"):
+            routes[sim["route"]] = rs
+    if not routes and asset_report.get("sanity_by_route"):
+        routes = asset_report["sanity_by_route"]
+    if not routes and not observation_only:
+        # Legacy/synthetic sims without route sanity: derive verdicts
+        # from the asset report so eligibility is still route-aware.
+        try:
+            routes = pa.route_sanity(asset_report)
+        except Exception:
+            routes = {}
+    legacy_rejected = sanity_status == "rejected" and not routes
+    eligible_sims = [
+        sim for sim in sims
+        if sim.get("eligible_to_fire", True)
+        and routes.get(sim.get("route"), {}).get(
+            "eligible_to_fire", True)
+        and not legacy_rejected]
+    fires_gate = any(sim["fires_2usd_gate"] for sim in eligible_sims)
+    fires_dynamic = any(sim["would_fire_dynamic"]
+                        for sim in eligible_sims)
+    route_txt = "; ".join(
+        f"{route}: {rs.get('status')} (excess "
+        f"{rs.get('excess_gap_bps')} bps)"
+        for route, rs in sorted(routes.items()))
     if observation_only:
         kind = ("watch-only" if asset_report.get("watch_only")
                 else "DEX-DEX only")
@@ -446,55 +572,78 @@ def _decide(asset_report, sims):
             reasons.append(
                 f"cross-venue spread "
                 f"{asset_report['dex_dex_spread_bps']} bps observed")
+        if route_txt:
+            reasons.append("route sanity: " + route_txt)
         fires_gate = fires_dynamic = False
     elif spread is None:
         decision = "no_data"
         reasons.append("no DEX-vs-CEX spread could be computed "
                        "(feed missing); nothing simulated")
         fires_gate = fires_dynamic = False
-    elif sanity_status == "rejected":
-        decision = "rejected"
-        reasons.append(f"sanity check rejected: "
-                       f"{asset_report.get('sanity_reason') or 'no reason recorded'}")
-        reasons.append("rejected spreads are recorded, never simulated, "
-                       "never would_fire")
-        fires_gate = fires_dynamic = False
     elif not sims:
-        decision = "no_data"
-        reasons.append("spread observed but no simulations were built "
-                       "(e.g. no ETH price to price gas); no decision "
-                       "claimed")
+        if legacy_rejected or (routes and not any(
+                rs.get("eligible_to_fire") for rs in routes.values())):
+            decision = "rejected"
+            reasons.append(
+                "no route eligible to fire: "
+                + (route_txt or asset_report.get("sanity_reason")
+                   or "sanity rejected"))
+        else:
+            decision = "no_data"
+            reasons.append("spread observed but no simulations were "
+                           "built (e.g. no ETH price to price gas); "
+                           "no decision claimed")
         fires_gate = fires_dynamic = False
     elif fires_gate:
         decision = "would_fire"
-        best = max(sims, key=lambda s: (s["net_usd"] is not None,
-                                        s["net_usd"] or 0.0))
+        firing = [sim for sim in eligible_sims
+                  if sim["fires_2usd_gate"]]
+        best = max(firing, key=lambda sim: (
+            sim.get("primary_net_usd") is not None,
+            sim.get("primary_net_usd") or 0.0))
         reasons.append(
-            f"{best['route']}/{best['fee_basis']} net ${best['net_usd']} "
-            f">= ${PAPER_GATE_USD} paper gate at ${best['size_usd']:,.0f}")
+            f"{best['route']}/{best['fee_basis']} primary net "
+            f"${best.get('primary_net_usd')} ({best.get('decision_basis')}) "
+            f">= ${PAPER_GATE_USD} paper gate at "
+            f"${(best.get('primary_size_usd') or best['size_usd']):,.0f}")
+        if route_txt:
+            reasons.append("route sanity: " + route_txt)
         if sanity_status == "flagged":
             reasons.append(f"sanity flagged (not rejected): "
                            f"{asset_report.get('sanity_reason')}")
         reasons.append("would_fire is a shadow record only; "
                        "execution is disabled")
+    elif legacy_rejected or not eligible_sims:
+        decision = "rejected"
+        reasons.append(
+            "no route eligible to fire: "
+            + (route_txt
+               or f"sanity check rejected: "
+                  f"{asset_report.get('sanity_reason') or 'no reason recorded'}"))
+        for route, rs in sorted(routes.items()):
+            reasons.append(f"{route}: {rs.get('reason')}")
+        reasons.append("ineligible routes are recorded, never would_fire")
+        fires_gate = fires_dynamic = False
     else:
         decision = "no_trade"
-        nets = [s["net_usd"] for s in sims if s["net_usd"] is not None]
+        nets = [sim["primary_net_usd"] for sim in eligible_sims
+                if sim.get("primary_net_usd") is not None]
         if nets:
-            reasons.append(f"best simulated net ${max(nets)} < "
+            reasons.append(f"best primary net ${max(nets)} < "
                            f"${PAPER_GATE_USD} paper gate on every "
-                           "route/fee basis")
+                           "eligible route/fee basis")
         else:
-            reasons.append("simulations carry no net; nothing fires")
-        if sanity_status == "flagged":
-            reasons.append(f"sanity flagged (not rejected): "
-                           f"{asset_report.get('sanity_reason')}")
+            reasons.append("eligible simulations carry no primary "
+                           "net (exact two-leg unavailable); "
+                           "nothing fires")
+        if route_txt:
+            reasons.append("route sanity: " + route_txt)
     if decision in ("would_fire", "no_trade"):
         reasons.append(
             "dynamic threshold "
-            + ("also met on at least one route/fee basis"
+            + ("also met on at least one eligible route/fee basis"
                if fires_dynamic else
-               "not met on any route/fee basis")
+               "not met on any eligible route/fee basis")
             + " (reporting only; reserves are assumptions)")
     return {
         "decision": decision,
@@ -507,7 +656,6 @@ def _decide(asset_report, sims):
         "reasons": reasons,
         "execution": dict(EXECUTION_DISABLED),
     }
-
 
 def build_shadow_records(spread_report, live_reads,
                          simulations_by_asset=None,
@@ -553,6 +701,16 @@ def build_shadow_records(spread_report, live_reads,
                 "price": feed.get("price"),
                 "kind": feed.get("kind"),
             }
+        _live_aero = live_reads.get("live_aero_fees") or {"fees": {}}
+        _venue_fees = pa.venue_fees(asset_report, _live_aero)
+        _routes = {}
+        for _sim in sims:
+            if _sim.get("route_sanity") and _sim.get("route"):
+                _routes[_sim["route"]] = _sim["route_sanity"]
+        if len(_routes) < 2:
+            _derived = pa.route_sanity(asset_report)
+            for _route, _rs in _derived.items():
+                _routes.setdefault(_route, _rs)
         record = {
             "schema_version": SCHEMA_VERSION,
             "shadow_run_id": shadow_run_id,
@@ -597,10 +755,20 @@ def build_shadow_records(spread_report, live_reads,
                 "dex_dex_cross_bps": asset_report.get("dex_dex_spread_bps"),
                 "cex_dispersion_bps": asset_report.get(
                     "cex_max_min_spread_bps"),
+                # Fee-band excess (live venue fees; unknown labelled
+                # None when a fee is unknown — see fees.venue_fees).
+                "dex_dex_excess_gap_bps": _venue_fees["live"][
+                    "dex_dex_excess_gap_bps"],
+                "dex_dex_excess_gap_stress_bps": _venue_fees["stress"][
+                    "dex_dex_excess_gap_bps"],
+                "dex_dex_fee_band_live": _venue_fees["live"][
+                    "dex_dex_fee_band"],
             },
             "sanity": {
+                # Legacy status/reason = CEX-DEX verdict (v1 compat).
                 "status": asset_report.get("sanity_status"),
                 "reason": asset_report.get("sanity_reason"),
+                "by_route": _routes,
             },
             "fees": {
                 "aave_bps": live_reads.get("aave_fee_bps"),
@@ -614,6 +782,7 @@ def build_shadow_records(spread_report, live_reads,
                 "aero_stress_bps": AERO_STRESS_BPS,
                 "leg_fees": _leg_fees_section(
                     asset_report, live_reads, leg_fees_by_asset.get(asset)),
+                "venue_fees": _venue_fees,
                 "live_aero_fees": _live_aero_for_asset(asset, live_reads),
             },
             "simulations": sims,
@@ -719,6 +888,8 @@ def summarize_shadow_log(path=LOG_PATH):
     blocks = [b for b in blocks if b is not None]
     return {
         "log_path": path,
+        "schema_versions": dict(Counter(
+            r.get("schema_version", 1) for r in records)),
         "records": len(records),
         "malformed_lines": malformed,
         "cycles": len(cycles),
@@ -737,6 +908,14 @@ def summarize_shadow_log(path=LOG_PATH):
             [abs((r.get("spreads") or {})["dex_dex_cross_bps"])
              for r in records
              if (r.get("spreads") or {}).get("dex_dex_cross_bps") is not None]),
+        "dex_dex_excess_gap_bps": _dist_stats(
+            [(r.get("spreads") or {}).get("dex_dex_excess_gap_bps")
+             for r in records]),
+        "route_sanity_status": dict(Counter(
+            f"{route}:{rs.get('status')}"
+            for r in records
+            for route, rs in ((r.get("sanity") or {}).get(
+                "by_route") or {}).items())),
         "live_aero_fee_bps": _dist_stats(aero_fees),
         "live_aero_fee_bps_by_pool": {
             pool: _dist_stats(vals) for pool, vals in aero_by_pool.items()},
@@ -774,6 +953,10 @@ def summary_markdown(summary):
         "# Shadow mode summary",
         "",
         f"- Log: `{summary['log_path']}`",
+        f"- Schema versions: {summary.get('schema_versions')}",
+        f"- DEX-DEX excess gap bps (live fees): "
+        f"{summary.get('dex_dex_excess_gap_bps')}",
+        f"- Route sanity: {summary.get('route_sanity_status')}",
         f"- Records: {summary['records']} "
         f"(malformed lines: {summary['malformed_lines']}), "
         f"cycles: {summary['cycles']}",
@@ -852,10 +1035,10 @@ def cycle_markdown(summary, records):
     lines += [
         "",
         "Shadow only: decisions recorded, nothing executed. Simulated "
-        "nets are not profit. The $2 gate, 8.3 bps Aero stress basis, "
-        "live-fee route, sanity check and exact-impact-alongside-proxy "
-        "are unchanged from the paper engine; the dynamic threshold "
-        "is reporting only and its reserves are assumptions.",
+        "nets are not profit. Atomic primary is exact two-leg "
+        "(impact + 2 bps buffer); proxy/old-floor diagnostic. "
+        "Route-specific sanity + excess_gap_bps logged; dynamic "
+        "threshold reporting only, reserves are assumptions.",
         "",
     ]
     return "\n".join(lines)
@@ -941,12 +1124,14 @@ def run_shadow_cycle(size_usd=pa.DEFAULT_SIZE_USD, log_path=LOG_PATH,
     best_net = None
     for r in records:
         for sim in r["simulations"]:
-            if sim["net_usd"] is None:
+            _primary = sim.get("primary_net_usd", sim["net_usd"])
+            if _primary is None:
                 continue
-            if best_net is None or sim["net_usd"] > best_net["net_usd"]:
+            if best_net is None or _primary > best_net["net_usd"]:
                 best_net = {"asset": r["asset"], "route": sim["route"],
                             "fee_basis": sim["fee_basis"],
-                            "net_usd": sim["net_usd"],
+                            "net_usd": _primary,
+                            "proxy_net_usd": sim.get("proxy_net_usd"),
                             "net_bps": sim["net_bps"],
                             "breakeven_bps": sim["breakeven_bps"],
                             "size_usd": sim["size_usd"]}
