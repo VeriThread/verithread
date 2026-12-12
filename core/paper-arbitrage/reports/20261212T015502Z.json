@@ -1,0 +1,1299 @@
+{
+  "run_id": "paper-20261212T015502Z",
+  "generated_at_utc": "2026-12-12T01:55:02.949454+00:00",
+  "module": "paper_arbitrage.py",
+  "paper_only": true,
+  "disclaimer": "PAPER ONLY \u2014 no funds moved, no orders placed, no wallet involved, nothing broadcast. Simulated results are not profit.",
+  "live_reads": {
+    "aave_flashloan_premium_total_raw": 5,
+    "aave_fee_bps": 5.0,
+    "aave_fee_source": "chain",
+    "aave_fee_status": "CHAIN READ",
+    "aave_fee_rpc": "public (mainnet.base.org)",
+    "aave_pool_base": "0xA238Dd80C259a72e81d7e4664a9801593F98d1c5",
+    "aave_fee_note": "On-chain FLASHLOAN_PREMIUM_TOTAL() = 5, PercentageMath /10000 -> 0.05% = 5 bps. Fallback, if used, is the conservative 9 bps. CHAIN READ means the fee came from the chain on the named RPC; FALLBACK means every RPC failed and 9 bps was assumed.",
+    "rpc_failover": [
+      {
+        "name": "chainstack",
+        "host": "base-mainnet.core.chainstack.com",
+        "env": "VERITHREAD_CHAINSTACK_RPC_URL",
+        "configured": false
+      },
+      {
+        "name": "alchemy",
+        "host": "base-mainnet.g.alchemy.com",
+        "env": "VERITHREAD_ALCHEMY_RPC_URL",
+        "configured": false
+      },
+      {
+        "name": "drpc",
+        "host": "lb.drpc.live",
+        "env": "VERITHREAD_DRPC_RPC_URL",
+        "configured": false
+      }
+    ],
+    "rpc_note": "Public endpoint first, then configured failover endpoints (env vars, keyed URLs from Taylor, never written here). Unconfigured endpoints are skipped, never guessed.",
+    "gas_price_gwei": 0.006,
+    "gas_source": "chain",
+    "gas_rpc": "public (mainnet.base.org)",
+    "block_time_s": 0.2,
+    "latest_block": 69250646,
+    "block_time_source": "fallback block time (RuntimeError: public (mainnet.base.org): RemoteDisconnected: Remote end closed connection without response); latest block is a chain read",
+    "block_rpc": "public (mainnet.base.org)",
+    "poll_window_600_blocks": {
+      "blocks": 600,
+      "block_time_s": 0.2,
+      "window_seconds": 120.0,
+      "window_minutes": 2.0,
+      "blocks_for_20min": 6000
+    },
+    "poll_window_6000_blocks": {
+      "blocks": 6000,
+      "block_time_s": 0.2,
+      "window_seconds": 1200.0,
+      "window_minutes": 20.0,
+      "blocks_for_20min": 6000
+    }
+  },
+  "assumptions": {
+    "dex_pool_fee_bps": 5.0,
+    "cex_taker_fee_bps": 10.0,
+    "slippage_bps": 10.0,
+    "gas_units": 500000,
+    "note": "Pool fee, taker fee, slippage and gas units are explicit assumptions, not measurements. Change them and the net changes \u2014 that is the point."
+  },
+  "cost_model": {
+    "split": "Dec 11, 2026 (Claude): atomic vs cex-dex, separate break-evens",
+    "atomic": "Aave premium + TWO DEX pool fees + slippage + gas. No CEX taker. Priority/revert cost not modelled.",
+    "cex-dex": "ONE DEX pool fee + CEX taker fee + slippage + gas. No Aave premium. CEX inventory, transfer, custody and stale-price risk NOT modelled.",
+    "old_model_note": "Before this split every simulation charged Aave + one DEX fee + one CEX fee, which is neither route. Historical nets are not directly comparable to split-model nets.",
+    "aero_fee_calm_bps": 3.9,
+    "aero_fee_volatile_bps": 8.3,
+    "aero_fee_note": "Aero Slipstream fees are dynamic (Smart Fees). Do NOT use the flat 5 bps dex_pool_fee_bps for Aero legs. Sampled: 3.9 bps calm, 8.3 bps volatile (REPORTED). Per-leg fees in simulate() are IMPLEMENTED Dec 11, 2026. Live per-pool fee reads are WIRED Dec 11, 2026 (read_live_aero_fees): each Aero leg is simulated BOTH at its live fee() read at the run's block AND at the volatile case (8.3 bps) as the stress case, side by side \u2014 the live-fee route never replaces the stress case as the default. A failed live read keeps the volatile case and is labelled FALLBACK, never a chain read. The monitor records a per-pool fee where it is fixed (Uniswap tiers) and unknown for Aero.",
+    "per_leg_fees": "Implemented Dec 11, 2026: simulate() takes leg1/leg2 fees; atomic pays leg1+leg2, cex-dex pays leg1. ETH leg1 is the 0.3% pool at 30 bps \u2014 the 0.05% execution-pool alternative (5 bps) is reported alongside, never instead of, the reference sim."
+  },
+  "per_leg_fees": [
+    {
+      "asset": "ETH",
+      "leg1_fee_bps": 30.0,
+      "leg1_source": "leg1 (primary) pool fee recorded live",
+      "leg2_fee_bps": 8.3,
+      "leg2_source": "leg2 (second venue) Aero dynamic Smart Fee unknown live \u2014 volatile case 8.3 bps modelled (REPORTED)",
+      "execution_pool": {
+        "fee_bps": 5.0,
+        "note": "WETH/USDC Uniswap V3 0.05%, $4.3M Dec 11 \u2014 fee 5 bps fixed tier; address pinned in spread_monitor.UNISWAP_POOL_FEE_BPS. Price reference remains the 0.3% pool ($71.4M)."
+      }
+    },
+    {
+      "asset": "BTC",
+      "leg1_fee_bps": 5.0,
+      "leg1_source": "leg1 (primary) pool fee recorded live",
+      "leg2_fee_bps": 8.3,
+      "leg2_source": "leg2 (second venue) Aero dynamic Smart Fee unknown live \u2014 volatile case 8.3 bps modelled (REPORTED)",
+      "execution_pool": null
+    }
+  ],
+  "sizing": {
+    "grid_usd": [
+      100.0,
+      250.0,
+      500.0,
+      1000.0,
+      2500.0,
+      5000.0,
+      10000.0
+    ],
+    "max_depth_fraction": 0.01,
+    "max_impact_fraction_of_spread": 0.3333333333333333,
+    "note": "Paper-only grid search: size <= 1% of the observed DEX leg's liquidity (proxy for in-range depth) and modelled impact <= 1/3 of gross spread. Second-leg depth is not measured. Impact is a coarse proxy; the Quoter is the real measurement (M1)."
+  },
+  "size_usd": 10000.0,
+  "threshold_bps": 50.0,
+  "min_profit_usd": 2.0,
+  "live_min_profit_usd": 10.0,
+  "min_profit_note": "Paper-test threshold lowered $10 -> $2 Dec 11, 2026 per Taylor, to see pipeline fire. Live contract default remains $10. $2 is below a viable edge.",
+  "spread_report_id": "spread-20261212T015506Z",
+  "live_aero_fees": {
+    "fees": {
+      "0x4a7af46bc8abc00048c6c7920a1488daf568366c": {
+        "pool_address": "0x4A7af46bC8aBc00048c6c7920a1488DAF568366c",
+        "pool_name": "WETH/USDC Aero",
+        "asset": "ETH",
+        "leg": "leg2",
+        "fee_pips": 384,
+        "fee_bps": 3.84,
+        "block": 69250646,
+        "status": "chain",
+        "rpc": "public (mainnet.base.org) \u2014 no failover configured",
+        "error": null
+      },
+      "0x42609aa1e58c5dd7e5a012dc74118fff975f0eac": {
+        "pool_address": "0x42609aA1E58C5dD7E5a012DC74118fFf975F0Eac",
+        "pool_name": "cbBTC/USDC Aero",
+        "asset": "BTC",
+        "leg": "leg2",
+        "fee_pips": 268,
+        "fee_bps": 2.68,
+        "block": 69250646,
+        "status": "chain",
+        "rpc": "public (mainnet.base.org) \u2014 no failover configured",
+        "error": null
+      },
+      "0xf668e21993f0acd7ab00bb1cfbaed0df28a3c8ec": {
+        "pool_address": "0xF668e21993f0ACd7ab00BB1cFbAeD0df28A3C8EC",
+        "pool_name": "NVDAc/USDC Aero",
+        "asset": "NVDAc",
+        "leg": "leg1",
+        "fee_pips": 218,
+        "fee_bps": 2.18,
+        "block": 69250646,
+        "status": "chain",
+        "rpc": "public (mainnet.base.org) \u2014 no failover configured",
+        "error": null
+      },
+      "0xbb5507daae822ba89c4da61bbfdf4b49a1666bac": {
+        "pool_address": "0xbB5507DaaE822ba89C4dA61BbfDf4b49a1666BAc",
+        "pool_name": "cbBTC/WETH Aero",
+        "asset": "BTCETH",
+        "leg": "leg2",
+        "fee_pips": 250,
+        "fee_bps": 2.5,
+        "block": 69250646,
+        "status": "chain",
+        "rpc": "public (mainnet.base.org) \u2014 no failover configured",
+        "error": null
+      }
+    },
+    "block": 69250646,
+    "rpc": "public (mainnet.base.org) \u2014 no failover configured"
+  },
+  "simulations": [
+    {
+      "asset": "ETH",
+      "route": "atomic",
+      "size_usd": 10000.0,
+      "spread_bps_observed": 7.76,
+      "gross_gain_usd": 7.76,
+      "aave_fee_bps": 5.0,
+      "aave_fee_applied_bps": 5.0,
+      "aave_fee_usd": 5.0,
+      "dex_pool_fee_bps": 30.0,
+      "leg1_fee_bps": 30.0,
+      "leg2_fee_bps": 8.3,
+      "dex_fee_total_bps": 38.3,
+      "leg_fee_sources": "leg1: leg1 (primary) pool fee recorded live; leg2: leg2 (second venue) Aero dynamic Smart Fee unknown live \u2014 volatile case 8.3 bps modelled (REPORTED)",
+      "dex_legs": 2,
+      "dex_pool_fee_usd": 38.3,
+      "cex_taker_fee_bps": 10.0,
+      "cex_taker_fee_applied_bps": 0.0,
+      "cex_taker_fee_usd": 0.0,
+      "slippage_bps": 10.0,
+      "slippage_usd": 10.0,
+      "gas_units": 500000,
+      "gas_price_gwei": 0.006,
+      "gas_eth": 3e-06,
+      "eth_price_usd": 1456.17,
+      "gas_usd": 0.0044,
+      "total_cost_usd": 53.3044,
+      "net_usd": -45.5444,
+      "net_bps": -45.54,
+      "breakeven_spread_bps": 53.3,
+      "unmodelled": "priority fee / revert cost not modelled; gas here is base fee only. No CEX leg involved.",
+      "profitable": false,
+      "min_profit_usd": 2.0,
+      "fires_to_next_stage": false,
+      "meets_live_min_profit": false,
+      "verdict": "PAPER LOSS \u2014 fees and gas ate the spread",
+      "fee_basis": "stress",
+      "spread_sign": "DEX dearer than CEX",
+      "observed_spread_bps": 7.76,
+      "above_threshold": false,
+      "sanity_status": "ok",
+      "sanity_reason": "",
+      "execution_pool": {
+        "fee_bps": 5.0,
+        "net_usd": -20.5444,
+        "net_bps": -20.54,
+        "breakeven_spread_bps": 28.3,
+        "note": "WETH/USDC Uniswap V3 0.05%, $4.3M Dec 11 \u2014 fee 5 bps fixed tier; address pinned in spread_monitor.UNISWAP_POOL_FEE_BPS. Price reference remains the 0.3% pool ($71.4M)."
+      },
+      "dex_liquidity_usd": 71803307.86,
+      "optimal_size_usd": 100.0,
+      "optimal_net_usd": -0.4598,
+      "optimal_impact_bps": 0.03,
+      "size_recommendation": "best size $100 nets $-0.4598 (< $2.0 paper min-profit) \u2014 do not fire",
+      "size_cap_reason": "",
+      "sizing_grid": [
+        {
+          "size_usd": 100.0,
+          "impact_bps": 0.03,
+          "effective_slippage_bps": 10.0,
+          "net_usd": -0.4598,
+          "net_bps": -45.98,
+          "breakeven_spread_bps": 53.74,
+          "passes_caps": true,
+          "cap_reasons": []
+        },
+        {
+          "size_usd": 250.0,
+          "impact_bps": 0.07,
+          "effective_slippage_bps": 10.0,
+          "net_usd": -1.1429,
+          "net_bps": -45.71,
+          "breakeven_spread_bps": 53.47,
+          "passes_caps": true,
+          "cap_reasons": []
+        },
+        {
+          "size_usd": 500.0,
+          "impact_bps": 0.14,
+          "effective_slippage_bps": 10.0,
+          "net_usd": -2.2814,
+          "net_bps": -45.63,
+          "breakeven_spread_bps": 53.39,
+          "passes_caps": true,
+          "cap_reasons": []
+        },
+        {
+          "size_usd": 1000.0,
+          "impact_bps": 0.28,
+          "effective_slippage_bps": 10.0,
+          "net_usd": -4.5584,
+          "net_bps": -45.58,
+          "breakeven_spread_bps": 53.34,
+          "passes_caps": true,
+          "cap_reasons": []
+        },
+        {
+          "size_usd": 2500.0,
+          "impact_bps": 0.7,
+          "effective_slippage_bps": 10.0,
+          "net_usd": -11.3894,
+          "net_bps": -45.56,
+          "breakeven_spread_bps": 53.32,
+          "passes_caps": true,
+          "cap_reasons": []
+        },
+        {
+          "size_usd": 5000.0,
+          "impact_bps": 1.39,
+          "effective_slippage_bps": 10.0,
+          "net_usd": -22.7744,
+          "net_bps": -45.55,
+          "breakeven_spread_bps": 53.31,
+          "passes_caps": true,
+          "cap_reasons": []
+        },
+        {
+          "size_usd": 10000.0,
+          "impact_bps": 2.78,
+          "effective_slippage_bps": 10.0,
+          "net_usd": -45.5444,
+          "net_bps": -45.54,
+          "breakeven_spread_bps": 53.3,
+          "passes_caps": false,
+          "cap_reasons": [
+            "impact 2.78 bps > 1/3 of spread 7.76 bps"
+          ]
+        }
+      ]
+    },
+    {
+      "asset": "ETH",
+      "route": "cex-dex",
+      "size_usd": 10000.0,
+      "spread_bps_observed": 7.76,
+      "gross_gain_usd": 7.76,
+      "aave_fee_bps": 5.0,
+      "aave_fee_applied_bps": 0.0,
+      "aave_fee_usd": 0.0,
+      "dex_pool_fee_bps": 30.0,
+      "leg1_fee_bps": 30.0,
+      "leg2_fee_bps": 8.3,
+      "dex_fee_total_bps": 30.0,
+      "leg_fee_sources": "leg1: leg1 (primary) pool fee recorded live; leg2: leg2 (second venue) Aero dynamic Smart Fee unknown live \u2014 volatile case 8.3 bps modelled (REPORTED)",
+      "dex_legs": 1,
+      "dex_pool_fee_usd": 30.0,
+      "cex_taker_fee_bps": 10.0,
+      "cex_taker_fee_applied_bps": 10.0,
+      "cex_taker_fee_usd": 10.0,
+      "slippage_bps": 10.0,
+      "slippage_usd": 10.0,
+      "gas_units": 500000,
+      "gas_price_gwei": 0.006,
+      "gas_eth": 3e-06,
+      "eth_price_usd": 1456.17,
+      "gas_usd": 0.0044,
+      "total_cost_usd": 50.0044,
+      "net_usd": -42.2444,
+      "net_bps": -42.24,
+      "breakeven_spread_bps": 50.0,
+      "unmodelled": "CEX inventory, transfer/withdrawal, custody and stale-price risk NOT modelled. No flash loan.",
+      "profitable": false,
+      "min_profit_usd": 2.0,
+      "fires_to_next_stage": false,
+      "meets_live_min_profit": false,
+      "verdict": "PAPER LOSS \u2014 fees and gas ate the spread",
+      "fee_basis": "stress",
+      "spread_sign": "DEX dearer than CEX",
+      "observed_spread_bps": 7.76,
+      "above_threshold": false,
+      "sanity_status": "ok",
+      "sanity_reason": "",
+      "execution_pool": {
+        "fee_bps": 5.0,
+        "net_usd": -17.2444,
+        "net_bps": -17.24,
+        "breakeven_spread_bps": 25.0,
+        "note": "WETH/USDC Uniswap V3 0.05%, $4.3M Dec 11 \u2014 fee 5 bps fixed tier; address pinned in spread_monitor.UNISWAP_POOL_FEE_BPS. Price reference remains the 0.3% pool ($71.4M)."
+      },
+      "dex_liquidity_usd": 71803307.86,
+      "optimal_size_usd": 100.0,
+      "optimal_net_usd": -0.4268,
+      "optimal_impact_bps": 0.03,
+      "size_recommendation": "best size $100 nets $-0.4268 (< $2.0 paper min-profit) \u2014 do not fire",
+      "size_cap_reason": "",
+      "sizing_grid": [
+        {
+          "size_usd": 100.0,
+          "impact_bps": 0.03,
+          "effective_slippage_bps": 10.0,
+          "net_usd": -0.4268,
+          "net_bps": -42.68,
+          "breakeven_spread_bps": 50.44,
+          "passes_caps": true,
+          "cap_reasons": []
+        },
+        {
+          "size_usd": 250.0,
+          "impact_bps": 0.07,
+          "effective_slippage_bps": 10.0,
+          "net_usd": -1.0604,
+          "net_bps": -42.41,
+          "breakeven_spread_bps": 50.17,
+          "passes_caps": true,
+          "cap_reasons": []
+        },
+        {
+          "size_usd": 500.0,
+          "impact_bps": 0.14,
+          "effective_slippage_bps": 10.0,
+          "net_usd": -2.1164,
+          "net_bps": -42.33,
+          "breakeven_spread_bps": 50.09,
+          "passes_caps": true,
+          "cap_reasons": []
+        },
+        {
+          "size_usd": 1000.0,
+          "impact_bps": 0.28,
+          "effective_slippage_bps": 10.0,
+          "net_usd": -4.2284,
+          "net_bps": -42.28,
+          "breakeven_spread_bps": 50.04,
+          "passes_caps": true,
+          "cap_reasons": []
+        },
+        {
+          "size_usd": 2500.0,
+          "impact_bps": 0.7,
+          "effective_slippage_bps": 10.0,
+          "net_usd": -10.5644,
+          "net_bps": -42.26,
+          "breakeven_spread_bps": 50.02,
+          "passes_caps": true,
+          "cap_reasons": []
+        },
+        {
+          "size_usd": 5000.0,
+          "impact_bps": 1.39,
+          "effective_slippage_bps": 10.0,
+          "net_usd": -21.1244,
+          "net_bps": -42.25,
+          "breakeven_spread_bps": 50.01,
+          "passes_caps": true,
+          "cap_reasons": []
+        },
+        {
+          "size_usd": 10000.0,
+          "impact_bps": 2.78,
+          "effective_slippage_bps": 10.0,
+          "net_usd": -42.2444,
+          "net_bps": -42.24,
+          "breakeven_spread_bps": 50.0,
+          "passes_caps": false,
+          "cap_reasons": [
+            "impact 2.78 bps > 1/3 of spread 7.76 bps"
+          ]
+        }
+      ]
+    },
+    {
+      "asset": "BTC",
+      "route": "atomic",
+      "size_usd": 10000.0,
+      "spread_bps_observed": 0.93,
+      "gross_gain_usd": 0.93,
+      "aave_fee_bps": 5.0,
+      "aave_fee_applied_bps": 5.0,
+      "aave_fee_usd": 5.0,
+      "dex_pool_fee_bps": 5.0,
+      "leg1_fee_bps": 5.0,
+      "leg2_fee_bps": 8.3,
+      "dex_fee_total_bps": 13.3,
+      "leg_fee_sources": "leg1: leg1 (primary) pool fee recorded live; leg2: leg2 (second venue) Aero dynamic Smart Fee unknown live \u2014 volatile case 8.3 bps modelled (REPORTED)",
+      "dex_legs": 2,
+      "dex_pool_fee_usd": 13.3,
+      "cex_taker_fee_bps": 10.0,
+      "cex_taker_fee_applied_bps": 0.0,
+      "cex_taker_fee_usd": 0.0,
+      "slippage_bps": 10.0,
+      "slippage_usd": 10.0,
+      "gas_units": 500000,
+      "gas_price_gwei": 0.006,
+      "gas_eth": 3e-06,
+      "eth_price_usd": 1456.17,
+      "gas_usd": 0.0044,
+      "total_cost_usd": 28.3044,
+      "net_usd": -27.3744,
+      "net_bps": -27.37,
+      "breakeven_spread_bps": 28.3,
+      "unmodelled": "priority fee / revert cost not modelled; gas here is base fee only. No CEX leg involved.",
+      "profitable": false,
+      "min_profit_usd": 2.0,
+      "fires_to_next_stage": false,
+      "meets_live_min_profit": false,
+      "verdict": "PAPER LOSS \u2014 fees and gas ate the spread",
+      "fee_basis": "stress",
+      "spread_sign": "DEX dearer than CEX",
+      "observed_spread_bps": 0.93,
+      "above_threshold": false,
+      "sanity_status": "ok",
+      "sanity_reason": "",
+      "execution_pool": null,
+      "dex_liquidity_usd": 4575865.33,
+      "optimal_size_usd": 0.0,
+      "optimal_net_usd": null,
+      "optimal_impact_bps": null,
+      "size_recommendation": "SKIP \u2014 no size passes the depth/impact caps",
+      "size_cap_reason": "impact 0.44 bps > 1/3 of spread 0.93 bps; impact 1.09 bps > 1/3 of spread 0.93 bps; impact 10.91 bps > 1/3 of spread 0.93 bps; impact 2.18 bps > 1/3 of spread 0.93 bps; impact 21.81 bps > 1/3 of spread 0.93 bps; impact 4.37 bps > 1/3 of spread 0.93 bps; impact 43.52 bps > 1/3 of spread 0.93 bps",
+      "sizing_grid": [
+        {
+          "size_usd": 100.0,
+          "impact_bps": 0.44,
+          "effective_slippage_bps": 10.0,
+          "net_usd": -0.2781,
+          "net_bps": -27.81,
+          "breakeven_spread_bps": 28.74,
+          "passes_caps": false,
+          "cap_reasons": [
+            "impact 0.44 bps > 1/3 of spread 0.93 bps"
+          ]
+        },
+        {
+          "size_usd": 250.0,
+          "impact_bps": 1.09,
+          "effective_slippage_bps": 10.0,
+          "net_usd": -0.6886,
+          "net_bps": -27.54,
+          "breakeven_spread_bps": 28.47,
+          "passes_caps": false,
+          "cap_reasons": [
+            "impact 1.09 bps > 1/3 of spread 0.93 bps"
+          ]
+        },
+        {
+          "size_usd": 500.0,
+          "impact_bps": 2.18,
+          "effective_slippage_bps": 10.0,
+          "net_usd": -1.3729,
+          "net_bps": -27.46,
+          "breakeven_spread_bps": 28.39,
+          "passes_caps": false,
+          "cap_reasons": [
+            "impact 2.18 bps > 1/3 of spread 0.93 bps"
+          ]
+        },
+        {
+          "size_usd": 1000.0,
+          "impact_bps": 4.37,
+          "effective_slippage_bps": 10.0,
+          "net_usd": -2.7414,
+          "net_bps": -27.41,
+          "breakeven_spread_bps": 28.34,
+          "passes_caps": false,
+          "cap_reasons": [
+            "impact 4.37 bps > 1/3 of spread 0.93 bps"
+          ]
+        },
+        {
+          "size_usd": 2500.0,
+          "impact_bps": 10.91,
+          "effective_slippage_bps": 10.91,
+          "net_usd": -7.0744,
+          "net_bps": -28.3,
+          "breakeven_spread_bps": 29.23,
+          "passes_caps": false,
+          "cap_reasons": [
+            "impact 10.91 bps > 1/3 of spread 0.93 bps"
+          ]
+        },
+        {
+          "size_usd": 5000.0,
+          "impact_bps": 21.81,
+          "effective_slippage_bps": 21.81,
+          "net_usd": -19.5944,
+          "net_bps": -39.19,
+          "breakeven_spread_bps": 40.12,
+          "passes_caps": false,
+          "cap_reasons": [
+            "impact 21.81 bps > 1/3 of spread 0.93 bps"
+          ]
+        },
+        {
+          "size_usd": 10000.0,
+          "impact_bps": 43.52,
+          "effective_slippage_bps": 43.52,
+          "net_usd": -60.8944,
+          "net_bps": -60.89,
+          "breakeven_spread_bps": 61.82,
+          "passes_caps": false,
+          "cap_reasons": [
+            "impact 43.52 bps > 1/3 of spread 0.93 bps"
+          ]
+        }
+      ]
+    },
+    {
+      "asset": "BTC",
+      "route": "cex-dex",
+      "size_usd": 10000.0,
+      "spread_bps_observed": 0.93,
+      "gross_gain_usd": 0.93,
+      "aave_fee_bps": 5.0,
+      "aave_fee_applied_bps": 0.0,
+      "aave_fee_usd": 0.0,
+      "dex_pool_fee_bps": 5.0,
+      "leg1_fee_bps": 5.0,
+      "leg2_fee_bps": 8.3,
+      "dex_fee_total_bps": 5.0,
+      "leg_fee_sources": "leg1: leg1 (primary) pool fee recorded live; leg2: leg2 (second venue) Aero dynamic Smart Fee unknown live \u2014 volatile case 8.3 bps modelled (REPORTED)",
+      "dex_legs": 1,
+      "dex_pool_fee_usd": 5.0,
+      "cex_taker_fee_bps": 10.0,
+      "cex_taker_fee_applied_bps": 10.0,
+      "cex_taker_fee_usd": 10.0,
+      "slippage_bps": 10.0,
+      "slippage_usd": 10.0,
+      "gas_units": 500000,
+      "gas_price_gwei": 0.006,
+      "gas_eth": 3e-06,
+      "eth_price_usd": 1456.17,
+      "gas_usd": 0.0044,
+      "total_cost_usd": 25.0044,
+      "net_usd": -24.0744,
+      "net_bps": -24.07,
+      "breakeven_spread_bps": 25.0,
+      "unmodelled": "CEX inventory, transfer/withdrawal, custody and stale-price risk NOT modelled. No flash loan.",
+      "profitable": false,
+      "min_profit_usd": 2.0,
+      "fires_to_next_stage": false,
+      "meets_live_min_profit": false,
+      "verdict": "PAPER LOSS \u2014 fees and gas ate the spread",
+      "fee_basis": "stress",
+      "spread_sign": "DEX dearer than CEX",
+      "observed_spread_bps": 0.93,
+      "above_threshold": false,
+      "sanity_status": "ok",
+      "sanity_reason": "",
+      "execution_pool": null,
+      "dex_liquidity_usd": 4575865.33,
+      "optimal_size_usd": 0.0,
+      "optimal_net_usd": null,
+      "optimal_impact_bps": null,
+      "size_recommendation": "SKIP \u2014 no size passes the depth/impact caps",
+      "size_cap_reason": "impact 0.44 bps > 1/3 of spread 0.93 bps; impact 1.09 bps > 1/3 of spread 0.93 bps; impact 10.91 bps > 1/3 of spread 0.93 bps; impact 2.18 bps > 1/3 of spread 0.93 bps; impact 21.81 bps > 1/3 of spread 0.93 bps; impact 4.37 bps > 1/3 of spread 0.93 bps; impact 43.52 bps > 1/3 of spread 0.93 bps",
+      "sizing_grid": [
+        {
+          "size_usd": 100.0,
+          "impact_bps": 0.44,
+          "effective_slippage_bps": 10.0,
+          "net_usd": -0.2451,
+          "net_bps": -24.51,
+          "breakeven_spread_bps": 25.44,
+          "passes_caps": false,
+          "cap_reasons": [
+            "impact 0.44 bps > 1/3 of spread 0.93 bps"
+          ]
+        },
+        {
+          "size_usd": 250.0,
+          "impact_bps": 1.09,
+          "effective_slippage_bps": 10.0,
+          "net_usd": -0.6061,
+          "net_bps": -24.24,
+          "breakeven_spread_bps": 25.17,
+          "passes_caps": false,
+          "cap_reasons": [
+            "impact 1.09 bps > 1/3 of spread 0.93 bps"
+          ]
+        },
+        {
+          "size_usd": 500.0,
+          "impact_bps": 2.18,
+          "effective_slippage_bps": 10.0,
+          "net_usd": -1.2079,
+          "net_bps": -24.16,
+          "breakeven_spread_bps": 25.09,
+          "passes_caps": false,
+          "cap_reasons": [
+            "impact 2.18 bps > 1/3 of spread 0.93 bps"
+          ]
+        },
+        {
+          "size_usd": 1000.0,
+          "impact_bps": 4.37,
+          "effective_slippage_bps": 10.0,
+          "net_usd": -2.4114,
+          "net_bps": -24.11,
+          "breakeven_spread_bps": 25.04,
+          "passes_caps": false,
+          "cap_reasons": [
+            "impact 4.37 bps > 1/3 of spread 0.93 bps"
+          ]
+        },
+        {
+          "size_usd": 2500.0,
+          "impact_bps": 10.91,
+          "effective_slippage_bps": 10.91,
+          "net_usd": -6.2494,
+          "net_bps": -25.0,
+          "breakeven_spread_bps": 25.93,
+          "passes_caps": false,
+          "cap_reasons": [
+            "impact 10.91 bps > 1/3 of spread 0.93 bps"
+          ]
+        },
+        {
+          "size_usd": 5000.0,
+          "impact_bps": 21.81,
+          "effective_slippage_bps": 21.81,
+          "net_usd": -17.9444,
+          "net_bps": -35.89,
+          "breakeven_spread_bps": 36.82,
+          "passes_caps": false,
+          "cap_reasons": [
+            "impact 21.81 bps > 1/3 of spread 0.93 bps"
+          ]
+        },
+        {
+          "size_usd": 10000.0,
+          "impact_bps": 43.52,
+          "effective_slippage_bps": 43.52,
+          "net_usd": -57.5944,
+          "net_bps": -57.59,
+          "breakeven_spread_bps": 58.52,
+          "passes_caps": false,
+          "cap_reasons": [
+            "impact 43.52 bps > 1/3 of spread 0.93 bps"
+          ]
+        }
+      ]
+    }
+  ],
+  "live_fee_simulations": [
+    {
+      "asset": "ETH",
+      "route": "atomic",
+      "size_usd": 10000.0,
+      "spread_bps_observed": 7.76,
+      "gross_gain_usd": 7.76,
+      "aave_fee_bps": 5.0,
+      "aave_fee_applied_bps": 5.0,
+      "aave_fee_usd": 5.0,
+      "dex_pool_fee_bps": 30.0,
+      "leg1_fee_bps": 30.0,
+      "leg2_fee_bps": 3.84,
+      "dex_fee_total_bps": 33.84,
+      "leg_fee_sources": "leg1: leg1 (primary) pool fee recorded live; leg2: leg2 Aero fee LIVE: 384 pips = 3.84 bps, fee() read at block 69250646 via public (mainnet.base.org) \u2014 no failover configured",
+      "dex_legs": 2,
+      "dex_pool_fee_usd": 33.84,
+      "cex_taker_fee_bps": 10.0,
+      "cex_taker_fee_applied_bps": 0.0,
+      "cex_taker_fee_usd": 0.0,
+      "slippage_bps": 10.0,
+      "slippage_usd": 10.0,
+      "gas_units": 500000,
+      "gas_price_gwei": 0.006,
+      "gas_eth": 3e-06,
+      "eth_price_usd": 1456.17,
+      "gas_usd": 0.0044,
+      "total_cost_usd": 48.8444,
+      "net_usd": -41.0844,
+      "net_bps": -41.08,
+      "breakeven_spread_bps": 48.84,
+      "unmodelled": "priority fee / revert cost not modelled; gas here is base fee only. No CEX leg involved.",
+      "profitable": false,
+      "min_profit_usd": 2.0,
+      "fires_to_next_stage": false,
+      "meets_live_min_profit": false,
+      "verdict": "PAPER LOSS \u2014 fees and gas ate the spread",
+      "fee_basis": "live",
+      "spread_sign": "DEX dearer than CEX",
+      "observed_spread_bps": 7.76,
+      "above_threshold": false,
+      "sanity_status": "ok",
+      "sanity_reason": "",
+      "execution_pool": {
+        "fee_bps": 5.0,
+        "net_usd": -16.0844,
+        "net_bps": -16.08,
+        "breakeven_spread_bps": 23.84,
+        "note": "WETH/USDC Uniswap V3 0.05%, $4.3M Dec 11 \u2014 fee 5 bps fixed tier; address pinned in spread_monitor.UNISWAP_POOL_FEE_BPS. Price reference remains the 0.3% pool ($71.4M)."
+      },
+      "dex_liquidity_usd": 71803307.86,
+      "optimal_size_usd": 100.0,
+      "optimal_net_usd": -0.4152,
+      "optimal_impact_bps": 0.03,
+      "size_recommendation": "best size $100 nets $-0.4152 (< $2.0 paper min-profit) \u2014 do not fire",
+      "size_cap_reason": "",
+      "sizing_grid": [
+        {
+          "size_usd": 100.0,
+          "impact_bps": 0.03,
+          "effective_slippage_bps": 10.0,
+          "net_usd": -0.4152,
+          "net_bps": -41.52,
+          "breakeven_spread_bps": 49.28,
+          "passes_caps": true,
+          "cap_reasons": []
+        },
+        {
+          "size_usd": 250.0,
+          "impact_bps": 0.07,
+          "effective_slippage_bps": 10.0,
+          "net_usd": -1.0314,
+          "net_bps": -41.25,
+          "breakeven_spread_bps": 49.01,
+          "passes_caps": true,
+          "cap_reasons": []
+        },
+        {
+          "size_usd": 500.0,
+          "impact_bps": 0.14,
+          "effective_slippage_bps": 10.0,
+          "net_usd": -2.0584,
+          "net_bps": -41.17,
+          "breakeven_spread_bps": 48.93,
+          "passes_caps": true,
+          "cap_reasons": []
+        },
+        {
+          "size_usd": 1000.0,
+          "impact_bps": 0.28,
+          "effective_slippage_bps": 10.0,
+          "net_usd": -4.1124,
+          "net_bps": -41.12,
+          "breakeven_spread_bps": 48.88,
+          "passes_caps": true,
+          "cap_reasons": []
+        },
+        {
+          "size_usd": 2500.0,
+          "impact_bps": 0.7,
+          "effective_slippage_bps": 10.0,
+          "net_usd": -10.2744,
+          "net_bps": -41.1,
+          "breakeven_spread_bps": 48.86,
+          "passes_caps": true,
+          "cap_reasons": []
+        },
+        {
+          "size_usd": 5000.0,
+          "impact_bps": 1.39,
+          "effective_slippage_bps": 10.0,
+          "net_usd": -20.5444,
+          "net_bps": -41.09,
+          "breakeven_spread_bps": 48.85,
+          "passes_caps": true,
+          "cap_reasons": []
+        },
+        {
+          "size_usd": 10000.0,
+          "impact_bps": 2.78,
+          "effective_slippage_bps": 10.0,
+          "net_usd": -41.0844,
+          "net_bps": -41.08,
+          "breakeven_spread_bps": 48.84,
+          "passes_caps": false,
+          "cap_reasons": [
+            "impact 2.78 bps > 1/3 of spread 7.76 bps"
+          ]
+        }
+      ]
+    },
+    {
+      "asset": "ETH",
+      "route": "cex-dex",
+      "size_usd": 10000.0,
+      "spread_bps_observed": 7.76,
+      "gross_gain_usd": 7.76,
+      "aave_fee_bps": 5.0,
+      "aave_fee_applied_bps": 0.0,
+      "aave_fee_usd": 0.0,
+      "dex_pool_fee_bps": 30.0,
+      "leg1_fee_bps": 30.0,
+      "leg2_fee_bps": 3.84,
+      "dex_fee_total_bps": 30.0,
+      "leg_fee_sources": "leg1: leg1 (primary) pool fee recorded live; leg2: leg2 Aero fee LIVE: 384 pips = 3.84 bps, fee() read at block 69250646 via public (mainnet.base.org) \u2014 no failover configured",
+      "dex_legs": 1,
+      "dex_pool_fee_usd": 30.0,
+      "cex_taker_fee_bps": 10.0,
+      "cex_taker_fee_applied_bps": 10.0,
+      "cex_taker_fee_usd": 10.0,
+      "slippage_bps": 10.0,
+      "slippage_usd": 10.0,
+      "gas_units": 500000,
+      "gas_price_gwei": 0.006,
+      "gas_eth": 3e-06,
+      "eth_price_usd": 1456.17,
+      "gas_usd": 0.0044,
+      "total_cost_usd": 50.0044,
+      "net_usd": -42.2444,
+      "net_bps": -42.24,
+      "breakeven_spread_bps": 50.0,
+      "unmodelled": "CEX inventory, transfer/withdrawal, custody and stale-price risk NOT modelled. No flash loan.",
+      "profitable": false,
+      "min_profit_usd": 2.0,
+      "fires_to_next_stage": false,
+      "meets_live_min_profit": false,
+      "verdict": "PAPER LOSS \u2014 fees and gas ate the spread",
+      "fee_basis": "live",
+      "spread_sign": "DEX dearer than CEX",
+      "observed_spread_bps": 7.76,
+      "above_threshold": false,
+      "sanity_status": "ok",
+      "sanity_reason": "",
+      "execution_pool": {
+        "fee_bps": 5.0,
+        "net_usd": -17.2444,
+        "net_bps": -17.24,
+        "breakeven_spread_bps": 25.0,
+        "note": "WETH/USDC Uniswap V3 0.05%, $4.3M Dec 11 \u2014 fee 5 bps fixed tier; address pinned in spread_monitor.UNISWAP_POOL_FEE_BPS. Price reference remains the 0.3% pool ($71.4M)."
+      },
+      "dex_liquidity_usd": 71803307.86,
+      "optimal_size_usd": 100.0,
+      "optimal_net_usd": -0.4268,
+      "optimal_impact_bps": 0.03,
+      "size_recommendation": "best size $100 nets $-0.4268 (< $2.0 paper min-profit) \u2014 do not fire",
+      "size_cap_reason": "",
+      "sizing_grid": [
+        {
+          "size_usd": 100.0,
+          "impact_bps": 0.03,
+          "effective_slippage_bps": 10.0,
+          "net_usd": -0.4268,
+          "net_bps": -42.68,
+          "breakeven_spread_bps": 50.44,
+          "passes_caps": true,
+          "cap_reasons": []
+        },
+        {
+          "size_usd": 250.0,
+          "impact_bps": 0.07,
+          "effective_slippage_bps": 10.0,
+          "net_usd": -1.0604,
+          "net_bps": -42.41,
+          "breakeven_spread_bps": 50.17,
+          "passes_caps": true,
+          "cap_reasons": []
+        },
+        {
+          "size_usd": 500.0,
+          "impact_bps": 0.14,
+          "effective_slippage_bps": 10.0,
+          "net_usd": -2.1164,
+          "net_bps": -42.33,
+          "breakeven_spread_bps": 50.09,
+          "passes_caps": true,
+          "cap_reasons": []
+        },
+        {
+          "size_usd": 1000.0,
+          "impact_bps": 0.28,
+          "effective_slippage_bps": 10.0,
+          "net_usd": -4.2284,
+          "net_bps": -42.28,
+          "breakeven_spread_bps": 50.04,
+          "passes_caps": true,
+          "cap_reasons": []
+        },
+        {
+          "size_usd": 2500.0,
+          "impact_bps": 0.7,
+          "effective_slippage_bps": 10.0,
+          "net_usd": -10.5644,
+          "net_bps": -42.26,
+          "breakeven_spread_bps": 50.02,
+          "passes_caps": true,
+          "cap_reasons": []
+        },
+        {
+          "size_usd": 5000.0,
+          "impact_bps": 1.39,
+          "effective_slippage_bps": 10.0,
+          "net_usd": -21.1244,
+          "net_bps": -42.25,
+          "breakeven_spread_bps": 50.01,
+          "passes_caps": true,
+          "cap_reasons": []
+        },
+        {
+          "size_usd": 10000.0,
+          "impact_bps": 2.78,
+          "effective_slippage_bps": 10.0,
+          "net_usd": -42.2444,
+          "net_bps": -42.24,
+          "breakeven_spread_bps": 50.0,
+          "passes_caps": false,
+          "cap_reasons": [
+            "impact 2.78 bps > 1/3 of spread 7.76 bps"
+          ]
+        }
+      ]
+    },
+    {
+      "asset": "BTC",
+      "route": "atomic",
+      "size_usd": 10000.0,
+      "spread_bps_observed": 0.93,
+      "gross_gain_usd": 0.93,
+      "aave_fee_bps": 5.0,
+      "aave_fee_applied_bps": 5.0,
+      "aave_fee_usd": 5.0,
+      "dex_pool_fee_bps": 5.0,
+      "leg1_fee_bps": 5.0,
+      "leg2_fee_bps": 2.68,
+      "dex_fee_total_bps": 7.68,
+      "leg_fee_sources": "leg1: leg1 (primary) pool fee recorded live; leg2: leg2 Aero fee LIVE: 268 pips = 2.68 bps, fee() read at block 69250646 via public (mainnet.base.org) \u2014 no failover configured",
+      "dex_legs": 2,
+      "dex_pool_fee_usd": 7.68,
+      "cex_taker_fee_bps": 10.0,
+      "cex_taker_fee_applied_bps": 0.0,
+      "cex_taker_fee_usd": 0.0,
+      "slippage_bps": 10.0,
+      "slippage_usd": 10.0,
+      "gas_units": 500000,
+      "gas_price_gwei": 0.006,
+      "gas_eth": 3e-06,
+      "eth_price_usd": 1456.17,
+      "gas_usd": 0.0044,
+      "total_cost_usd": 22.6844,
+      "net_usd": -21.7544,
+      "net_bps": -21.75,
+      "breakeven_spread_bps": 22.68,
+      "unmodelled": "priority fee / revert cost not modelled; gas here is base fee only. No CEX leg involved.",
+      "profitable": false,
+      "min_profit_usd": 2.0,
+      "fires_to_next_stage": false,
+      "meets_live_min_profit": false,
+      "verdict": "PAPER LOSS \u2014 fees and gas ate the spread",
+      "fee_basis": "live",
+      "spread_sign": "DEX dearer than CEX",
+      "observed_spread_bps": 0.93,
+      "above_threshold": false,
+      "sanity_status": "ok",
+      "sanity_reason": "",
+      "execution_pool": null,
+      "dex_liquidity_usd": 4575865.33,
+      "optimal_size_usd": 0.0,
+      "optimal_net_usd": null,
+      "optimal_impact_bps": null,
+      "size_recommendation": "SKIP \u2014 no size passes the depth/impact caps",
+      "size_cap_reason": "impact 0.44 bps > 1/3 of spread 0.93 bps; impact 1.09 bps > 1/3 of spread 0.93 bps; impact 10.91 bps > 1/3 of spread 0.93 bps; impact 2.18 bps > 1/3 of spread 0.93 bps; impact 21.81 bps > 1/3 of spread 0.93 bps; impact 4.37 bps > 1/3 of spread 0.93 bps; impact 43.52 bps > 1/3 of spread 0.93 bps",
+      "sizing_grid": [
+        {
+          "size_usd": 100.0,
+          "impact_bps": 0.44,
+          "effective_slippage_bps": 10.0,
+          "net_usd": -0.2219,
+          "net_bps": -22.19,
+          "breakeven_spread_bps": 23.12,
+          "passes_caps": false,
+          "cap_reasons": [
+            "impact 0.44 bps > 1/3 of spread 0.93 bps"
+          ]
+        },
+        {
+          "size_usd": 250.0,
+          "impact_bps": 1.09,
+          "effective_slippage_bps": 10.0,
+          "net_usd": -0.5481,
+          "net_bps": -21.92,
+          "breakeven_spread_bps": 22.85,
+          "passes_caps": false,
+          "cap_reasons": [
+            "impact 1.09 bps > 1/3 of spread 0.93 bps"
+          ]
+        },
+        {
+          "size_usd": 500.0,
+          "impact_bps": 2.18,
+          "effective_slippage_bps": 10.0,
+          "net_usd": -1.0919,
+          "net_bps": -21.84,
+          "breakeven_spread_bps": 22.77,
+          "passes_caps": false,
+          "cap_reasons": [
+            "impact 2.18 bps > 1/3 of spread 0.93 bps"
+          ]
+        },
+        {
+          "size_usd": 1000.0,
+          "impact_bps": 4.37,
+          "effective_slippage_bps": 10.0,
+          "net_usd": -2.1794,
+          "net_bps": -21.79,
+          "breakeven_spread_bps": 22.72,
+          "passes_caps": false,
+          "cap_reasons": [
+            "impact 4.37 bps > 1/3 of spread 0.93 bps"
+          ]
+        },
+        {
+          "size_usd": 2500.0,
+          "impact_bps": 10.91,
+          "effective_slippage_bps": 10.91,
+          "net_usd": -5.6694,
+          "net_bps": -22.68,
+          "breakeven_spread_bps": 23.61,
+          "passes_caps": false,
+          "cap_reasons": [
+            "impact 10.91 bps > 1/3 of spread 0.93 bps"
+          ]
+        },
+        {
+          "size_usd": 5000.0,
+          "impact_bps": 21.81,
+          "effective_slippage_bps": 21.81,
+          "net_usd": -16.7844,
+          "net_bps": -33.57,
+          "breakeven_spread_bps": 34.5,
+          "passes_caps": false,
+          "cap_reasons": [
+            "impact 21.81 bps > 1/3 of spread 0.93 bps"
+          ]
+        },
+        {
+          "size_usd": 10000.0,
+          "impact_bps": 43.52,
+          "effective_slippage_bps": 43.52,
+          "net_usd": -55.2744,
+          "net_bps": -55.27,
+          "breakeven_spread_bps": 56.2,
+          "passes_caps": false,
+          "cap_reasons": [
+            "impact 43.52 bps > 1/3 of spread 0.93 bps"
+          ]
+        }
+      ]
+    },
+    {
+      "asset": "BTC",
+      "route": "cex-dex",
+      "size_usd": 10000.0,
+      "spread_bps_observed": 0.93,
+      "gross_gain_usd": 0.93,
+      "aave_fee_bps": 5.0,
+      "aave_fee_applied_bps": 0.0,
+      "aave_fee_usd": 0.0,
+      "dex_pool_fee_bps": 5.0,
+      "leg1_fee_bps": 5.0,
+      "leg2_fee_bps": 2.68,
+      "dex_fee_total_bps": 5.0,
+      "leg_fee_sources": "leg1: leg1 (primary) pool fee recorded live; leg2: leg2 Aero fee LIVE: 268 pips = 2.68 bps, fee() read at block 69250646 via public (mainnet.base.org) \u2014 no failover configured",
+      "dex_legs": 1,
+      "dex_pool_fee_usd": 5.0,
+      "cex_taker_fee_bps": 10.0,
+      "cex_taker_fee_applied_bps": 10.0,
+      "cex_taker_fee_usd": 10.0,
+      "slippage_bps": 10.0,
+      "slippage_usd": 10.0,
+      "gas_units": 500000,
+      "gas_price_gwei": 0.006,
+      "gas_eth": 3e-06,
+      "eth_price_usd": 1456.17,
+      "gas_usd": 0.0044,
+      "total_cost_usd": 25.0044,
+      "net_usd": -24.0744,
+      "net_bps": -24.07,
+      "breakeven_spread_bps": 25.0,
+      "unmodelled": "CEX inventory, transfer/withdrawal, custody and stale-price risk NOT modelled. No flash loan.",
+      "profitable": false,
+      "min_profit_usd": 2.0,
+      "fires_to_next_stage": false,
+      "meets_live_min_profit": false,
+      "verdict": "PAPER LOSS \u2014 fees and gas ate the spread",
+      "fee_basis": "live",
+      "spread_sign": "DEX dearer than CEX",
+      "observed_spread_bps": 0.93,
+      "above_threshold": false,
+      "sanity_status": "ok",
+      "sanity_reason": "",
+      "execution_pool": null,
+      "dex_liquidity_usd": 4575865.33,
+      "optimal_size_usd": 0.0,
+      "optimal_net_usd": null,
+      "optimal_impact_bps": null,
+      "size_recommendation": "SKIP \u2014 no size passes the depth/impact caps",
+      "size_cap_reason": "impact 0.44 bps > 1/3 of spread 0.93 bps; impact 1.09 bps > 1/3 of spread 0.93 bps; impact 10.91 bps > 1/3 of spread 0.93 bps; impact 2.18 bps > 1/3 of spread 0.93 bps; impact 21.81 bps > 1/3 of spread 0.93 bps; impact 4.37 bps > 1/3 of spread 0.93 bps; impact 43.52 bps > 1/3 of spread 0.93 bps",
+      "sizing_grid": [
+        {
+          "size_usd": 100.0,
+          "impact_bps": 0.44,
+          "effective_slippage_bps": 10.0,
+          "net_usd": -0.2451,
+          "net_bps": -24.51,
+          "breakeven_spread_bps": 25.44,
+          "passes_caps": false,
+          "cap_reasons": [
+            "impact 0.44 bps > 1/3 of spread 0.93 bps"
+          ]
+        },
+        {
+          "size_usd": 250.0,
+          "impact_bps": 1.09,
+          "effective_slippage_bps": 10.0,
+          "net_usd": -0.6061,
+          "net_bps": -24.24,
+          "breakeven_spread_bps": 25.17,
+          "passes_caps": false,
+          "cap_reasons": [
+            "impact 1.09 bps > 1/3 of spread 0.93 bps"
+          ]
+        },
+        {
+          "size_usd": 500.0,
+          "impact_bps": 2.18,
+          "effective_slippage_bps": 10.0,
+          "net_usd": -1.2079,
+          "net_bps": -24.16,
+          "breakeven_spread_bps": 25.09,
+          "passes_caps": false,
+          "cap_reasons": [
+            "impact 2.18 bps > 1/3 of spread 0.93 bps"
+          ]
+        },
+        {
+          "size_usd": 1000.0,
+          "impact_bps": 4.37,
+          "effective_slippage_bps": 10.0,
+          "net_usd": -2.4114,
+          "net_bps": -24.11,
+          "breakeven_spread_bps": 25.04,
+          "passes_caps": false,
+          "cap_reasons": [
+            "impact 4.37 bps > 1/3 of spread 0.93 bps"
+          ]
+        },
+        {
+          "size_usd": 2500.0,
+          "impact_bps": 10.91,
+          "effective_slippage_bps": 10.91,
+          "net_usd": -6.2494,
+          "net_bps": -25.0,
+          "breakeven_spread_bps": 25.93,
+          "passes_caps": false,
+          "cap_reasons": [
+            "impact 10.91 bps > 1/3 of spread 0.93 bps"
+          ]
+        },
+        {
+          "size_usd": 5000.0,
+          "impact_bps": 21.81,
+          "effective_slippage_bps": 21.81,
+          "net_usd": -17.9444,
+          "net_bps": -35.89,
+          "breakeven_spread_bps": 36.82,
+          "passes_caps": false,
+          "cap_reasons": [
+            "impact 21.81 bps > 1/3 of spread 0.93 bps"
+          ]
+        },
+        {
+          "size_usd": 10000.0,
+          "impact_bps": 43.52,
+          "effective_slippage_bps": 43.52,
+          "net_usd": -57.5944,
+          "net_bps": -57.59,
+          "breakeven_spread_bps": 58.52,
+          "passes_caps": false,
+          "cap_reasons": [
+            "impact 43.52 bps > 1/3 of spread 0.93 bps"
+          ]
+        }
+      ]
+    }
+  ],
+  "rejected_opportunities": [],
+  "observed_only": [
+    {
+      "asset": "NVDAc",
+      "watch_only": true,
+      "dex_dex_only": false,
+      "dex_price_usd": 128.16,
+      "dex_secondary_price_usd": 128.38,
+      "dex_dex_spread_bps": 17.17,
+      "dex_liquidity_usd": 4074990.22,
+      "dex_secondary_liquidity_usd": 144176.68,
+      "reason": "Watch-only: DEX observation, no CEX reference, no simulation. No action.",
+      "run_id": "paper-20261212T015502Z",
+      "generated_at_utc": "2026-12-12T01:55:02.949454+00:00",
+      "paper_only": true
+    },
+    {
+      "asset": "BTCETH",
+      "watch_only": false,
+      "dex_dex_only": true,
+      "dex_price_usd": 47372.89,
+      "dex_secondary_price_usd": 47375.3,
+      "dex_dex_spread_bps": 0.51,
+      "dex_liquidity_usd": 20279322.69,
+      "dex_secondary_liquidity_usd": 3112394.52,
+      "reason": "DEX-DEX cross leg, observation only \u2014 no CEX leg, no simulation. Cross-venue spread 0.51 bps.",
+      "run_id": "paper-20261212T015502Z",
+      "generated_at_utc": "2026-12-12T01:55:02.949454+00:00",
+      "paper_only": true
+    }
+  ],
+  "risk": {
+    "action": "Paper-simulate a flash-loan round trip from observed spreads (no funds, no orders)",
+    "composite": 0.035,
+    "risk_level": "negligible",
+    "verdict": "proceed",
+    "breakdown": {
+      "spend": {
+        "score": 0.0,
+        "weight": 0.15
+      },
+      "pact": {
+        "score": 0.0,
+        "weight": 0.3
+      },
+      "operational": {
+        "score": 0.1,
+        "weight": 0.2
+      },
+      "trust": {
+        "score": 0.0,
+        "weight": 0.2
+      },
+      "learning": {
+        "score": 0.1,
+        "weight": 0.15
+      }
+    },
+    "mitigations": {},
+    "reasoning": "Composite risk 0.035 (negligible). Riskiest: operational=0.1, learning=0.1. Verdict: proceed."
+  }
+}

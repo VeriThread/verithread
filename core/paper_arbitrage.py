@@ -294,17 +294,32 @@ def read_block_time_s():
     try:
         latest_hex, rpc_name = _rpc_with_failover("eth_blockNumber", [])
         latest = int(latest_hex, 16)
-        span = 10
-        block_now, _ = _rpc_with_failover(
-            "eth_getBlockByNumber", [hex(latest), False])
-        block_then, _ = _rpc_with_failover(
-            "eth_getBlockByNumber", [hex(latest - span), False])
-        t_now = int(block_now["timestamp"], 16)
-        t_then = int(block_then["timestamp"], 16)
-        return (t_now - t_then) / span, latest, "chain", rpc_name
     except Exception as e:
         return (FALLBACK_BLOCK_TIME_S, None,
                 f"fallback ({type(e).__name__})", "none — all endpoints failed")
+    # The latest block number is independently useful: it pins the
+    # live Aero fee() reads. A failed timestamp-span read (the public
+    # endpoint intermittently truncates eth_getBlockByNumber) must
+    # not discard a successfully read block number and silently
+    # disable the live-fee route. Retry the span reads, and if they
+    # still fail, keep `latest` with the flagged fallback block time.
+    span = 10
+    last_error = None
+    for _attempt in range(3):
+        try:
+            block_now, _ = _rpc_with_failover(
+                "eth_getBlockByNumber", [hex(latest), False])
+            block_then, _ = _rpc_with_failover(
+                "eth_getBlockByNumber", [hex(latest - span), False])
+            t_now = int(block_now["timestamp"], 16)
+            t_then = int(block_then["timestamp"], 16)
+            return (t_now - t_then) / span, latest, "chain", rpc_name
+        except Exception as e:
+            last_error = e
+    return (FALLBACK_BLOCK_TIME_S, latest,
+            f"fallback block time ({type(last_error).__name__}: "
+            f"{last_error}); latest block is a chain read",
+            rpc_name)
 
 
 def poll_window_math(blocks, block_time_s=None):

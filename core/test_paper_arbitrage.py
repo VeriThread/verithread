@@ -116,6 +116,31 @@ def test_aero_pool_addresses():
         assert info["name"] != "unpinned Aero pool", info
 
 
+def test_block_number_survives_timestamp_read_failure():
+    # Regression (Dec 11, 2026 evening): eth_blockNumber succeeded but
+    # eth_getBlockByNumber was truncated by the public endpoint, and
+    # read_block_time_s() discarded the block number — which silently
+    # disabled the live Aero fee reads for the whole run. The block
+    # number must survive with the flagged fallback block time.
+    original = pa._rpc_with_failover
+
+    def fake_rpc(method, params):
+        if method == "eth_blockNumber":
+            return hex(69250567), "public (mainnet.base.org)"
+        raise RuntimeError("IncompleteRead: truncated")
+
+    pa._rpc_with_failover = fake_rpc
+    try:
+        block_time, latest, source, rpc = pa.read_block_time_s()
+    finally:
+        pa._rpc_with_failover = original
+    assert latest == 69250567, f"latest {latest} must survive"
+    assert block_time == pa.FALLBACK_BLOCK_TIME_S, block_time
+    assert "fallback block time" in source, source
+    assert "latest block is a chain read" in source, source
+    assert rpc == "public (mainnet.base.org)", rpc
+
+
 def main():
     tests = [v for k, v in sorted(globals().items())
              if k.startswith("test_") and callable(v)]
