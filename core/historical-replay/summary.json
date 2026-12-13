@@ -1,0 +1,3827 @@
+{
+ "window": {
+  "start_block": 66583809,
+  "end_block": 69607808,
+  "blocks": 3024000,
+  "start_ts": 1796507137,
+  "end_ts": 1797111937,
+  "span_hours": 168.0
+ },
+ "total_swaps": 1019493,
+ "swaps_per_pool": {
+  "WETH/USDC Uni 0.3%": 59346,
+  "WETH/USDC Uni 0.05% exec": 181911,
+  "WETH/USDC Aero": 156030,
+  "cbBTC/USDC Uni 0.05%": 126280,
+  "cbBTC/USDC Aero": 223977,
+  "cbBTC/WETH Uni 0.05%": 71678,
+  "cbBTC/WETH Aero tick-10": 40143,
+  "NVDAc/USDC Aero": 149238,
+  "NVDAc/WETH Uni 0.3%": 10890
+ },
+ "routes": {
+  "ETH uni0.05-aero": {
+   "pool_a": "WETH/USDC Uni 0.05% exec",
+   "pool_b": "WETH/USDC Aero",
+   "fee_a_bps_calm": 5.0,
+   "fee_b_bps_calm": 3.01,
+   "fee_a_bps_stress": 5.0,
+   "fee_b_bps_stress": 8.3,
+   "evaluations": 337941,
+   "gap_abs_bps_pct": {
+    "50": 1.362077277921972,
+    "90": 3.9957187294931558,
+    "99": 12.82781423532163,
+    "99.9": 24.761851667230673,
+    "max": 233.84292674956862,
+    "n": 337941,
+    "mean": 1.9795275891956023
+   },
+   "excess_gt0_triggers": 9879,
+   "excess_gt0_episodes": 1773,
+   "excess_stress_gt0_triggers": 3068,
+   "excess_bps_pct_when_pos": {
+    "50": 2.997648354714391,
+    "90": 11.557209864830584,
+    "99": 21.191607192217134,
+    "99.9": 67.7865719928999,
+    "max": 225.83292674956863,
+    "n": 9879,
+    "mean": 4.818165567916026
+   },
+   "simulated_triggers_excess_gt6bps": 2722,
+   "would_fire": {
+    "net_pre_ge_2": 341,
+    "net_pre_ge_10": 62,
+    "net_pre_ge_12.50_dynamic": 47,
+    "net_flat_ge_2": 41,
+    "net_flat_ge_10": 28,
+    "net_phi_0.5_ge_2": 102,
+    "net_phi_0.5_ge_10": 30,
+    "net_phi_0.76_ge_2": 68,
+    "net_phi_0.76_ge_10": 11,
+    "net_gas_stress_ge_10": 30,
+    "diag_large_net_pre_ge_10": 27
+   },
+   "would_fire_and_capturable_plus2": {
+    "net_pre_ge_2": 239,
+    "net_pre_ge_10": 6,
+    "net_phi_0.5_ge_10": 3,
+    "net_phi_0.76_ge_10": 2
+   },
+   "would_fire_capturable_no_bothpool_tx_1_2": {
+    "net_pre_ge_2": 238,
+    "net_pre_ge_10": 6
+   },
+   "capturable_plus2_of_excess_gt0": 7363,
+   "capture_tx_in_1_3_of_excess_gt0": 104,
+   "capture_lag_blocks_dist": {
+    "2": 33,
+    "1": 50,
+    "3": 21
+   },
+   "both_pool_txs_in_window_total": 4936,
+   "top_capture_recipients": [
+    [
+     "0xd9e0d7afadb2cbb00075bcf19a8dc34c115d17fb",
+     43
+    ],
+    [
+     "0xa3e8fc8ea5515a1e84edbc4cd682e5e9660267d3",
+     26
+    ],
+    [
+     "0xe143175ee1e7aee3639c08f5e57dad0d9e964eb5",
+     8
+    ],
+    [
+     "0x152c379cbabe16baa2fa68d9a92859f3fc89e0df",
+     8
+    ],
+    [
+     "0xd0b53d9277642d899df5c87a3966a349a798f224",
+     4
+    ],
+    [
+     "0x754bf5354a12ee650bf38e6d4464b7c6c64018d9",
+     4
+    ],
+    [
+     "0x551504ec7d4226d549c3e0c621d8910596b24d43",
+     4
+    ],
+    [
+     "0x03adb89f3b95ec9b02a95d325a36ee06a5e6f1d2",
+     3
+    ],
+    [
+     "0xff3fc76ff0f7dc6f056f4b2ec546afc7f8b5748c",
+     3
+    ],
+    [
+     "0x2f01aa8224a0b301a598eebd3fdb856f7ce947ec",
+     3
+    ]
+   ],
+   "best_net_pre_usd_pct": {
+    "50": 0.12290465470585558,
+    "90": 2.282500992279781,
+    "99": 23.465365504438566,
+    "99.9": 139.11971132495728,
+    "max": 201.52438862563355,
+    "n": 2722,
+    "mean": 1.3017179392007683
+   },
+   "best_size_usd_dist": {
+    "1000": 566,
+    "500": 1204,
+    "2500": 522,
+    "7500": 46,
+    "10000": 64,
+    "5000": 320
+   },
+   "trigger_tx_touches_both": 399
+  },
+  "ETH uni0.3-aero": {
+   "pool_a": "WETH/USDC Uni 0.3%",
+   "pool_b": "WETH/USDC Aero",
+   "fee_a_bps_calm": 30.0,
+   "fee_b_bps_calm": 3.01,
+   "fee_a_bps_stress": 30.0,
+   "fee_b_bps_stress": 8.3,
+   "evaluations": 215376,
+   "gap_abs_bps_pct": {
+    "50": 13.783457660257756,
+    "90": 23.511543617778702,
+    "99": 26.41890748913127,
+    "99.9": 27.9947231049084,
+    "max": 185.0972949564395,
+    "n": 215376,
+    "mean": 13.496523524437558
+   },
+   "excess_gt0_triggers": 34,
+   "excess_gt0_episodes": 10,
+   "excess_stress_gt0_triggers": 15,
+   "excess_bps_pct_when_pos": {
+    "50": 4.62797206625906,
+    "90": 101.15032450130094,
+    "99": 152.0872949564395,
+    "99.9": 152.0872949564395,
+    "max": 152.0872949564395,
+    "n": 34,
+    "mean": 22.129355882397174
+   },
+   "simulated_triggers_excess_gt6bps": 12,
+   "would_fire": {
+    "net_pre_ge_2": 9,
+    "net_pre_ge_10": 6,
+    "net_pre_ge_12.50_dynamic": 6,
+    "net_flat_ge_2": 6,
+    "net_flat_ge_10": 5,
+    "net_phi_0.5_ge_2": 9,
+    "net_phi_0.5_ge_10": 5,
+    "net_phi_0.76_ge_2": 6,
+    "net_phi_0.76_ge_10": 5,
+    "net_gas_stress_ge_10": 5,
+    "diag_large_net_pre_ge_10": 6
+   },
+   "would_fire_and_capturable_plus2": {
+    "net_pre_ge_2": 1,
+    "net_pre_ge_10": 1,
+    "net_phi_0.5_ge_10": 0,
+    "net_phi_0.76_ge_10": 0
+   },
+   "would_fire_capturable_no_bothpool_tx_1_2": {
+    "net_pre_ge_2": 1,
+    "net_pre_ge_10": 1
+   },
+   "capturable_plus2_of_excess_gt0": 8,
+   "capture_tx_in_1_3_of_excess_gt0": 0,
+   "capture_lag_blocks_dist": {},
+   "both_pool_txs_in_window_total": 1070,
+   "top_capture_recipients": [],
+   "best_net_pre_usd_pct": {
+    "50": 19.408264754204144,
+    "90": 138.28528332495716,
+    "99": 141.32147832495775,
+    "99.9": 141.32147832495775,
+    "max": 141.32147832495775,
+    "n": 12,
+    "mean": 48.12367908133408
+   },
+   "best_size_usd_dist": {
+    "10000": 10,
+    "5000": 1,
+    "500": 1
+   },
+   "trigger_tx_touches_both": 7
+  },
+  "ETH uni0.3-uni0.05": {
+   "pool_a": "WETH/USDC Uni 0.3%",
+   "pool_b": "WETH/USDC Uni 0.05% exec",
+   "fee_a_bps_calm": 30.0,
+   "fee_b_bps_calm": 5.0,
+   "fee_a_bps_stress": 30.0,
+   "fee_b_bps_stress": 5.0,
+   "evaluations": 241257,
+   "gap_abs_bps_pct": {
+    "50": 14.982317048650964,
+    "90": 24.63078271303994,
+    "99": 26.77494713818231,
+    "99.9": 31.07214805538326,
+    "max": 204.74082723729754,
+    "n": 241257,
+    "mean": 14.44737061970223
+   },
+   "excess_gt0_triggers": 54,
+   "excess_gt0_episodes": 41,
+   "excess_stress_gt0_triggers": 54,
+   "excess_bps_pct_when_pos": {
+    "50": 4.72636351349238,
+    "90": 31.075644064174867,
+    "99": 169.74082723729754,
+    "99.9": 169.74082723729754,
+    "max": 169.74082723729754,
+    "n": 54,
+    "mean": 15.209118708491317
+   },
+   "simulated_triggers_excess_gt6bps": 26,
+   "would_fire": {
+    "net_pre_ge_2": 17,
+    "net_pre_ge_10": 7,
+    "net_pre_ge_12.50_dynamic": 7,
+    "net_flat_ge_2": 4,
+    "net_flat_ge_10": 2,
+    "net_phi_0.5_ge_2": 12,
+    "net_phi_0.5_ge_10": 3,
+    "net_phi_0.76_ge_2": 7,
+    "net_phi_0.76_ge_10": 2,
+    "net_gas_stress_ge_10": 3,
+    "diag_large_net_pre_ge_10": 2
+   },
+   "would_fire_and_capturable_plus2": {
+    "net_pre_ge_2": 0,
+    "net_pre_ge_10": 0,
+    "net_phi_0.5_ge_10": 0,
+    "net_phi_0.76_ge_10": 0
+   },
+   "would_fire_capturable_no_bothpool_tx_1_2": {
+    "net_pre_ge_2": 0,
+    "net_pre_ge_10": 0
+   },
+   "capturable_plus2_of_excess_gt0": 4,
+   "capture_tx_in_1_3_of_excess_gt0": 2,
+   "capture_lag_blocks_dist": {
+    "3": 2
+   },
+   "both_pool_txs_in_window_total": 2309,
+   "top_capture_recipients": [
+    [
+     "0xa3e8fc8ea5515a1e84edbc4cd682e5e9660267d3",
+     2
+    ]
+   ],
+   "best_net_pre_usd_pct": {
+    "50": 3.8316168109380104,
+    "90": 21.768909269192488,
+    "99": 148.05392962563343,
+    "99.9": 148.05392962563343,
+    "max": 148.05392962563343,
+    "n": 26,
+    "mean": 14.42356536726008
+   },
+   "best_size_usd_dist": {
+    "500": 5,
+    "10000": 8,
+    "1000": 1,
+    "7500": 5,
+    "2500": 3,
+    "5000": 4
+   },
+   "trigger_tx_touches_both": 5
+  },
+  "BTC uni-aero": {
+   "pool_a": "cbBTC/USDC Uni 0.05%",
+   "pool_b": "cbBTC/USDC Aero",
+   "fee_a_bps_calm": 5.0,
+   "fee_b_bps_calm": 1.98,
+   "fee_a_bps_stress": 5.0,
+   "fee_b_bps_stress": 8.3,
+   "evaluations": 350257,
+   "gap_abs_bps_pct": {
+    "50": 1.761550202289452,
+    "90": 3.5861317117461855,
+    "99": 11.536785802141372,
+    "99.9": 24.58324785213157,
+    "max": 139.86304411475592,
+    "n": 350257,
+    "mean": 2.098726084486479
+   },
+   "excess_gt0_triggers": 8822,
+   "excess_gt0_episodes": 1676,
+   "excess_stress_gt0_triggers": 2590,
+   "excess_bps_pct_when_pos": {
+    "50": 3.3626457841782167,
+    "90": 12.678847006877284,
+    "99": 24.41385021599635,
+    "99.9": 42.78804534823054,
+    "max": 132.88304411475593,
+    "n": 8822,
+    "mean": 5.240233324300667
+   },
+   "simulated_triggers_excess_gt6bps": 2758,
+   "would_fire": {
+    "net_pre_ge_2": 423,
+    "net_pre_ge_10": 31,
+    "net_pre_ge_12.50_dynamic": 17,
+    "net_flat_ge_2": 13,
+    "net_flat_ge_10": 9,
+    "net_phi_0.5_ge_2": 181,
+    "net_phi_0.5_ge_10": 9,
+    "net_phi_0.76_ge_2": 44,
+    "net_phi_0.76_ge_10": 2,
+    "net_gas_stress_ge_10": 9,
+    "diag_large_net_pre_ge_10": 10
+   },
+   "would_fire_and_capturable_plus2": {
+    "net_pre_ge_2": 376,
+    "net_pre_ge_10": 20,
+    "net_phi_0.5_ge_10": 3,
+    "net_phi_0.76_ge_10": 1
+   },
+   "would_fire_capturable_no_bothpool_tx_1_2": {
+    "net_pre_ge_2": 360,
+    "net_pre_ge_10": 16
+   },
+   "capturable_plus2_of_excess_gt0": 6892,
+   "capture_tx_in_1_3_of_excess_gt0": 148,
+   "capture_lag_blocks_dist": {
+    "2": 52,
+    "1": 68,
+    "3": 28
+   },
+   "both_pool_txs_in_window_total": 3050,
+   "top_capture_recipients": [
+    [
+     "0xa3e8fc8ea5515a1e84edbc4cd682e5e9660267d3",
+     60
+    ],
+    [
+     "0xd9e0d7afadb2cbb00075bcf19a8dc34c115d17fb",
+     35
+    ],
+    [
+     "0x7f54d849b71cad291d8cb0c6a3ba91c65e7a3d97",
+     12
+    ],
+    [
+     "0x9d76d8323ebe49487cbb5addf9bbc5616d2aa817",
+     8
+    ],
+    [
+     "0xfbb6eed8e7aa03b138556eedaf5d271a5e1e43ef",
+     7
+    ],
+    [
+     "0x4e688410aac6b45455e6a9bc53debe7a91aa2db6",
+     6
+    ],
+    [
+     "0x8f10b468b06c6fd214b65f87778827f7d113f996",
+     6
+    ],
+    [
+     "0x67d03631fe51b741c0c00c4e16eb662ac84381df",
+     6
+    ],
+    [
+     "0xeffecb467a964a2d1139a24ef982472867539384",
+     6
+    ],
+    [
+     "0xe143175ee1e7aee3639c08f5e57dad0d9e964eb5",
+     5
+    ]
+   ],
+   "best_net_pre_usd_pct": {
+    "50": 0.17894171006946177,
+    "90": 3.046034136195894,
+    "99": 10.393934997075524,
+    "99.9": 39.337963140668975,
+    "max": 114.5853492722936,
+    "n": 2758,
+    "mean": 1.1144162786924403
+   },
+   "best_size_usd_dist": {
+    "10000": 45,
+    "7500": 149,
+    "500": 1013,
+    "1000": 559,
+    "2500": 660,
+    "5000": 332
+   },
+   "trigger_tx_touches_both": 175
+  },
+  "BTCETH uni-aero": {
+   "pool_a": "cbBTC/WETH Uni 0.05%",
+   "pool_b": "cbBTC/WETH Aero tick-10",
+   "fee_a_bps_calm": 5.0,
+   "fee_b_bps_calm": 4.41,
+   "fee_a_bps_stress": 5.0,
+   "fee_b_bps_stress": 8.3,
+   "evaluations": 111821,
+   "gap_abs_bps_pct": {
+    "50": 1.540297676011387,
+    "90": 5.623368089003223,
+    "99": 14.184625177001058,
+    "99.9": 29.145811322659416,
+    "max": 39.48814537789114,
+    "n": 111821,
+    "mean": 2.466870031708613
+   },
+   "excess_gt0_triggers": 3785,
+   "excess_gt0_episodes": 325,
+   "excess_stress_gt0_triggers": 1339,
+   "excess_bps_pct_when_pos": {
+    "50": 2.5334072967330545,
+    "90": 10.418294637599566,
+    "99": 22.76189066029873,
+    "99.9": 28.201021967325094,
+    "max": 30.078145377891143,
+    "n": 3785,
+    "mean": 4.332795099967691
+   },
+   "simulated_triggers_excess_gt6bps": 854,
+   "would_fire": {
+    "net_pre_ge_2": 333,
+    "net_pre_ge_10": 121,
+    "net_pre_ge_12.50_dynamic": 51,
+    "net_flat_ge_2": 17,
+    "net_flat_ge_10": 0,
+    "net_phi_0.5_ge_2": 284,
+    "net_phi_0.5_ge_10": 2,
+    "net_phi_0.76_ge_2": 156,
+    "net_phi_0.76_ge_10": 0,
+    "net_gas_stress_ge_10": 0,
+    "diag_large_net_pre_ge_10": 178
+   },
+   "would_fire_and_capturable_plus2": {
+    "net_pre_ge_2": 328,
+    "net_pre_ge_10": 121,
+    "net_phi_0.5_ge_10": 2,
+    "net_phi_0.76_ge_10": 0
+   },
+   "would_fire_capturable_no_bothpool_tx_1_2": {
+    "net_pre_ge_2": 328,
+    "net_pre_ge_10": 121
+   },
+   "capturable_plus2_of_excess_gt0": 3561,
+   "capture_tx_in_1_3_of_excess_gt0": 9,
+   "capture_lag_blocks_dist": {
+    "2": 1,
+    "1": 8
+   },
+   "both_pool_txs_in_window_total": 484,
+   "top_capture_recipients": [
+    [
+     "0x7aea2e8a3843516afa07293a10ac8e49906dabd1",
+     8
+    ],
+    [
+     "0x4cef1498743429926054bc458593f35836d022e0",
+     5
+    ],
+    [
+     "0x821684eeab364eb68499013849f37a60869ccbf5",
+     3
+    ],
+    [
+     "0x103502909141f7025a94b7b99a276dcd128e21a8",
+     1
+    ]
+   ],
+   "best_net_pre_usd_pct": {
+    "50": 0.605172170270916,
+    "90": 11.159353582873921,
+    "99": 15.775848220070024,
+    "99.9": 20.384791230488343,
+    "max": 20.384791230488343,
+    "n": 854,
+    "mean": 3.4189263183770002
+   },
+   "best_size_usd_dist": {
+    "500": 225,
+    "1000": 66,
+    "2500": 88,
+    "5000": 95,
+    "7500": 38,
+    "10000": 342
+   },
+   "trigger_tx_touches_both": 16
+  },
+  "NVDAc aero-uniWETH": {
+   "pool_a": "NVDAc/USDC Aero",
+   "pool_b": "NVDAc/WETH Uni 0.3%",
+   "fee_a_bps_calm": 3.38,
+   "fee_b_bps_calm": 30.0,
+   "fee_a_bps_stress": 8.3,
+   "fee_b_bps_stress": 30.0,
+   "evaluations": 160128,
+   "gap_abs_bps_pct": {
+    "50": 14.561521654914069,
+    "90": 27.069416950809043,
+    "99": 35.542008529733344,
+    "99.9": 76.39431907235875,
+    "max": 245.55656264786492,
+    "n": 160128,
+    "mean": 15.075096934953503
+   },
+   "excess_gt0_triggers": 2743,
+   "excess_gt0_episodes": 663,
+   "excess_stress_gt0_triggers": 973,
+   "excess_bps_pct_when_pos": {
+    "50": 2.8338302709356924,
+    "90": 16.70010202135044,
+    "99": 135.45243430165308,
+    "99.9": 177.7245275792634,
+    "max": 212.17656264786493,
+    "n": 2743,
+    "mean": 10.66216311752753
+   },
+   "simulated_triggers_excess_gt6bps": 788,
+   "would_fire": {
+    "net_pre_ge_2": 160,
+    "net_pre_ge_10": 92,
+    "net_pre_ge_12.50_dynamic": 67,
+    "net_flat_ge_2": 34,
+    "net_flat_ge_10": 9,
+    "net_phi_0.5_ge_2": 129,
+    "net_phi_0.5_ge_10": 16,
+    "net_phi_0.76_ge_2": 104,
+    "net_phi_0.76_ge_10": 0,
+    "net_gas_stress_ge_10": 15,
+    "diag_large_net_pre_ge_10": 0
+   },
+   "would_fire_and_capturable_plus2": {
+    "net_pre_ge_2": 152,
+    "net_pre_ge_10": 92,
+    "net_phi_0.5_ge_10": 16,
+    "net_phi_0.76_ge_10": 0
+   },
+   "would_fire_capturable_no_bothpool_tx_1_2": {
+    "net_pre_ge_2": 144,
+    "net_pre_ge_10": 85
+   },
+   "capturable_plus2_of_excess_gt0": 1951,
+   "capture_tx_in_1_3_of_excess_gt0": 448,
+   "capture_lag_blocks_dist": {
+    "1": 209,
+    "3": 95,
+    "2": 144
+   },
+   "both_pool_txs_in_window_total": 1120,
+   "top_capture_recipients": [
+    [
+     "0x8e740d5fa742b763cd82159894b9919ed57e4f70",
+     119
+    ],
+    [
+     "0x8a7c2f017d57ad5249ae9f37dff49e65a2eadb80",
+     109
+    ],
+    [
+     "0xf668e21993f0acd7ab00bb1cfbaed0df28a3c8ec",
+     67
+    ],
+    [
+     "0x79f630cc1f3b0c686913920b39c559a5d89229ba",
+     64
+    ],
+    [
+     "0x4599d72fea47e1a9e85dd561cbfd222496c4e809",
+     53
+    ],
+    [
+     "0x72ab388e2e2f6facef59e3c3fa2c4e29011c2d38",
+     34
+    ],
+    [
+     "0x88b6fe4c9e6671acd7aa857ef03cdb4e2441f78b",
+     31
+    ],
+    [
+     "0x678eec67f6d67a67371f04f9eceec746aea2ef8e",
+     26
+    ],
+    [
+     "0x9be2c9bbcfd34b7ce531e812208e4a5fc5267b70",
+     14
+    ],
+    [
+     "0xd8413bf7e7782b536abdeebbcb9e7c4fc481e2e7",
+     14
+    ]
+   ],
+   "best_net_pre_usd_pct": {
+    "50": -0.3087994639233987,
+    "90": 11.546046995678733,
+    "99": 23.206894229253585,
+    "99.9": 39.283503841997245,
+    "max": 39.283503841997245,
+    "n": 788,
+    "mean": 1.9733255359882782
+   },
+   "best_size_usd_dist": {
+    "500": 606,
+    "1000": 64,
+    "2500": 115,
+    "5000": 3
+   },
+   "trigger_tx_touches_both": 652
+  }
+ },
+ "manifest_chunks": 605,
+ "coverage_gaps": [],
+ "covered_blocks": 3024000,
+ "aero_fee_samples_pips": {
+  "WETH/USDC Aero": {
+   "samples": [
+    [
+     66583809,
+     384
+    ],
+    [
+     66691809,
+     592
+    ],
+    [
+     66799809,
+     509
+    ],
+    [
+     66907809,
+     551
+    ],
+    [
+     67015809,
+     426
+    ],
+    [
+     67123809,
+     301
+    ],
+    [
+     67231809,
+     925
+    ],
+    [
+     67339809,
+     551
+    ],
+    [
+     67447809,
+     509
+    ],
+    [
+     67555809,
+     384
+    ],
+    [
+     67663809,
+     301
+    ],
+    [
+     67771809,
+     592
+    ],
+    [
+     67879809,
+     343
+    ],
+    [
+     67987809,
+     343
+    ],
+    [
+     68095809,
+     384
+    ],
+    [
+     68203809,
+     509
+    ],
+    [
+     68311809,
+     426
+    ],
+    [
+     68419809,
+     384
+    ],
+    [
+     68447791,
+     343
+    ],
+    [
+     68527809,
+     301
+    ],
+    [
+     68555791,
+     301
+    ],
+    [
+     68635809,
+     592
+    ],
+    [
+     68663791,
+     509
+    ],
+    [
+     68743808,
+     301
+    ],
+    [
+     68743809,
+     301
+    ],
+    [
+     68771791,
+     384
+    ],
+    [
+     68851809,
+     384
+    ],
+    [
+     68879791,
+     384
+    ],
+    [
+     68959809,
+     426
+    ],
+    [
+     68987791,
+     468
+    ],
+    [
+     69067809,
+     343
+    ],
+    [
+     69095791,
+     343
+    ],
+    [
+     69175809,
+     301
+    ],
+    [
+     69203791,
+     343
+    ],
+    [
+     69283809,
+     343
+    ],
+    [
+     69311790,
+     260
+    ],
+    [
+     69391809,
+     301
+    ],
+    [
+     69499809,
+     260
+    ],
+    [
+     69607808,
+     301
+    ]
+   ],
+   "min_bps": 2.6,
+   "max_bps": 9.25,
+   "assumed_calm_bps": 3.01
+  },
+  "cbBTC/USDC Aero": {
+   "samples": [
+    [
+     66583809,
+     233
+    ],
+    [
+     66691809,
+     303
+    ],
+    [
+     66799809,
+     547
+    ],
+    [
+     66907809,
+     373
+    ],
+    [
+     67015809,
+     303
+    ],
+    [
+     67123809,
+     198
+    ],
+    [
+     67231809,
+     268
+    ],
+    [
+     67339809,
+     338
+    ],
+    [
+     67447809,
+     303
+    ],
+    [
+     67555809,
+     338
+    ],
+    [
+     67663809,
+     129
+    ],
+    [
+     67771809,
+     547
+    ],
+    [
+     67879809,
+     233
+    ],
+    [
+     67987809,
+     268
+    ],
+    [
+     68095809,
+     268
+    ],
+    [
+     68203809,
+     268
+    ],
+    [
+     68311809,
+     373
+    ],
+    [
+     68419809,
+     233
+    ],
+    [
+     68447791,
+     198
+    ],
+    [
+     68527809,
+     373
+    ],
+    [
+     68555791,
+     129
+    ],
+    [
+     68635809,
+     373
+    ],
+    [
+     68663791,
+     268
+    ],
+    [
+     68743808,
+     268
+    ],
+    [
+     68743809,
+     268
+    ],
+    [
+     68771791,
+     233
+    ],
+    [
+     68851809,
+     233
+    ],
+    [
+     68879791,
+     268
+    ],
+    [
+     68959809,
+     268
+    ],
+    [
+     68987791,
+     338
+    ],
+    [
+     69067809,
+     198
+    ],
+    [
+     69095791,
+     233
+    ],
+    [
+     69175809,
+     268
+    ],
+    [
+     69203791,
+     163
+    ],
+    [
+     69283809,
+     129
+    ],
+    [
+     69311790,
+     163
+    ],
+    [
+     69391809,
+     198
+    ],
+    [
+     69499809,
+     163
+    ],
+    [
+     69607808,
+     233
+    ]
+   ],
+   "min_bps": 1.29,
+   "max_bps": 5.47,
+   "assumed_calm_bps": 1.98
+  },
+  "cbBTC/WETH Aero tick-10": {
+   "samples": [
+    [
+     66583809,
+     441
+    ],
+    [
+     66691809,
+     632
+    ],
+    [
+     66799809,
+     823
+    ],
+    [
+     66907809,
+     441
+    ],
+    [
+     67015809,
+     441
+    ],
+    [
+     67123809,
+     632
+    ],
+    [
+     67231809,
+     1205
+    ],
+    [
+     67339809,
+     823
+    ],
+    [
+     67447809,
+     441
+    ],
+    [
+     67555809,
+     441
+    ],
+    [
+     67663809,
+     823
+    ],
+    [
+     67771809,
+     441
+    ],
+    [
+     67879809,
+     250
+    ],
+    [
+     67987809,
+     441
+    ],
+    [
+     68095809,
+     441
+    ],
+    [
+     68203809,
+     441
+    ],
+    [
+     68311809,
+     632
+    ],
+    [
+     68419809,
+     632
+    ],
+    [
+     68447791,
+     441
+    ],
+    [
+     68527809,
+     441
+    ],
+    [
+     68555791,
+     250
+    ],
+    [
+     68635809,
+     441
+    ],
+    [
+     68663791,
+     250
+    ],
+    [
+     68743808,
+     441
+    ],
+    [
+     68743809,
+     441
+    ],
+    [
+     68771791,
+     441
+    ],
+    [
+     68851809,
+     441
+    ],
+    [
+     68879791,
+     250
+    ],
+    [
+     68959809,
+     441
+    ],
+    [
+     68987791,
+     823
+    ],
+    [
+     69067809,
+     250
+    ],
+    [
+     69095791,
+     250
+    ],
+    [
+     69175809,
+     441
+    ],
+    [
+     69203791,
+     250
+    ],
+    [
+     69283809,
+     250
+    ],
+    [
+     69311790,
+     441
+    ],
+    [
+     69391809,
+     250
+    ],
+    [
+     69499809,
+     441
+    ],
+    [
+     69607808,
+     441
+    ]
+   ],
+   "min_bps": 2.5,
+   "max_bps": 12.05,
+   "assumed_calm_bps": 4.41
+  },
+  "NVDAc/USDC Aero": {
+   "samples": [
+    [
+     66583809,
+     338
+    ],
+    [
+     66691809,
+     218
+    ],
+    [
+     66799809,
+     218
+    ],
+    [
+     66907809,
+     761
+    ],
+    [
+     67015809,
+     278
+    ],
+    [
+     67123809,
+     338
+    ],
+    [
+     67231809,
+     1122
+    ],
+    [
+     67339809,
+     338
+    ],
+    [
+     67447809,
+     338
+    ],
+    [
+     67555809,
+     399
+    ],
+    [
+     67663809,
+     158
+    ],
+    [
+     67771809,
+     218
+    ],
+    [
+     67879809,
+     278
+    ],
+    [
+     67987809,
+     218
+    ],
+    [
+     68095809,
+     1002
+    ],
+    [
+     68203809,
+     1002
+    ],
+    [
+     68311809,
+     3233
+    ],
+    [
+     68419809,
+     399
+    ],
+    [
+     68447791,
+     338
+    ],
+    [
+     68527809,
+     459
+    ],
+    [
+     68555791,
+     399
+    ],
+    [
+     68635809,
+     821
+    ],
+    [
+     68663791,
+     218
+    ],
+    [
+     68743808,
+     399
+    ],
+    [
+     68743809,
+     399
+    ],
+    [
+     68771791,
+     278
+    ],
+    [
+     68851809,
+     519
+    ],
+    [
+     68879791,
+     338
+    ],
+    [
+     68959809,
+     399
+    ],
+    [
+     68987791,
+     459
+    ],
+    [
+     69067809,
+     761
+    ],
+    [
+     69095791,
+     218
+    ],
+    [
+     69175809,
+     459
+    ],
+    [
+     69203791,
+     278
+    ],
+    [
+     69283809,
+     158
+    ],
+    [
+     69311790,
+     459
+    ],
+    [
+     69391809,
+     158
+    ],
+    [
+     69499809,
+     158
+    ],
+    [
+     69607808,
+     218
+    ]
+   ],
+   "min_bps": 1.58,
+   "max_bps": 32.33,
+   "assumed_calm_bps": 3.38
+  }
+ },
+ "capture_priority_sample": [
+  {
+   "route": "NVDAc aero-uniWETH",
+   "trigger_block": 68310255,
+   "capture_block": 68310256,
+   "lag_blocks": 1,
+   "excess_bps": 162.71793750270243,
+   "tx": "0x2cacf3d132f9645a0b06111913fdbb83cacecb66b1bdec01e6e615c935308612",
+   "from": "0x3c8e208c9daf8edcf07295a646dfe7b0612e294d",
+   "to": "0x79f630cc1f3b0c686913920b39c559a5d89229ba",
+   "gas_used": 482181,
+   "priority_gwei": 0.177216664,
+   "priority_usd": 0.12761752458001013,
+   "best_net_pre_usd": 22.529264339636676,
+   "best_size_usd": 2500
+  },
+  {
+   "route": "NVDAc aero-uniWETH",
+   "trigger_block": 68310225,
+   "capture_block": 68310228,
+   "lag_blocks": 3,
+   "excess_bps": 154.6993712509292,
+   "tx": "0xaaa4845b34b91d2c543ca5e8001717a8034c77fbd0c1ba0d60b6907bb48ddd17",
+   "from": "0x3ef82706e26ec7f1dad6a9786c52e0c8c52484fe",
+   "to": "0xd8413bf7e7782b536abdeebbcb9e7c4fc481e2e7",
+   "gas_used": 657222,
+   "priority_gwei": 0.170011919,
+   "priority_usd": 0.16662684404081637,
+   "best_net_pre_usd": 21.180429717582154,
+   "best_size_usd": 2500
+  },
+  {
+   "route": "BTC uni-aero",
+   "trigger_block": 67105770,
+   "capture_block": 67105772,
+   "lag_blocks": 2,
+   "excess_bps": 132.88304411475593,
+   "tx": "0x09ce1386dc41c0ef96574269a7a1eb47c340e935b71f519eefe9df3439636b35",
+   "from": "0x00000000b5b60451929f6bf6a52503397cc5b893",
+   "to": "0xe143175ee1e7aee3639c08f5e57dad0d9e964eb5",
+   "gas_used": 464059,
+   "priority_gwei": 0.0201,
+   "priority_usd": 0.013580118458760745,
+   "best_net_pre_usd": 114.5853492722936,
+   "best_size_usd": 10000
+  },
+  {
+   "route": "NVDAc aero-uniWETH",
+   "trigger_block": 68310238,
+   "capture_block": 68310239,
+   "lag_blocks": 1,
+   "excess_bps": 112.6825605646946,
+   "tx": "0x04a3096df4828c60e9d03cc2bd652c980a3fc953ff3b03747ab76204ff7cb778",
+   "from": "0xe1f683fec3aced3e55dbb4d3a6f22c25c9e57bd5",
+   "to": "0x2a79a56320e68e584cfa33c4045a887923aee680",
+   "gas_used": 885416,
+   "priority_gwei": 0.005725933,
+   "priority_usd": 0.00755044047652038,
+   "best_net_pre_usd": 10.615892549305485,
+   "best_size_usd": 2500
+  },
+  {
+   "route": "BTC uni-aero",
+   "trigger_block": 66849677,
+   "capture_block": 66849679,
+   "lag_blocks": 2,
+   "excess_bps": 46.8382794799153,
+   "tx": "0xd64b88ec611b96e06763016cc39e0a3ff1c939ecb9394067b86473f6813198c8",
+   "from": "0x8e2c8967de1720114f2add5809974a3b36954284",
+   "to": "0x7f54d849b71cad291d8cb0c6a3ba91c65e7a3d97",
+   "gas_used": 1192819,
+   "priority_gwei": 0.0,
+   "priority_usd": 0.0,
+   "best_net_pre_usd": 25.232196536348706,
+   "best_size_usd": 10000
+  },
+  {
+   "route": "NVDAc aero-uniWETH",
+   "trigger_block": 69217627,
+   "capture_block": 69217628,
+   "lag_blocks": 1,
+   "excess_bps": 33.03667178387867,
+   "tx": "0xa004e2b1e481750b01b2e4063b0697a40d41920deb9a8ba4cbf587c78210067a",
+   "from": "0xf62c8124823494bce43cd9df2b0acf3e02a9a792",
+   "to": "0x2c1198d3c540dbb993ec0b2800ed5f2aa15297e3",
+   "gas_used": 573216,
+   "priority_gwei": 0.003955417,
+   "priority_usd": 0.0032862841859433553,
+   "best_net_pre_usd": 0.6908588096238799,
+   "best_size_usd": 500
+  },
+  {
+   "route": "NVDAc aero-uniWETH",
+   "trigger_block": 68106635,
+   "capture_block": 68106637,
+   "lag_blocks": 2,
+   "excess_bps": 24.732632406625378,
+   "tx": "0x4df306ffb27203121592dc293ecbcab6fedd865e2e897a325fc10004c28ac943",
+   "from": "0x025a9c987abc1d04f15335e0d2f8dde3e246a7ae",
+   "to": "0x4b5b752c896a4e63234f65c7f88d8cce0cc64261",
+   "gas_used": 521810,
+   "priority_gwei": 0.341808629,
+   "priority_usd": 0.2584481707024251,
+   "best_net_pre_usd": 0.28142643988932486,
+   "best_size_usd": 500
+  },
+  {
+   "route": "NVDAc aero-uniWETH",
+   "trigger_block": 68048652,
+   "capture_block": 68048653,
+   "lag_blocks": 1,
+   "excess_bps": 24.34670989511779,
+   "tx": "0xf39123d068d459daf1b4e6fbfe83cd3042918be661fa9c1637e70a79319a4ce7",
+   "from": "0x6f25a04635d9c294145bfa646be39f21cf08eaa1",
+   "to": "0x88b6fe4c9e6671acd7aa857ef03cdb4e2441f78b",
+   "gas_used": 661325,
+   "priority_gwei": 0.173391388,
+   "priority_usd": 0.16448122498269666,
+   "best_net_pre_usd": 0.536892091808145,
+   "best_size_usd": 1000
+  },
+  {
+   "route": "BTC uni-aero",
+   "trigger_block": 68048655,
+   "capture_block": 68048658,
+   "lag_blocks": 3,
+   "excess_bps": 21.8632192515297,
+   "tx": "0xa080b49d9e4d0b7f470edae2efa665b68d9ec9bbb45850214fb72cc461609f6f",
+   "from": "0x0fc17479a8f3878d059cb464c3445803baab986f",
+   "to": "0xcdf4167405cc06ece88bead9d51780a6f019b391",
+   "gas_used": 2941565,
+   "priority_gwei": 0.035356719,
+   "priority_usd": 0.14925314119383892,
+   "best_net_pre_usd": 6.355944790118477,
+   "best_size_usd": 7500
+  },
+  {
+   "route": "NVDAc aero-uniWETH",
+   "trigger_block": 68048646,
+   "capture_block": 68048648,
+   "lag_blocks": 2,
+   "excess_bps": 21.015132158321393,
+   "tx": "0xe1c865418978ea8df47ccae022d62a10298b7a211200f5bf132465aebe6fd21c",
+   "from": "0x3fa7b7799b131879a0b5d18cd65feba9e5b985b2",
+   "to": "0x3fa7b7799b131879a0b5d18cd65feba9e5b985b2",
+   "gas_used": 1900324,
+   "priority_gwei": 0.000999999,
+   "priority_usd": 0.0027236497352659604,
+   "best_net_pre_usd": 0.27203076423771577,
+   "best_size_usd": 500
+  },
+  {
+   "route": "NVDAc aero-uniWETH",
+   "trigger_block": 68282339,
+   "capture_block": 68282341,
+   "lag_blocks": 2,
+   "excess_bps": 20.8903050634165,
+   "tx": "0x80994643fb9e34177ceb9ed79bc6a9aadbbff4abbc2e15b4abe58e30c353805a",
+   "from": "0xb08dec7b0050c0485673c542eb55305217b0b775",
+   "to": "0x79f630cc1f3b0c686913920b39c559a5d89229ba",
+   "gas_used": 440863,
+   "priority_gwei": 1.3683e-05,
+   "priority_usd": 9.094359978684676e-06,
+   "best_net_pre_usd": -0.01705585729581383,
+   "best_size_usd": 500
+  },
+  {
+   "route": "NVDAc aero-uniWETH",
+   "trigger_block": 66849704,
+   "capture_block": 66849706,
+   "lag_blocks": 2,
+   "excess_bps": 20.84002684071975,
+   "tx": "0x3695ba15dbb22bfb7a22a93bd93e3bbde28c2e546187494fb332112179fb15cd",
+   "from": "0x67f7a9a6e7ebb0324f29bfe5dbd2402a979a2335",
+   "to": "0xff3fc76ff0f7dc6f056f4b2ec546afc7f8b5748c",
+   "gas_used": 511297,
+   "priority_gwei": 0.060298488,
+   "priority_usd": 0.04436888254292286,
+   "best_net_pre_usd": 0.2772303677137552,
+   "best_size_usd": 500
+  },
+  {
+   "route": "ETH uni0.05-aero",
+   "trigger_block": 68263763,
+   "capture_block": 68263766,
+   "lag_blocks": 3,
+   "excess_bps": 20.74864826362502,
+   "tx": "0xd09dca3f561d802d50a4c38cbbd7e65e3d7010946ba7cb99826de2a4a536eafe",
+   "from": "0x55555cfddd37d8d82e06e0de90da9366ca3e31e8",
+   "to": "0xb034f9844ce0e278bce049c1e21f0fbd48e1f0b3",
+   "gas_used": 5895080,
+   "priority_gwei": 0.001267765,
+   "priority_usd": 0.011085685611886147,
+   "best_net_pre_usd": 3.991008047740849,
+   "best_size_usd": 5000
+  },
+  {
+   "route": "BTC uni-aero",
+   "trigger_block": 66810672,
+   "capture_block": 66810673,
+   "lag_blocks": 1,
+   "excess_bps": 19.83209879997272,
+   "tx": "0xc539a5887b2e526e0bfbd770c67a2e7e52aad44df01d5c1c9f8ce8e316a70d95",
+   "from": "0x6233e611802ca34bfcd8fba2798a8c66a2e60bdb",
+   "to": "0x4a4bd91388d1fcfe187d34b11a6ee5c306cd45e6",
+   "gas_used": 2679515,
+   "priority_gwei": 0.0012,
+   "priority_usd": 0.004553701527668534,
+   "best_net_pre_usd": 3.7958503752231096,
+   "best_size_usd": 5000
+  },
+  {
+   "route": "NVDAc aero-uniWETH",
+   "trigger_block": 67141913,
+   "capture_block": 67141914,
+   "lag_blocks": 1,
+   "excess_bps": 19.601797964327574,
+   "tx": "0x61e4269048684bcc0f8145ba97873adfecdb35ab0cbc5a176612fc66e14a84c7",
+   "from": "0x3ef82706e26ec7f1dad6a9786c52e0c8c52484fe",
+   "to": "0xd8413bf7e7782b536abdeebbcb9e7c4fc481e2e7",
+   "gas_used": 1695252,
+   "priority_gwei": 0.018267108,
+   "priority_usd": 0.04583631811497333,
+   "best_net_pre_usd": 0.2307768752089329,
+   "best_size_usd": 500
+  },
+  {
+   "route": "ETH uni0.05-aero",
+   "trigger_block": 68263818,
+   "capture_block": 68263820,
+   "lag_blocks": 2,
+   "excess_bps": 19.33528844353605,
+   "tx": "0x7902ce41e83c495eb7afe2c6656ffc702795b308214bcaa8d9e64ff817aa10c9",
+   "from": "0x55555cfddd37d8d82e06e0de90da9366ca3e31e8",
+   "to": "0xb034f9844ce0e278bce049c1e21f0fbd48e1f0b3",
+   "gas_used": 4244651,
+   "priority_gwei": 0.001285416,
+   "priority_usd": 0.008090630387327095,
+   "best_net_pre_usd": 3.282914455628952,
+   "best_size_usd": 5000
+  },
+  {
+   "route": "NVDAc aero-uniWETH",
+   "trigger_block": 68048648,
+   "capture_block": 68048650,
+   "lag_blocks": 2,
+   "excess_bps": 18.421567501050326,
+   "tx": "0x83223573492b535db854ac18241890d438741ed668b447482544dd53dcd06eab",
+   "from": "0x46d95a7d460741e9eabc8c5d4a8f15522dbb6b54",
+   "to": "0x46d95a7d460741e9eabc8c5d4a8f15522dbb6b54",
+   "gas_used": 1304308,
+   "priority_gwei": 0.000999999,
+   "priority_usd": 0.0018691851462078193,
+   "best_net_pre_usd": 0.14221887300920644,
+   "best_size_usd": 500
+  },
+  {
+   "route": "NVDAc aero-uniWETH",
+   "trigger_block": 68048650,
+   "capture_block": 68048652,
+   "lag_blocks": 2,
+   "excess_bps": 17.212992299260264,
+   "tx": "0x4f9adf4e242601d7cf410d3b1db162d514d98ffb69e8ce39d7875780040e44cb",
+   "from": "0xe39edc91a01b54629e52dd0ad603a8134e0181fa",
+   "to": "0xd8413bf7e7782b536abdeebbcb9e7c4fc481e2e7",
+   "gas_used": 785560,
+   "priority_gwei": 0.046050545,
+   "priority_usd": 0.05184259512816411,
+   "best_net_pre_usd": 0.08175467262209013,
+   "best_size_usd": 500
+  },
+  {
+   "route": "NVDAc aero-uniWETH",
+   "trigger_block": 68282341,
+   "capture_block": 68282342,
+   "lag_blocks": 1,
+   "excess_bps": 16.909275933266834,
+   "tx": "0x33dff9cf5d685c12c4cf6fd2f26acd03bd75a4dd9302b84f72bafe608589dd60",
+   "from": "0x3f4942a4934b70362372d3907509e0f5906283bc",
+   "to": "0x79f630cc1f3b0c686913920b39c559a5d89229ba",
+   "gas_used": 491508,
+   "priority_gwei": 1.5739e-05,
+   "priority_usd": 1.1660980695261985e-05,
+   "best_net_pre_usd": -0.21614256360697195,
+   "best_size_usd": 500
+  },
+  {
+   "route": "NVDAc aero-uniWETH",
+   "trigger_block": 66868803,
+   "capture_block": 66868804,
+   "lag_blocks": 1,
+   "excess_bps": 16.76909822799133,
+   "tx": "0x534daf08f884a30ca90187e1892ca0883f358662f72d46b4fee436cd15cc3cf1",
+   "from": "0xd91cf5f6853b2a230e9599a298d711e09478219d",
+   "to": "0xf30e2a133821d2ea1021260d55179b413afd2dc7",
+   "gas_used": 440461,
+   "priority_gwei": 0.001659214,
+   "priority_usd": 0.0010398333246470289,
+   "best_net_pre_usd": 0.08252093510599756,
+   "best_size_usd": 500
+  },
+  {
+   "route": "BTC uni-aero",
+   "trigger_block": 68048794,
+   "capture_block": 68048796,
+   "lag_blocks": 2,
+   "excess_bps": 15.744366092817053,
+   "tx": "0xcfecd1227d78a4a65058cb6d0a7bf126ea8f085400f41055a0f963bcff552cd3",
+   "from": "0xf2cffd516d2514fa7941650f2e61f7a62685df8b",
+   "to": "0xef9306cf347942308cc9aef309ca0e85d5f4eee4",
+   "gas_used": 6104565,
+   "priority_gwei": 0.001,
+   "priority_usd": 0.008802130582037646,
+   "best_net_pre_usd": 1.900838320488451,
+   "best_size_usd": 5000
+  },
+  {
+   "route": "NVDAc aero-uniWETH",
+   "trigger_block": 66869185,
+   "capture_block": 66869187,
+   "lag_blocks": 2,
+   "excess_bps": 15.727428644717769,
+   "tx": "0x328176bd64a311762005dbfdf055d6cc242b188f0d7c0308d90bf2b48aae0964",
+   "from": "0xc8439e22b5999df2741b87baab83925dbd49668b",
+   "to": "0xf68a8ff7ec4d2d76fdf16662f700b1eebe65e319",
+   "gas_used": 531489,
+   "priority_gwei": 0.002,
+   "priority_usd": 0.0015045079494984362,
+   "best_net_pre_usd": 0.02395263130533837,
+   "best_size_usd": 500
+  },
+  {
+   "route": "NVDAc aero-uniWETH",
+   "trigger_block": 66849479,
+   "capture_block": 66849480,
+   "lag_blocks": 1,
+   "excess_bps": 15.59203514449635,
+   "tx": "0x83efb913387c858244d061fb6989d220e3b9940989829fc2de71b98e380ba64a",
+   "from": "0x6f5d6640d4f2a6b1ad6bdbb620e276f9733db163",
+   "to": "0xff3fc76ff0f7dc6f056f4b2ec546afc7f8b5748c",
+   "gas_used": 662935,
+   "priority_gwei": 0.066858866,
+   "priority_usd": 0.0630598987744324,
+   "best_net_pre_usd": 0.021238990550945854,
+   "best_size_usd": 500
+  },
+  {
+   "route": "ETH uni0.05-aero",
+   "trigger_block": 68263801,
+   "capture_block": 68263802,
+   "lag_blocks": 1,
+   "excess_bps": 15.332452638476964,
+   "tx": "0x0eed549f4eaef8f43551c842e4a4746cec47b4c837be038c238a977e3ba459fd",
+   "from": "0x55555cfddd37d8d82e06e0de90da9366ca3e31e8",
+   "to": "0xb034f9844ce0e278bce049c1e21f0fbd48e1f0b3",
+   "gas_used": 4758504,
+   "priority_gwei": 0.001275148,
+   "priority_usd": 0.009003199365167741,
+   "best_net_pre_usd": 1.3593716977029535,
+   "best_size_usd": 2500
+  },
+  {
+   "route": "NVDAc aero-uniWETH",
+   "trigger_block": 68048702,
+   "capture_block": 68048705,
+   "lag_blocks": 3,
+   "excess_bps": 14.557535026646356,
+   "tx": "0xaacbbdc9d10da247a5f517c4c2550b908193025c98f00063bd41a1cafcac6f26",
+   "from": "0xa9d74814c8d0f6e828efde7a0d17b5a9f53c6eb9",
+   "to": "0xa9d74814c8d0f6e828efde7a0d17b5a9f53c6eb9",
+   "gas_used": 2803524,
+   "priority_gwei": 0.000999999,
+   "priority_usd": 0.004031189930736725,
+   "best_net_pre_usd": -0.050693152549445335,
+   "best_size_usd": 500
+  },
+  {
+   "route": "NVDAc aero-uniWETH",
+   "trigger_block": 66850132,
+   "capture_block": 66850133,
+   "lag_blocks": 1,
+   "excess_bps": 14.192251524460922,
+   "tx": "0x60c0d17c22e3f83c82d152b1f8df656d67638213d57214aa18c3d8f4d0b1871c",
+   "from": "0xf5879673b618535539f2c152a72834058fbd5e60",
+   "to": "0x4599d72fea47e1a9e85dd561cbfd222496c4e809",
+   "gas_used": 560504,
+   "priority_gwei": 0.001248464,
+   "priority_usd": 0.0010108886070695135,
+   "best_net_pre_usd": -0.04689727384936538,
+   "best_size_usd": 500
+  },
+  {
+   "route": "BTC uni-aero",
+   "trigger_block": 68381209,
+   "capture_block": 68381210,
+   "lag_blocks": 1,
+   "excess_bps": 13.581066040522632,
+   "tx": "0x302ad1b5a204933e6228cb48af44a9588603d19add0761bce11794035844f40c",
+   "from": "0xcda934b98e85c1933aa4a4b9be1300f1729093ad",
+   "to": "0x821684eeab364eb68499013849f37a60869ccbf5",
+   "gas_used": 328138,
+   "priority_gwei": 0.378765561,
+   "priority_usd": 0.18457818593846534,
+   "best_net_pre_usd": 1.0262967239609742,
+   "best_size_usd": 2500
+  },
+  {
+   "route": "NVDAc aero-uniWETH",
+   "trigger_block": 68272946,
+   "capture_block": 68272947,
+   "lag_blocks": 1,
+   "excess_bps": 13.322520580844888,
+   "tx": "0x903ea77f82baf4fd3e5a11434d8d3c8b4fd099bc2bd0d0b94484c6b5ffb84ecd",
+   "from": "0x44d558f669d7fb30706cc4bc15931cb592deaf20",
+   "to": "0x2c1198d3c540dbb993ec0b2800ed5f2aa15297e3",
+   "gas_used": 498144,
+   "priority_gwei": 0.012312334,
+   "priority_usd": 0.008995179976183302,
+   "best_net_pre_usd": -0.1695683537233403,
+   "best_size_usd": 500
+  },
+  {
+   "route": "NVDAc aero-uniWETH",
+   "trigger_block": 66849524,
+   "capture_block": 66849526,
+   "lag_blocks": 2,
+   "excess_bps": 13.320005748165407,
+   "tx": "0x1a93e8ffee72adbbb7bbfaa8f5cb4cbdc20124781cdea58d0cd3f742617103a3",
+   "from": "0x8907caedae84bd27c48036eac853cba682e04761",
+   "to": "0x1d4913d28a0d81295029584af49548a6e9d6b771",
+   "gas_used": 697353,
+   "priority_gwei": 0.009064894,
+   "priority_usd": 0.009022253269376786,
+   "best_net_pre_usd": -0.08955483607770984,
+   "best_size_usd": 500
+  },
+  {
+   "route": "NVDAc aero-uniWETH",
+   "trigger_block": 68282342,
+   "capture_block": 68282345,
+   "lag_blocks": 3,
+   "excess_bps": 13.268213484128033,
+   "tx": "0x00eeca760feccc1604867dcc6464311fffb1989813acd6370a5c0dd9bd70b858",
+   "from": "0xa3cdbb6f86e6df8249e7a28fc70ae476cee575b5",
+   "to": "0xa3cdbb6f86e6df8249e7a28fc70ae476cee575b5",
+   "gas_used": 1970018,
+   "priority_gwei": 0.0001,
+   "priority_usd": 0.0002969597195062953,
+   "best_net_pre_usd": -0.3981287511265844,
+   "best_size_usd": 500
+  },
+  {
+   "route": "BTC uni-aero",
+   "trigger_block": 67194322,
+   "capture_block": 67194323,
+   "lag_blocks": 1,
+   "excess_bps": 12.999951645872667,
+   "tx": "0x1d7fe1df4e8d777e6671c9bde0a7624b4acd72ac66d4e0c00c2a4639d5593856",
+   "from": "0xb491bcbdccdd33a831b7859ece9a58baefe4f9b8",
+   "to": "0x8a4b5c0e26de43ea96fd4c9518a66d5c436a7e7f",
+   "gas_used": 3326134,
+   "priority_gwei": 0.002,
+   "priority_usd": 0.009921600797829222,
+   "best_net_pre_usd": 0.7402786158660706,
+   "best_size_usd": 2500
+  },
+  {
+   "route": "NVDAc aero-uniWETH",
+   "trigger_block": 66647804,
+   "capture_block": 66647807,
+   "lag_blocks": 3,
+   "excess_bps": 12.596609528210656,
+   "tx": "0x06b088115140468ca3fc2d3246c8dc6271c25ffb853b3843c2876dd89fb03e0b",
+   "from": "0x46d13e499aecebcc26a5913718f05eb4d6ea61ba",
+   "to": "0x4599d72fea47e1a9e85dd561cbfd222496c4e809",
+   "gas_used": 556026,
+   "priority_gwei": 0.017816797,
+   "priority_usd": 0.01336752105101642,
+   "best_net_pre_usd": -0.19556428017144753,
+   "best_size_usd": 500
+  },
+  {
+   "route": "NVDAc aero-uniWETH",
+   "trigger_block": 66768843,
+   "capture_block": 66768844,
+   "lag_blocks": 1,
+   "excess_bps": 12.352416216085736,
+   "tx": "0x3d3e6f54a65a2562d477f852f7175e75b9880b9782596dddf843d4985d389f4c",
+   "from": "0x6a7ec6423421e518320d247fddae9a775e878124",
+   "to": "0x6a7ec6423421e518320d247fddae9a775e878124",
+   "gas_used": 747611,
+   "priority_gwei": 0.001000001,
+   "priority_usd": 0.00105426629004662,
+   "best_net_pre_usd": -0.14126381478944935,
+   "best_size_usd": 500
+  },
+  {
+   "route": "BTC uni-aero",
+   "trigger_block": 68229630,
+   "capture_block": 68229631,
+   "lag_blocks": 1,
+   "excess_bps": 12.255148197404509,
+   "tx": "0x3fc9ed04f40da4bbcd63218a9c97fc7d43b2f5a20e240a34adccb50dba526b45",
+   "from": "0x8612e524d22eb83fdaa04d73bdc378fefe0f7724",
+   "to": "0x8a4b5c0e26de43ea96fd4c9518a66d5c436a7e7f",
+   "gas_used": 3474580,
+   "priority_gwei": 0.002,
+   "priority_usd": 0.01050676836805814,
+   "best_net_pre_usd": 0.5734301560842843,
+   "best_size_usd": 2500
+  },
+  {
+   "route": "NVDAc aero-uniWETH",
+   "trigger_block": 66804582,
+   "capture_block": 66804583,
+   "lag_blocks": 1,
+   "excess_bps": 12.188871770015659,
+   "tx": "0xc11e8fa162e8426257f98b26b53cff01c63307e21933f10d6feb6694422c79c5",
+   "from": "0x5c23da1e10b9d2c291cfedc987c0c0c4c3fefdb1",
+   "to": "0x79f630cc1f3b0c686913920b39c559a5d89229ba",
+   "gas_used": 563844,
+   "priority_gwei": 0.040500038,
+   "priority_usd": 0.032266937182365285,
+   "best_net_pre_usd": -0.14902488201466507,
+   "best_size_usd": 500
+  },
+  {
+   "route": "NVDAc aero-uniWETH",
+   "trigger_block": 68106811,
+   "capture_block": 68106814,
+   "lag_blocks": 3,
+   "excess_bps": 12.02784865491676,
+   "tx": "0x1edb783435d2367c358fdd8c0147dcbeeb64ed6f4ce92123d62d5dde645000dd",
+   "from": "0x67633b85680420b13bf0130ea6a8a260c3bb7c9b",
+   "to": "0x67633b85680420b13bf0130ea6a8a260c3bb7c9b",
+   "gas_used": 1483920,
+   "priority_gwei": 0.003131702,
+   "priority_usd": 0.006785020760248032,
+   "best_net_pre_usd": -0.40347898756979234,
+   "best_size_usd": 500
+  },
+  {
+   "route": "NVDAc aero-uniWETH",
+   "trigger_block": 66681527,
+   "capture_block": 66681528,
+   "lag_blocks": 1,
+   "excess_bps": 12.000851157456403,
+   "tx": "0xbc2f20d7890da5a563be9fe74057f3afd6bf4644cf0b8a3d308cb4b06c454f89",
+   "from": "0x67633b85680420b13bf0130ea6a8a260c3bb7c9b",
+   "to": "0x67633b85680420b13bf0130ea6a8a260c3bb7c9b",
+   "gas_used": 1166334,
+   "priority_gwei": 0.001000001,
+   "priority_usd": 0.0016233526084157674,
+   "best_net_pre_usd": -0.19237429858839558,
+   "best_size_usd": 500
+  },
+  {
+   "route": "NVDAc aero-uniWETH",
+   "trigger_block": 68263663,
+   "capture_block": 68263665,
+   "lag_blocks": 2,
+   "excess_bps": 11.86359947199707,
+   "tx": "0x7ff9356a1f067657057109081df8a8e76d249296a668eaa9c98df262e92caaba",
+   "from": "0xd0d08887e8a5b16049534a7f3fc1de92848f5bea",
+   "to": "0x6131b5fae19ea4f9d964eac0408e4408b66337b5",
+   "gas_used": 9472984,
+   "priority_gwei": 0.0002,
+   "priority_usd": 0.002823991198445127,
+   "best_net_pre_usd": -0.4699479454020964,
+   "best_size_usd": 500
+  },
+  {
+   "route": "BTC uni-aero",
+   "trigger_block": 68106804,
+   "capture_block": 68106805,
+   "lag_blocks": 1,
+   "excess_bps": 11.660467750604262,
+   "tx": "0x02dc3e1f1486bb2f3a3de9f0301778db771712714ca9f37d1711c5bcc8940004",
+   "from": "0x6233e611802ca34bfcd8fba2798a8c66a2e60bdb",
+   "to": "0x4a4bd91388d1fcfe187d34b11a6ee5c306cd45e6",
+   "gas_used": 3037779,
+   "priority_gwei": 0.0012,
+   "priority_usd": 0.005310362627112199,
+   "best_net_pre_usd": 0.4310867325882981,
+   "best_size_usd": 2500
+  },
+  {
+   "route": "BTC uni-aero",
+   "trigger_block": 67000492,
+   "capture_block": 67000493,
+   "lag_blocks": 1,
+   "excess_bps": 11.48032755582901,
+   "tx": "0x7b66c7b173b3039af9fb169e4eab370e3361f938e9dbe642ff239abb5ca0a066",
+   "from": "0x3685efd634e20c4040ec7f3cb43bc01aeb947128",
+   "to": "0x8a4b5c0e26de43ea96fd4c9518a66d5c436a7e7f",
+   "gas_used": 4326043,
+   "priority_gwei": 0.002,
+   "priority_usd": 0.012542183472732305,
+   "best_net_pre_usd": 0.5219821585277863,
+   "best_size_usd": 2500
+  }
+ ],
+ "segments": {
+  "added_5d": {
+   "total": {
+    "excess_gt0_triggers": 23079,
+    "simulated": 6823,
+    "approx_wf_ge2": 1211,
+    "approx_wf_ge10": 277,
+    "approx_wf_ge2_capturable": 1093,
+    "approx_wf_ge10_capturable": 238,
+    "capturable_plus2_of_excess": 18399,
+    "capture_lags": {
+     "2": 221,
+     "1": 287,
+     "3": 132
+    },
+    "best_approx_net_pre": 201.52438862563355
+   },
+   "by_route": {
+    "ETH uni0.05-aero": {
+     "excess_gt0_triggers": 8838,
+     "simulated": 2512,
+     "approx_wf_ge2": 286,
+     "approx_wf_ge10": 27,
+     "approx_wf_ge2_capturable": 238,
+     "approx_wf_ge10_capturable": 5,
+     "capturable_plus2_of_excess": 6861,
+     "capture_lags": {
+      "2": 29,
+      "1": 43,
+      "3": 17
+     },
+     "best_approx_net_pre": 201.52438862563355
+    },
+    "ETH uni0.3-aero": {
+     "excess_gt0_triggers": 18,
+     "simulated": 5,
+     "approx_wf_ge2": 3,
+     "approx_wf_ge10": 0,
+     "approx_wf_ge2_capturable": 0,
+     "approx_wf_ge10_capturable": 0,
+     "capturable_plus2_of_excess": 1,
+     "capture_lags": {},
+     "best_approx_net_pre": 5.244714805098335
+    },
+    "ETH uni0.3-uni0.05": {
+     "excess_gt0_triggers": 42,
+     "simulated": 19,
+     "approx_wf_ge2": 13,
+     "approx_wf_ge10": 6,
+     "approx_wf_ge2_capturable": 0,
+     "approx_wf_ge10_capturable": 0,
+     "capturable_plus2_of_excess": 4,
+     "capture_lags": {
+      "3": 2
+     },
+     "best_approx_net_pre": 148.05392962563343
+    },
+    "BTC uni-aero": {
+     "excess_gt0_triggers": 8336,
+     "simulated": 2692,
+     "approx_wf_ge2": 417,
+     "approx_wf_ge10": 31,
+     "approx_wf_ge2_capturable": 376,
+     "approx_wf_ge10_capturable": 20,
+     "capturable_plus2_of_excess": 6582,
+     "capture_lags": {
+      "2": 51,
+      "1": 58,
+      "3": 24
+     },
+     "best_approx_net_pre": 114.5853492722936
+    },
+    "BTCETH uni-aero": {
+     "excess_gt0_triggers": 3446,
+     "simulated": 835,
+     "approx_wf_ge2": 333,
+     "approx_wf_ge10": 121,
+     "approx_wf_ge2_capturable": 328,
+     "approx_wf_ge10_capturable": 121,
+     "capturable_plus2_of_excess": 3245,
+     "capture_lags": {
+      "2": 1,
+      "1": 8
+     },
+     "best_approx_net_pre": 20.384791230488343
+    },
+    "NVDAc aero-uniWETH": {
+     "excess_gt0_triggers": 2399,
+     "simulated": 760,
+     "approx_wf_ge2": 159,
+     "approx_wf_ge10": 92,
+     "approx_wf_ge2_capturable": 151,
+     "approx_wf_ge10_capturable": 92,
+     "capturable_plus2_of_excess": 1706,
+     "capture_lags": {
+      "1": 178,
+      "3": 89,
+      "2": 140
+     },
+     "best_approx_net_pre": 39.283503841997245
+    }
+   },
+   "swaps": 805317
+  },
+  "last_48h": {
+   "total": {
+    "excess_gt0_triggers": 2238,
+    "simulated": 337,
+    "approx_wf_ge2": 72,
+    "approx_wf_ge10": 42,
+    "approx_wf_ge2_capturable": 3,
+    "approx_wf_ge10_capturable": 2,
+    "capturable_plus2_of_excess": 1380,
+    "capture_lags": {
+     "1": 48,
+     "3": 14,
+     "2": 9
+    },
+    "best_approx_net_pre": 141.32147832495775
+   },
+   "by_route": {
+    "ETH uni0.05-aero": {
+     "excess_gt0_triggers": 1041,
+     "simulated": 210,
+     "approx_wf_ge2": 55,
+     "approx_wf_ge10": 35,
+     "approx_wf_ge2_capturable": 1,
+     "approx_wf_ge10_capturable": 1,
+     "capturable_plus2_of_excess": 502,
+     "capture_lags": {
+      "1": 7,
+      "3": 4,
+      "2": 4
+     },
+     "best_approx_net_pre": 139.11971132495728
+    },
+    "ETH uni0.3-aero": {
+     "excess_gt0_triggers": 16,
+     "simulated": 7,
+     "approx_wf_ge2": 6,
+     "approx_wf_ge10": 6,
+     "approx_wf_ge2_capturable": 1,
+     "approx_wf_ge10_capturable": 1,
+     "capturable_plus2_of_excess": 7,
+     "capture_lags": {},
+     "best_approx_net_pre": 141.32147832495775
+    },
+    "ETH uni0.3-uni0.05": {
+     "excess_gt0_triggers": 12,
+     "simulated": 7,
+     "approx_wf_ge2": 4,
+     "approx_wf_ge10": 1,
+     "approx_wf_ge2_capturable": 0,
+     "approx_wf_ge10_capturable": 0,
+     "capturable_plus2_of_excess": 0,
+     "capture_lags": {},
+     "best_approx_net_pre": 12.812507189098643
+    },
+    "BTC uni-aero": {
+     "excess_gt0_triggers": 486,
+     "simulated": 66,
+     "approx_wf_ge2": 6,
+     "approx_wf_ge10": 0,
+     "approx_wf_ge2_capturable": 0,
+     "approx_wf_ge10_capturable": 0,
+     "capturable_plus2_of_excess": 310,
+     "capture_lags": {
+      "1": 10,
+      "3": 4,
+      "2": 1
+     },
+     "best_approx_net_pre": 6.0376329702868325
+    },
+    "BTCETH uni-aero": {
+     "excess_gt0_triggers": 339,
+     "simulated": 19,
+     "approx_wf_ge2": 0,
+     "approx_wf_ge10": 0,
+     "approx_wf_ge2_capturable": 0,
+     "approx_wf_ge10_capturable": 0,
+     "capturable_plus2_of_excess": 316,
+     "capture_lags": {},
+     "best_approx_net_pre": 1.9920825518929426
+    },
+    "NVDAc aero-uniWETH": {
+     "excess_gt0_triggers": 344,
+     "simulated": 28,
+     "approx_wf_ge2": 1,
+     "approx_wf_ge10": 0,
+     "approx_wf_ge2_capturable": 1,
+     "approx_wf_ge10_capturable": 0,
+     "capturable_plus2_of_excess": 245,
+     "capture_lags": {
+      "1": 31,
+      "3": 6,
+      "2": 4
+     },
+     "best_approx_net_pre": 2.465991701104235
+    }
+   },
+   "swaps": 214176
+  },
+  "full_7d": {
+   "total": {
+    "excess_gt0_triggers": 25317,
+    "simulated": 7160,
+    "approx_wf_ge2": 1283,
+    "approx_wf_ge10": 319,
+    "approx_wf_ge2_capturable": 1096,
+    "approx_wf_ge10_capturable": 240,
+    "capturable_plus2_of_excess": 19779,
+    "capture_lags": {
+     "2": 230,
+     "1": 335,
+     "3": 146
+    },
+    "best_approx_net_pre": 201.52438862563355
+   },
+   "by_route": {
+    "ETH uni0.05-aero": {
+     "excess_gt0_triggers": 9879,
+     "simulated": 2722,
+     "approx_wf_ge2": 341,
+     "approx_wf_ge10": 62,
+     "approx_wf_ge2_capturable": 239,
+     "approx_wf_ge10_capturable": 6,
+     "capturable_plus2_of_excess": 7363,
+     "capture_lags": {
+      "2": 33,
+      "1": 50,
+      "3": 21
+     },
+     "best_approx_net_pre": 201.52438862563355
+    },
+    "ETH uni0.3-aero": {
+     "excess_gt0_triggers": 34,
+     "simulated": 12,
+     "approx_wf_ge2": 9,
+     "approx_wf_ge10": 6,
+     "approx_wf_ge2_capturable": 1,
+     "approx_wf_ge10_capturable": 1,
+     "capturable_plus2_of_excess": 8,
+     "capture_lags": {},
+     "best_approx_net_pre": 141.32147832495775
+    },
+    "ETH uni0.3-uni0.05": {
+     "excess_gt0_triggers": 54,
+     "simulated": 26,
+     "approx_wf_ge2": 17,
+     "approx_wf_ge10": 7,
+     "approx_wf_ge2_capturable": 0,
+     "approx_wf_ge10_capturable": 0,
+     "capturable_plus2_of_excess": 4,
+     "capture_lags": {
+      "3": 2
+     },
+     "best_approx_net_pre": 148.05392962563343
+    },
+    "BTC uni-aero": {
+     "excess_gt0_triggers": 8822,
+     "simulated": 2758,
+     "approx_wf_ge2": 423,
+     "approx_wf_ge10": 31,
+     "approx_wf_ge2_capturable": 376,
+     "approx_wf_ge10_capturable": 20,
+     "capturable_plus2_of_excess": 6892,
+     "capture_lags": {
+      "2": 52,
+      "1": 68,
+      "3": 28
+     },
+     "best_approx_net_pre": 114.5853492722936
+    },
+    "BTCETH uni-aero": {
+     "excess_gt0_triggers": 3785,
+     "simulated": 854,
+     "approx_wf_ge2": 333,
+     "approx_wf_ge10": 121,
+     "approx_wf_ge2_capturable": 328,
+     "approx_wf_ge10_capturable": 121,
+     "capturable_plus2_of_excess": 3561,
+     "capture_lags": {
+      "2": 1,
+      "1": 8
+     },
+     "best_approx_net_pre": 20.384791230488343
+    },
+    "NVDAc aero-uniWETH": {
+     "excess_gt0_triggers": 2743,
+     "simulated": 788,
+     "approx_wf_ge2": 160,
+     "approx_wf_ge10": 92,
+     "approx_wf_ge2_capturable": 152,
+     "approx_wf_ge10_capturable": 92,
+     "capturable_plus2_of_excess": 1951,
+     "capture_lags": {
+      "1": 209,
+      "3": 95,
+      "2": 144
+     },
+     "best_approx_net_pre": 39.283503841997245
+    }
+   },
+   "swaps": 1019493
+  }
+ },
+ "by_day_utc": {
+  "2026-12-05 Sat": {
+   "excess_gt0_triggers": 351,
+   "simulated": 33,
+   "approx_wf_ge2": 2,
+   "approx_wf_ge10": 1,
+   "approx_wf_ge2_capturable": 0,
+   "approx_wf_ge10_capturable": 0,
+   "capturable_plus2_of_excess": 228,
+   "capture_lags": {
+    "2": 8,
+    "1": 3,
+    "3": 3
+   },
+   "best_approx_net_pre": 12.102890973289565,
+   "weekend_utc": true
+  },
+  "2026-12-06 Sun": {
+   "excess_gt0_triggers": 7953,
+   "simulated": 2108,
+   "approx_wf_ge2": 259,
+   "approx_wf_ge10": 59,
+   "approx_wf_ge2_capturable": 223,
+   "approx_wf_ge10_capturable": 44,
+   "capturable_plus2_of_excess": 6260,
+   "capture_lags": {
+    "1": 105,
+    "3": 33,
+    "2": 72
+   },
+   "best_approx_net_pre": 201.52438862563355,
+   "weekend_utc": true
+  },
+  "2026-12-07 Mon": {
+   "excess_gt0_triggers": 4759,
+   "simulated": 1192,
+   "approx_wf_ge2": 189,
+   "approx_wf_ge10": 46,
+   "approx_wf_ge2_capturable": 178,
+   "approx_wf_ge10_capturable": 40,
+   "capturable_plus2_of_excess": 3872,
+   "capture_lags": {
+    "2": 42,
+    "1": 57,
+    "3": 28
+   },
+   "best_approx_net_pre": 149.80527481208344,
+   "weekend_utc": false
+  },
+  "2026-12-08 Tue": {
+   "excess_gt0_triggers": 1357,
+   "simulated": 141,
+   "approx_wf_ge2": 13,
+   "approx_wf_ge10": 6,
+   "approx_wf_ge2_capturable": 1,
+   "approx_wf_ge10_capturable": 0,
+   "capturable_plus2_of_excess": 953,
+   "capture_lags": {
+    "3": 8,
+    "2": 18,
+    "1": 16
+   },
+   "best_approx_net_pre": 69.52637454316451,
+   "weekend_utc": false
+  },
+  "2026-12-09 Wed": {
+   "excess_gt0_triggers": 7098,
+   "simulated": 3171,
+   "approx_wf_ge2": 716,
+   "approx_wf_ge10": 159,
+   "approx_wf_ge2_capturable": 672,
+   "approx_wf_ge10_capturable": 154,
+   "capturable_plus2_of_excess": 6009,
+   "capture_lags": {
+    "3": 50,
+    "2": 68,
+    "1": 82
+   },
+   "best_approx_net_pre": 51.78605093439904,
+   "weekend_utc": false
+  },
+  "2026-12-10 Thu": {
+   "excess_gt0_triggers": 1816,
+   "simulated": 243,
+   "approx_wf_ge2": 34,
+   "approx_wf_ge10": 8,
+   "approx_wf_ge2_capturable": 19,
+   "approx_wf_ge10_capturable": 0,
+   "capturable_plus2_of_excess": 1267,
+   "capture_lags": {
+    "1": 26,
+    "3": 10,
+    "2": 13
+   },
+   "best_approx_net_pre": 46.15638481716226,
+   "weekend_utc": false
+  },
+  "2026-12-11 Fri": {
+   "excess_gt0_triggers": 1278,
+   "simulated": 189,
+   "approx_wf_ge2": 55,
+   "approx_wf_ge10": 39,
+   "approx_wf_ge2_capturable": 2,
+   "approx_wf_ge10_capturable": 2,
+   "capturable_plus2_of_excess": 743,
+   "capture_lags": {
+    "1": 29,
+    "3": 8,
+    "2": 6
+   },
+   "best_approx_net_pre": 141.32147832495775,
+   "weekend_utc": false
+  },
+  "2026-12-12 Sat": {
+   "excess_gt0_triggers": 705,
+   "simulated": 83,
+   "approx_wf_ge2": 15,
+   "approx_wf_ge10": 1,
+   "approx_wf_ge2_capturable": 1,
+   "approx_wf_ge10_capturable": 0,
+   "capturable_plus2_of_excess": 447,
+   "capture_lags": {
+    "3": 6,
+    "1": 17,
+    "2": 3
+   },
+   "best_approx_net_pre": 10.718774173912202,
+   "weekend_utc": true
+  }
+ },
+ "weekend_vs_weekday_utc": {
+  "weekend": {
+   "excess_gt0_triggers": 9009,
+   "simulated": 2224,
+   "approx_wf_ge2": 276,
+   "approx_wf_ge10": 61,
+   "approx_wf_ge2_capturable": 224,
+   "approx_wf_ge10_capturable": 44,
+   "capturable_plus2_of_excess": 6935,
+   "capture_lags": {
+    "2": 83,
+    "1": 125,
+    "3": 42
+   },
+   "best_approx_net_pre": 201.52438862563355
+  },
+  "weekday": {
+   "excess_gt0_triggers": 16308,
+   "simulated": 4936,
+   "approx_wf_ge2": 1007,
+   "approx_wf_ge10": 258,
+   "approx_wf_ge2_capturable": 872,
+   "approx_wf_ge10_capturable": 196,
+   "capturable_plus2_of_excess": 12844,
+   "capture_lags": {
+    "2": 147,
+    "1": 210,
+    "3": 104
+   },
+   "best_approx_net_pre": 149.80527481208344
+  }
+ },
+ "exact_recheck_7d": {
+  "wf_triggers_approx_net_pre_ge_2": 1283,
+  "unique_candidates": 804,
+  "full_7d": {
+   "checked": 766,
+   "exact_ge2": 0,
+   "exact_ge10": 0,
+   "exact_ge12.50": 0,
+   "exact_ge2_capturable": 0,
+   "exact_ge10_capturable": 0,
+   "exact_phi0.5_ge10_capturable": 0,
+   "exact_phi0.76_ge10_capturable": 0,
+   "exact_flat_ge10_capturable": 0,
+   "best_exact_net_pre": 1.7183670885551512,
+   "median_exact_net_pre": -0.8189783757948553
+  },
+  "added_5d": {
+   "checked": 716,
+   "exact_ge2": 0,
+   "exact_ge10": 0,
+   "exact_ge12.50": 0,
+   "exact_ge2_capturable": 0,
+   "exact_ge10_capturable": 0,
+   "exact_phi0.5_ge10_capturable": 0,
+   "exact_phi0.76_ge10_capturable": 0,
+   "exact_flat_ge10_capturable": 0,
+   "best_exact_net_pre": 1.7183670885551512,
+   "median_exact_net_pre": -0.8259188061051845
+  },
+  "last_48h": {
+   "checked": 50,
+   "exact_ge2": 0,
+   "exact_ge10": 0,
+   "exact_ge12.50": 0,
+   "exact_ge2_capturable": 0,
+   "exact_ge10_capturable": 0,
+   "exact_phi0.5_ge10_capturable": 0,
+   "exact_phi0.76_ge10_capturable": 0,
+   "exact_flat_ge10_capturable": 0,
+   "best_exact_net_pre": -0.20184149556211228,
+   "median_exact_net_pre": -0.5608378794797834
+  },
+  "weekend_utc": {
+   "checked": 169,
+   "exact_ge2": 0,
+   "exact_ge10": 0,
+   "exact_ge12.50": 0,
+   "exact_ge2_capturable": 0,
+   "exact_ge10_capturable": 0,
+   "exact_phi0.5_ge10_capturable": 0,
+   "exact_phi0.76_ge10_capturable": 0,
+   "exact_flat_ge10_capturable": 0,
+   "best_exact_net_pre": 1.6679712137371974,
+   "median_exact_net_pre": -0.7356342163055014
+  },
+  "weekday_utc": {
+   "checked": 597,
+   "exact_ge2": 0,
+   "exact_ge10": 0,
+   "exact_ge12.50": 0,
+   "exact_ge2_capturable": 0,
+   "exact_ge10_capturable": 0,
+   "exact_phi0.5_ge10_capturable": 0,
+   "exact_phi0.76_ge10_capturable": 0,
+   "exact_flat_ge10_capturable": 0,
+   "best_exact_net_pre": 1.7183670885551512,
+   "median_exact_net_pre": -0.8341596605642085
+  },
+  "by_route": {
+   "ETH uni0.05-aero": {
+    "checked": 201,
+    "exact_ge2": 0,
+    "exact_ge10": 0,
+    "exact_ge12.50": 0,
+    "exact_ge2_capturable": 0,
+    "exact_ge10_capturable": 0,
+    "exact_phi0.5_ge10_capturable": 0,
+    "exact_phi0.76_ge10_capturable": 0,
+    "exact_flat_ge10_capturable": 0,
+    "best_exact_net_pre": -0.1536319916993174,
+    "median_exact_net_pre": -0.8134355263856423
+   },
+   "ETH uni0.3-aero": {
+    "checked": 4,
+    "exact_ge2": 0,
+    "exact_ge10": 0,
+    "exact_ge12.50": 0,
+    "exact_ge2_capturable": 0,
+    "exact_ge10_capturable": 0,
+    "exact_phi0.5_ge10_capturable": 0,
+    "exact_phi0.76_ge10_capturable": 0,
+    "exact_flat_ge10_capturable": 0,
+    "best_exact_net_pre": -0.09724319490156261,
+    "median_exact_net_pre": -0.5080862457955689
+   },
+   "ETH uni0.3-uni0.05": {
+    "checked": 12,
+    "exact_ge2": 0,
+    "exact_ge10": 0,
+    "exact_ge12.50": 0,
+    "exact_ge2_capturable": 0,
+    "exact_ge10_capturable": 0,
+    "exact_phi0.5_ge10_capturable": 0,
+    "exact_phi0.76_ge10_capturable": 0,
+    "exact_flat_ge10_capturable": 0,
+    "best_exact_net_pre": -0.9814181828384735,
+    "median_exact_net_pre": -1.616359189062177
+   },
+   "BTC uni-aero": {
+    "checked": 186,
+    "exact_ge2": 0,
+    "exact_ge10": 0,
+    "exact_ge12.50": 0,
+    "exact_ge2_capturable": 0,
+    "exact_ge10_capturable": 0,
+    "exact_phi0.5_ge10_capturable": 0,
+    "exact_phi0.76_ge10_capturable": 0,
+    "exact_flat_ge10_capturable": 0,
+    "best_exact_net_pre": -0.17038128605327713,
+    "median_exact_net_pre": -0.7115099077013839
+   },
+   "BTCETH uni-aero": {
+    "checked": 275,
+    "exact_ge2": 0,
+    "exact_ge10": 0,
+    "exact_ge12.50": 0,
+    "exact_ge2_capturable": 0,
+    "exact_ge10_capturable": 0,
+    "exact_phi0.5_ge10_capturable": 0,
+    "exact_phi0.76_ge10_capturable": 0,
+    "exact_flat_ge10_capturable": 0,
+    "best_exact_net_pre": -0.30218854046231325,
+    "median_exact_net_pre": -0.8172226017356723
+   },
+   "NVDAc aero-uniWETH": {
+    "checked": 88,
+    "exact_ge2": 0,
+    "exact_ge10": 0,
+    "exact_ge12.50": 0,
+    "exact_ge2_capturable": 0,
+    "exact_ge10_capturable": 0,
+    "exact_phi0.5_ge10_capturable": 0,
+    "exact_phi0.76_ge10_capturable": 0,
+    "exact_flat_ge10_capturable": 0,
+    "best_exact_net_pre": 1.7183670885551512,
+    "median_exact_net_pre": -2.622368709625866
+   }
+  },
+  "errors_or_skipped": [],
+  "top_exact_rows": [
+   {
+    "route": "NVDAc aero-uniWETH",
+    "block": 67319320,
+    "segment": "added_5d",
+    "day_utc": "2026-12-07 Mon",
+    "weekend_utc": false,
+    "excess_bps": 95.63701001746526,
+    "excess_plus2_bps": 4.918269334147432,
+    "capturable_plus2": true,
+    "capture_lag_blocks": null,
+    "approx_best_size_usd": 1000,
+    "approx_net_pre_usd": 4.568057380555222,
+    "exact_method": "quoter_pinned_block",
+    "exact_by_size": [
+     {
+      "size_usd": 500,
+      "exact_gross_usd": 2.0727140619999886,
+      "exact_net_pre_usd": 1.7183670885551512,
+      "exact_net_phi_0.5_usd": 0.8591835442775756,
+      "exact_net_phi_0.76_usd": 0.4124081012532363,
+      "exact_net_flat_12.50_usd": -10.781632911444849
+     },
+     {
+      "size_usd": 1000,
+      "exact_gross_usd": 2.242442093000136,
+      "exact_net_pre_usd": 1.5380951195552988,
+      "exact_net_phi_0.5_usd": 0.7690475597776494,
+      "exact_net_phi_0.76_usd": 0.3691428286932717,
+      "exact_net_flat_12.50_usd": -10.9619048804447
+     },
+     {
+      "size_usd": 2500,
+      "exact_gross_usd": -7.4716436220001015,
+      "exact_net_pre_usd": -9.225990595444939,
+      "exact_net_phi_0.5_usd": -9.225990595444939,
+      "exact_net_phi_0.76_usd": -9.225990595444939,
+      "exact_net_flat_12.50_usd": -21.72599059544494
+     },
+     {
+      "size_usd": 5000,
+      "exact_gross_usd": -51.82235448600022,
+      "exact_net_pre_usd": -55.32670145944506,
+      "exact_net_phi_0.5_usd": -55.32670145944506,
+      "exact_net_phi_0.76_usd": -55.32670145944506,
+      "exact_net_flat_12.50_usd": -67.82670145944506
+     },
+     {
+      "size_usd": 10000,
+      "exact_gross_usd": -206.71481313950062,
+      "exact_net_pre_usd": -213.71916011294545,
+      "exact_net_phi_0.5_usd": -213.71916011294545,
+      "exact_net_phi_0.76_usd": -213.71916011294545,
+      "exact_net_flat_12.50_usd": -226.21916011294545
+     }
+    ],
+    "exact_best": {
+     "size_usd": 500,
+     "exact_gross_usd": 2.0727140619999886,
+     "exact_net_pre_usd": 1.7183670885551512,
+     "exact_net_phi_0.5_usd": 0.8591835442775756,
+     "exact_net_phi_0.76_usd": 0.4124081012532363,
+     "exact_net_flat_12.50_usd": -10.781632911444849
+    }
+   },
+   {
+    "route": "NVDAc aero-uniWETH",
+    "block": 66849695,
+    "segment": "added_5d",
+    "day_utc": "2026-12-06 Sun",
+    "weekend_utc": true,
+    "excess_bps": 43.062238757315086,
+    "excess_plus2_bps": 27.970883677410697,
+    "capturable_plus2": true,
+    "capture_lag_blocks": null,
+    "approx_best_size_usd": 2500,
+    "approx_net_pre_usd": 3.794503318266103,
+    "exact_method": "quoter_pinned_block",
+    "exact_by_size": [
+     {
+      "size_usd": 500,
+      "exact_gross_usd": 1.318872695134246,
+      "exact_net_pre_usd": 0.9645481499460141,
+      "exact_net_phi_0.5_usd": 0.48227407497300706,
+      "exact_net_phi_0.76_usd": 0.23149155598704338,
+      "exact_net_flat_12.50_usd": -11.535451850053986
+     },
+     {
+      "size_usd": 1000,
+      "exact_gross_usd": 2.3202371856863238,
+      "exact_net_pre_usd": 1.615912640498092,
+      "exact_net_phi_0.5_usd": 0.807956320249046,
+      "exact_net_phi_0.76_usd": 0.3878190337195421,
+      "exact_net_flat_12.50_usd": -10.884087359501908
+     },
+     {
+      "size_usd": 2500,
+      "exact_gross_usd": 3.4222957589254293,
+      "exact_net_pre_usd": 1.6679712137371974,
+      "exact_net_phi_0.5_usd": 0.8339856068685987,
+      "exact_net_phi_0.76_usd": 0.4003130912969273,
+      "exact_net_flat_12.50_usd": -10.832028786262804
+     },
+     {
+      "size_usd": 5000,
+      "exact_gross_usd": -1.071745423950233,
+      "exact_net_pre_usd": -4.576069969138465,
+      "exact_net_phi_0.5_usd": -4.576069969138465,
+      "exact_net_phi_0.76_usd": -4.576069969138465,
+      "exact_net_flat_12.50_usd": -17.076069969138466
+     },
+     {
+      "size_usd": 10000,
+      "exact_gross_usd": -32.94801929651476,
+      "exact_net_pre_usd": -39.95234384170299,
+      "exact_net_phi_0.5_usd": -39.95234384170299,
+      "exact_net_phi_0.76_usd": -39.95234384170299,
+      "exact_net_flat_12.50_usd": -52.45234384170299
+     }
+    ],
+    "exact_best": {
+     "size_usd": 2500,
+     "exact_gross_usd": 3.4222957589254293,
+     "exact_net_pre_usd": 1.6679712137371974,
+     "exact_net_phi_0.5_usd": 0.8339856068685987,
+     "exact_net_phi_0.76_usd": 0.4003130912969273,
+     "exact_net_flat_12.50_usd": -10.832028786262804
+    }
+   },
+   {
+    "route": "NVDAc aero-uniWETH",
+    "block": 68310224,
+    "segment": "added_5d",
+    "day_utc": "2026-12-09 Wed",
+    "weekend_utc": false,
+    "excess_bps": 162.74488869119594,
+    "excess_plus2_bps": 152.50680522248908,
+    "capturable_plus2": true,
+    "capture_lag_blocks": null,
+    "approx_best_size_usd": 2500,
+    "approx_net_pre_usd": 23.206894229253585,
+    "exact_buy_fee_pips": 3000,
+    "exact_sell_fee_pips": 11615,
+    "exact_by_size": [
+     {
+      "size_usd": 500,
+      "exact_gross_usd": 1.4016027855000175,
+      "exact_net_pre_usd": 1.0471302542536893,
+      "exact_net_phi_0.5_usd": 0.5235651271268447,
+      "exact_net_phi_0.76_usd": 0.2513112610208854,
+      "exact_net_flat_12.50_usd": -11.45286974574631
+     },
+     {
+      "size_usd": 1000,
+      "exact_gross_usd": 1.6325771780000196,
+      "exact_net_pre_usd": 0.9281046467536914,
+      "exact_net_phi_0.5_usd": 0.4640523233768457,
+      "exact_net_phi_0.76_usd": 0.22274511522088594,
+      "exact_net_flat_12.50_usd": -11.571895353246308
+     },
+     {
+      "size_usd": 2500,
+      "exact_gross_usd": -4.7192784930002745,
+      "exact_net_pre_usd": -6.473751024246603,
+      "exact_net_phi_0.5_usd": -6.473751024246603,
+      "exact_net_phi_0.76_usd": -6.473751024246603,
+      "exact_net_flat_12.50_usd": -18.973751024246603
+     },
+     {
+      "size_usd": 5000,
+      "exact_gross_usd": -38.05537641849969,
+      "exact_net_pre_usd": -41.55984894974602,
+      "exact_net_phi_0.5_usd": -41.55984894974602,
+      "exact_net_phi_0.76_usd": -41.55984894974602,
+      "exact_net_flat_12.50_usd": -54.05984894974602
+     },
+     {
+      "size_usd": 10000,
+      "exact_gross_usd": -174.3983604490004,
+      "exact_net_pre_usd": -181.40283298024673,
+      "exact_net_phi_0.5_usd": -181.40283298024673,
+      "exact_net_phi_0.76_usd": -181.40283298024673,
+      "exact_net_flat_12.50_usd": -193.90283298024673
+     }
+    ],
+    "exact_best": {
+     "size_usd": 500,
+     "exact_gross_usd": 1.4016027855000175,
+     "exact_net_pre_usd": 1.0471302542536893,
+     "exact_net_phi_0.5_usd": 0.5235651271268447,
+     "exact_net_phi_0.76_usd": 0.2513112610208854,
+     "exact_net_flat_12.50_usd": -11.45286974574631
+    }
+   },
+   {
+    "route": "NVDAc aero-uniWETH",
+    "block": 66849686,
+    "segment": "added_5d",
+    "day_utc": "2026-12-06 Sun",
+    "weekend_utc": true,
+    "excess_bps": 37.782830180874996,
+    "excess_plus2_bps": 9.3368164029391,
+    "capturable_plus2": true,
+    "capture_lag_blocks": null,
+    "approx_best_size_usd": 2500,
+    "approx_net_pre_usd": 2.469068177295245,
+    "exact_method": "quoter_pinned_block",
+    "exact_by_size": [
+     {
+      "size_usd": 500,
+      "exact_gross_usd": 1.0008382310753063,
+      "exact_net_pre_usd": 0.646517218682019,
+      "exact_net_phi_0.5_usd": 0.3232586093410095,
+      "exact_net_phi_0.76_usd": 0.15516413248368455,
+      "exact_net_flat_12.50_usd": -11.85348278131798
+     },
+     {
+      "size_usd": 1000,
+      "exact_gross_usd": 1.6843232184945691,
+      "exact_net_pre_usd": 0.9800022061012817,
+      "exact_net_phi_0.5_usd": 0.4900011030506409,
+      "exact_net_phi_0.76_usd": 0.2352005294643076,
+      "exact_net_flat_12.50_usd": -11.519997793898717
+     },
+     {
+      "size_usd": 2500,
+      "exact_gross_usd": 1.8336619320675709,
+      "exact_net_pre_usd": 0.07934091967428343,
+      "exact_net_phi_0.5_usd": 0.039670459837141715,
+      "exact_net_phi_0.76_usd": 0.019041820721828022,
+      "exact_net_flat_12.50_usd": -12.420659080325716
+     },
+     {
+      "size_usd": 5000,
+      "exact_gross_usd": -4.244845349884599,
+      "exact_net_pre_usd": -7.749166362277887,
+      "exact_net_phi_0.5_usd": -7.749166362277887,
+      "exact_net_phi_0.76_usd": -7.749166362277887,
+      "exact_net_flat_12.50_usd": -20.249166362277887
+     },
+     {
+      "size_usd": 10000,
+      "exact_gross_usd": -39.29343285212053,
+      "exact_net_pre_usd": -46.29775386451382,
+      "exact_net_phi_0.5_usd": -46.29775386451382,
+      "exact_net_phi_0.76_usd": -46.29775386451382,
+      "exact_net_flat_12.50_usd": -58.79775386451382
+     }
+    ],
+    "exact_best": {
+     "size_usd": 1000,
+     "exact_gross_usd": 1.6843232184945691,
+     "exact_net_pre_usd": 0.9800022061012817,
+     "exact_net_phi_0.5_usd": 0.4900011030506409,
+     "exact_net_phi_0.76_usd": 0.2352005294643076,
+     "exact_net_flat_12.50_usd": -11.519997793898717
+    }
+   },
+   {
+    "route": "NVDAc aero-uniWETH",
+    "block": 68310225,
+    "segment": "added_5d",
+    "day_utc": "2026-12-09 Wed",
+    "weekend_utc": false,
+    "excess_bps": 154.6993712509292,
+    "excess_plus2_bps": 151.88720946918153,
+    "capturable_plus2": true,
+    "capture_lag_blocks": 3,
+    "approx_best_size_usd": 2500,
+    "approx_net_pre_usd": 21.180429717582154,
+    "exact_buy_fee_pips": 3000,
+    "exact_sell_fee_pips": 11916,
+    "exact_by_size": [
+     {
+      "size_usd": 500,
+      "exact_gross_usd": 1.074484426500021,
+      "exact_net_pre_usd": 0.7200106450821452,
+      "exact_net_phi_0.5_usd": 0.3600053225410726,
+      "exact_net_phi_0.76_usd": 0.17280255481971485,
+      "exact_net_flat_12.50_usd": -11.779989354917856
+     },
+     {
+      "size_usd": 1000,
+      "exact_gross_usd": 0.9794399100001101,
+      "exact_net_pre_usd": 0.2749661285822342,
+      "exact_net_phi_0.5_usd": 0.1374830642911171,
+      "exact_net_phi_0.76_usd": 0.0659918708597362,
+      "exact_net_flat_12.50_usd": -12.225033871417766
+     },
+     {
+      "size_usd": 2500,
+      "exact_gross_usd": -6.343867791999855,
+      "exact_net_pre_usd": -8.09834157341773,
+      "exact_net_phi_0.5_usd": -8.09834157341773,
+      "exact_net_phi_0.76_usd": -8.09834157341773,
+      "exact_net_flat_12.50_usd": -20.59834157341773
+     },
+     {
+      "size_usd": 5000,
+      "exact_gross_usd": -41.277845378000166,
+      "exact_net_pre_usd": -44.782319159418044,
+      "exact_net_phi_0.5_usd": -44.782319159418044,
+      "exact_net_phi_0.76_usd": -44.782319159418044,
+      "exact_net_flat_12.50_usd": -57.282319159418044
+     },
+     {
+      "size_usd": 10000,
+      "exact_gross_usd": -180.76555825749892,
+      "exact_net_pre_usd": -187.7700320389168,
+      "exact_net_phi_0.5_usd": -187.7700320389168,
+      "exact_net_phi_0.76_usd": -187.7700320389168,
+      "exact_net_flat_12.50_usd": -200.2700320389168
+     }
+    ],
+    "exact_best": {
+     "size_usd": 500,
+     "exact_gross_usd": 1.074484426500021,
+     "exact_net_pre_usd": 0.7200106450821452,
+     "exact_net_phi_0.5_usd": 0.3600053225410726,
+     "exact_net_phi_0.76_usd": 0.17280255481971485,
+     "exact_net_flat_12.50_usd": -11.779989354917856
+    }
+   },
+   {
+    "route": "NVDAc aero-uniWETH",
+    "block": 68310227,
+    "segment": "added_5d",
+    "day_utc": "2026-12-09 Wed",
+    "weekend_utc": false,
+    "excess_bps": 151.95966790734252,
+    "excess_plus2_bps": 114.45573127542707,
+    "capturable_plus2": true,
+    "capture_lag_blocks": 1,
+    "approx_best_size_usd": 2500,
+    "approx_net_pre_usd": 20.492537854068352,
+    "exact_buy_fee_pips": 3000,
+    "exact_sell_fee_pips": 11856,
+    "exact_by_size": [
+     {
+      "size_usd": 500,
+      "exact_gross_usd": 0.9677708100000473,
+      "exact_net_pre_usd": 0.613296047568513,
+      "exact_net_phi_0.5_usd": 0.3066480237842565,
+      "exact_net_phi_0.76_usd": 0.14719105141644312,
+      "exact_net_flat_12.50_usd": -11.886703952431487
+     },
+     {
+      "size_usd": 1000,
+      "exact_gross_usd": 0.7665164250000771,
+      "exact_net_pre_usd": 0.06204166256854271,
+      "exact_net_phi_0.5_usd": 0.031020831284271355,
+      "exact_net_phi_0.76_usd": 0.01488999901645025,
+      "exact_net_flat_12.50_usd": -12.437958337431457
+     },
+     {
+      "size_usd": 2500,
+      "exact_gross_usd": -6.872338424499958,
+      "exact_net_pre_usd": -8.626813186931493,
+      "exact_net_phi_0.5_usd": -8.626813186931493,
+      "exact_net_phi_0.76_usd": -8.626813186931493,
+      "exact_net_flat_12.50_usd": -21.126813186931493
+     },
+     {
+      "size_usd": 5000,
+      "exact_gross_usd": -42.32258174849994,
+      "exact_net_pre_usd": -45.82705651093148,
+      "exact_net_phi_0.5_usd": -45.82705651093148,
+      "exact_net_phi_0.76_usd": -45.82705651093148,
+      "exact_net_flat_12.50_usd": -58.32705651093148
+     },
+     {
+      "size_usd": 10000,
+      "exact_gross_usd": -182.82416643850047,
+      "exact_net_pre_usd": -189.828641200932,
+      "exact_net_phi_0.5_usd": -189.828641200932,
+      "exact_net_phi_0.76_usd": -189.828641200932,
+      "exact_net_flat_12.50_usd": -202.328641200932
+     }
+    ],
+    "exact_best": {
+     "size_usd": 500,
+     "exact_gross_usd": 0.9677708100000473,
+     "exact_net_pre_usd": 0.613296047568513,
+     "exact_net_phi_0.5_usd": 0.3066480237842565,
+     "exact_net_phi_0.76_usd": 0.14719105141644312,
+     "exact_net_flat_12.50_usd": -11.886703952431487
+    }
+   },
+   {
+    "route": "NVDAc aero-uniWETH",
+    "block": 68310255,
+    "segment": "added_5d",
+    "day_utc": "2026-12-09 Wed",
+    "weekend_utc": false,
+    "excess_bps": 162.71793750270243,
+    "excess_plus2_bps": 131.71230423382627,
+    "capturable_plus2": true,
+    "capture_lag_blocks": 1,
+    "approx_best_size_usd": 2500,
+    "approx_net_pre_usd": 22.529264339636676,
+    "exact_buy_fee_pips": 3000,
+    "exact_sell_fee_pips": 13604,
+    "exact_by_size": [
+     {
+      "size_usd": 500,
+      "exact_gross_usd": 0.554164716500054,
+      "exact_net_pre_usd": 0.19968431513653753,
+      "exact_net_phi_0.5_usd": 0.09984215756826877,
+      "exact_net_phi_0.76_usd": 0.047924235632769006,
+      "exact_net_flat_12.50_usd": -12.300315684863463
+     },
+     {
+      "size_usd": 1000,
+      "exact_gross_usd": -0.11353932699989855,
+      "exact_net_pre_usd": -0.8180197283634151,
+      "exact_net_phi_0.5_usd": -0.8180197283634151,
+      "exact_net_phi_0.76_usd": -0.8180197283634151,
+      "exact_net_flat_12.50_usd": -13.318019728363415
+     },
+     {
+      "size_usd": 2500,
+      "exact_gross_usd": -9.198834594500113,
+      "exact_net_pre_usd": -10.953314995863629,
+      "exact_net_phi_0.5_usd": -10.953314995863629,
+      "exact_net_phi_0.76_usd": -10.953314995863629,
+      "exact_net_flat_12.50_usd": -23.45331499586363
+     },
+     {
+      "size_usd": 5000,
+      "exact_gross_usd": -47.442773372000374,
+      "exact_net_pre_usd": -50.94725377336389,
+      "exact_net_phi_0.5_usd": -50.94725377336389,
+      "exact_net_phi_0.76_usd": -50.94725377336389,
+      "exact_net_flat_12.50_usd": -63.44725377336389
+     },
+     {
+      "size_usd": 10000,
+      "exact_gross_usd": -201.12018585250007,
+      "exact_net_pre_usd": -208.12466625386358,
+      "exact_net_phi_0.5_usd": -208.12466625386358,
+      "exact_net_phi_0.76_usd": -208.12466625386358,
+      "exact_net_flat_12.50_usd": -220.62466625386358
+     }
+    ],
+    "exact_best": {
+     "size_usd": 500,
+     "exact_gross_usd": 0.554164716500054,
+     "exact_net_pre_usd": 0.19968431513653753,
+     "exact_net_phi_0.5_usd": 0.09984215756826877,
+     "exact_net_phi_0.76_usd": 0.047924235632769006,
+     "exact_net_flat_12.50_usd": -12.300315684863463
+    }
+   },
+   {
+    "route": "ETH uni0.3-aero",
+    "block": 66768777,
+    "segment": "added_5d",
+    "day_utc": "2026-12-06 Sun",
+    "weekend_utc": true,
+    "excess_bps": 17.269289618918506,
+    "excess_plus2_bps": -1.688737481774501,
+    "capturable_plus2": false,
+    "capture_lag_blocks": null,
+    "approx_best_size_usd": 10000,
+    "approx_net_pre_usd": 5.244714805098335,
+    "exact_method": "quoter_pinned_block",
+    "exact_by_size": [
+     {
+      "size_usd": 500,
+      "exact_gross_usd": 0.25696699999997463,
+      "exact_net_pre_usd": -0.09724319490156261,
+      "exact_net_phi_0.5_usd": -0.09724319490156261,
+      "exact_net_phi_0.76_usd": -0.09724319490156261,
+      "exact_net_flat_12.50_usd": -12.597243194901562
+     },
+     {
+      "size_usd": 1000,
+      "exact_gross_usd": 0.4890269999999646,
+      "exact_net_pre_usd": -0.21518319490157267,
+      "exact_net_phi_0.5_usd": -0.21518319490157267,
+      "exact_net_phi_0.76_usd": -0.21518319490157267,
+      "exact_net_flat_12.50_usd": -12.715183194901572
+     },
+     {
+      "size_usd": 2500,
+      "exact_gross_usd": 1.035780000000159,
+      "exact_net_pre_usd": -0.7184301949013783,
+      "exact_net_phi_0.5_usd": -0.7184301949013783,
+      "exact_net_phi_0.76_usd": -0.7184301949013783,
+      "exact_net_flat_12.50_usd": -13.218430194901378
+     },
+     {
+      "size_usd": 5000,
+      "exact_gross_usd": 1.449058999999579,
+      "exact_net_pre_usd": -2.055151194901958,
+      "exact_net_phi_0.5_usd": -2.055151194901958,
+      "exact_net_phi_0.76_usd": -2.055151194901958,
+      "exact_net_flat_12.50_usd": -14.555151194901958
+     },
+     {
+      "size_usd": 10000,
+      "exact_gross_usd": 0.4090429999996559,
+      "exact_net_pre_usd": -6.595167194901881,
+      "exact_net_phi_0.5_usd": -6.595167194901881,
+      "exact_net_phi_0.76_usd": -6.595167194901881,
+      "exact_net_flat_12.50_usd": -19.095167194901883
+     }
+    ],
+    "exact_best": {
+     "size_usd": 500,
+     "exact_gross_usd": 0.25696699999997463,
+     "exact_net_pre_usd": -0.09724319490156261,
+     "exact_net_phi_0.5_usd": -0.09724319490156261,
+     "exact_net_phi_0.76_usd": -0.09724319490156261,
+     "exact_net_flat_12.50_usd": -12.597243194901562
+    }
+   },
+   {
+    "route": "ETH uni0.05-aero",
+    "block": 67286289,
+    "segment": "added_5d",
+    "day_utc": "2026-12-07 Mon",
+    "weekend_utc": false,
+    "excess_bps": 17.526757406067688,
+    "excess_plus2_bps": 5.439836808030334,
+    "capturable_plus2": true,
+    "capture_lag_blocks": null,
+    "approx_best_size_usd": 5000,
+    "approx_net_pre_usd": 2.4442670083003595,
+    "exact_method": "quoter_pinned_block",
+    "exact_by_size": [
+     {
+      "size_usd": 500,
+      "exact_gross_usd": 0.2007520000000227,
+      "exact_net_pre_usd": -0.1536319916993174,
+      "exact_net_phi_0.5_usd": -0.1536319916993174,
+      "exact_net_phi_0.76_usd": -0.1536319916993174,
+      "exact_net_flat_12.50_usd": -12.653631991699317
+     },
+     {
+      "size_usd": 1000,
+      "exact_gross_usd": 0.3448969999999463,
+      "exact_net_pre_usd": -0.3594869916993938,
+      "exact_net_phi_0.5_usd": -0.3594869916993938,
+      "exact_net_phi_0.76_usd": -0.3594869916993938,
+      "exact_net_flat_12.50_usd": -12.859486991699393
+     },
+     {
+      "size_usd": 2500,
+      "exact_gross_usd": 0.43720799999982773,
+      "exact_net_pre_usd": -1.3171759916995123,
+      "exact_net_phi_0.5_usd": -1.3171759916995123,
+      "exact_net_phi_0.76_usd": -1.3171759916995123,
+      "exact_net_flat_12.50_usd": -13.817175991699512
+     },
+     {
+      "size_usd": 5000,
+      "exact_gross_usd": -0.5421100000003207,
+      "exact_net_pre_usd": -4.046493991699661,
+      "exact_net_phi_0.5_usd": -4.046493991699661,
+      "exact_net_phi_0.76_usd": -4.046493991699661,
+      "exact_net_flat_12.50_usd": -16.546493991699663
+     },
+     {
+      "size_usd": 10000,
+      "exact_gross_usd": -6.750131999999212,
+      "exact_net_pre_usd": -13.754515991698552,
+      "exact_net_phi_0.5_usd": -13.754515991698552,
+      "exact_net_phi_0.76_usd": -13.754515991698552,
+      "exact_net_flat_12.50_usd": -26.254515991698554
+     }
+    ],
+    "exact_best": {
+     "size_usd": 500,
+     "exact_gross_usd": 0.2007520000000227,
+     "exact_net_pre_usd": -0.1536319916993174,
+     "exact_net_phi_0.5_usd": -0.1536319916993174,
+     "exact_net_phi_0.76_usd": -0.1536319916993174,
+     "exact_net_flat_12.50_usd": -12.653631991699317
+    }
+   },
+   {
+    "route": "BTC uni-aero",
+    "block": 67087036,
+    "segment": "added_5d",
+    "day_utc": "2026-12-07 Mon",
+    "weekend_utc": false,
+    "excess_bps": 47.51848133829717,
+    "excess_plus2_bps": -3.837849930562446,
+    "capturable_plus2": false,
+    "capture_lag_blocks": null,
+    "approx_best_size_usd": 10000,
+    "approx_net_pre_usd": 30.78665071394633,
+    "exact_buy_fee_pips": 443,
+    "exact_sell_fee_pips": 500,
+    "exact_by_size": [
+     {
+      "size_usd": 500,
+      "exact_gross_usd": 0.18391000000002578,
+      "exact_net_pre_usd": -0.17038128605327713,
+      "exact_net_phi_0.5_usd": -0.17038128605327713,
+      "exact_net_phi_0.76_usd": -0.17038128605327713,
+      "exact_net_flat_12.50_usd": -12.670381286053278
+     },
+     {
+      "size_usd": 1000,
+      "exact_gross_usd": 0.3225720000000365,
+      "exact_net_pre_usd": -0.38171928605326644,
+      "exact_net_phi_0.5_usd": -0.38171928605326644,
+      "exact_net_phi_0.76_usd": -0.38171928605326644,
+      "exact_net_flat_12.50_usd": -12.881719286053267
+     },
+     {
+      "size_usd": 2500,
+      "exact_gross_usd": 0.4629580000000715,
+      "exact_net_pre_usd": -1.2913332860532314,
+      "exact_net_phi_0.5_usd": -1.2913332860532314,
+      "exact_net_phi_0.76_usd": -1.2913332860532314,
+      "exact_net_flat_12.50_usd": -13.79133328605323
+     },
+     {
+      "size_usd": 5000,
+      "exact_gross_usd": -0.24829099999988102,
+      "exact_net_pre_usd": -3.752582286053184,
+      "exact_net_phi_0.5_usd": -3.752582286053184,
+      "exact_net_phi_0.76_usd": -3.752582286053184,
+      "exact_net_flat_12.50_usd": -16.252582286053183
+     },
+     {
+      "size_usd": 10000,
+      "exact_gross_usd": -5.311922000000777,
+      "exact_net_pre_usd": -12.31621328605408,
+      "exact_net_phi_0.5_usd": -12.31621328605408,
+      "exact_net_phi_0.76_usd": -12.31621328605408,
+      "exact_net_flat_12.50_usd": -24.81621328605408
+     }
+    ],
+    "exact_best": {
+     "size_usd": 500,
+     "exact_gross_usd": 0.18391000000002578,
+     "exact_net_pre_usd": -0.17038128605327713,
+     "exact_net_phi_0.5_usd": -0.17038128605327713,
+     "exact_net_phi_0.76_usd": -0.17038128605327713,
+     "exact_net_flat_12.50_usd": -12.670381286053278
+    }
+   },
+   {
+    "route": "BTC uni-aero",
+    "block": 66685021,
+    "segment": "added_5d",
+    "day_utc": "2026-12-06 Sun",
+    "weekend_utc": true,
+    "excess_bps": 17.008563167633167,
+    "excess_plus2_bps": 9.7649851690229,
+    "capturable_plus2": true,
+    "capture_lag_blocks": null,
+    "approx_best_size_usd": 5000,
+    "approx_net_pre_usd": 2.7160362589533698,
+    "exact_method": "quoter_pinned_block",
+    "exact_by_size": [
+     {
+      "size_usd": 500,
+      "exact_gross_usd": 0.18046700000002147,
+      "exact_net_pre_usd": -0.17371874104653015,
+      "exact_net_phi_0.5_usd": -0.17371874104653015,
+      "exact_net_phi_0.76_usd": -0.17371874104653015,
+      "exact_net_flat_12.50_usd": -12.67371874104653
+     },
+     {
+      "size_usd": 1000,
+      "exact_gross_usd": 0.3159600000000182,
+      "exact_net_pre_usd": -0.3882257410465334,
+      "exact_net_phi_0.5_usd": -0.3882257410465334,
+      "exact_net_phi_0.76_usd": -0.3882257410465334,
+      "exact_net_flat_12.50_usd": -12.888225741046533
+     },
+     {
+      "size_usd": 2500,
+      "exact_gross_usd": 0.44775799999979427,
+      "exact_net_pre_usd": -1.3064277410467573,
+      "exact_net_phi_0.5_usd": -1.3064277410467573,
+      "exact_net_phi_0.76_usd": -1.3064277410467573,
+      "exact_net_flat_12.50_usd": -13.806427741046758
+     },
+     {
+      "size_usd": 5000,
+      "exact_gross_usd": -0.24564199999986158,
+      "exact_net_pre_usd": -3.7498277410464134,
+      "exact_net_phi_0.5_usd": -3.7498277410464134,
+      "exact_net_phi_0.76_usd": -3.7498277410464134,
+      "exact_net_flat_12.50_usd": -16.249827741046413
+     },
+     {
+      "size_usd": 10000,
+      "exact_gross_usd": -5.104713000000629,
+      "exact_net_pre_usd": -12.108898741047181,
+      "exact_net_phi_0.5_usd": -12.108898741047181,
+      "exact_net_phi_0.76_usd": -12.108898741047181,
+      "exact_net_flat_12.50_usd": -24.60889874104718
+     }
+    ],
+    "exact_best": {
+     "size_usd": 500,
+     "exact_gross_usd": 0.18046700000002147,
+     "exact_net_pre_usd": -0.17371874104653015,
+     "exact_net_phi_0.5_usd": -0.17371874104653015,
+     "exact_net_phi_0.76_usd": -0.17371874104653015,
+     "exact_net_flat_12.50_usd": -12.67371874104653
+    }
+   },
+   {
+    "route": "BTC uni-aero",
+    "block": 66851398,
+    "segment": "added_5d",
+    "day_utc": "2026-12-06 Sun",
+    "weekend_utc": true,
+    "excess_bps": 18.134565151206314,
+    "excess_plus2_bps": -0.2035560912795389,
+    "capturable_plus2": false,
+    "capture_lag_blocks": null,
+    "approx_best_size_usd": 5000,
+    "approx_net_pre_usd": 2.3536608463957562,
+    "exact_method": "quoter_pinned_block",
+    "exact_by_size": [
+     {
+      "size_usd": 500,
+      "exact_gross_usd": 0.17579399999999623,
+      "exact_net_pre_usd": -0.1785431536046547,
+      "exact_net_phi_0.5_usd": -0.1785431536046547,
+      "exact_net_phi_0.76_usd": -0.1785431536046547,
+      "exact_net_flat_12.50_usd": -12.678543153604656
+     },
+     {
+      "size_usd": 1000,
+      "exact_gross_usd": 0.2872459999999819,
+      "exact_net_pre_usd": -0.41709115360466903,
+      "exact_net_phi_0.5_usd": -0.41709115360466903,
+      "exact_net_phi_0.76_usd": -0.41709115360466903,
+      "exact_net_flat_12.50_usd": -12.91709115360467
+     },
+     {
+      "size_usd": 2500,
+      "exact_gross_usd": 0.2379679999999098,
+      "exact_net_pre_usd": -1.5163691536047412,
+      "exact_net_phi_0.5_usd": -1.5163691536047412,
+      "exact_net_phi_0.76_usd": -1.5163691536047412,
+      "exact_net_flat_12.50_usd": -14.01636915360474
+     },
+     {
+      "size_usd": 5000,
+      "exact_gross_usd": -1.1266390000000683,
+      "exact_net_pre_usd": -4.63097615360472,
+      "exact_net_phi_0.5_usd": -4.63097615360472,
+      "exact_net_phi_0.76_usd": -4.63097615360472,
+      "exact_net_flat_12.50_usd": -17.13097615360472
+     },
+     {
+      "size_usd": 10000,
+      "exact_gross_usd": -8.723880999999892,
+      "exact_net_pre_usd": -15.728218153604542,
+      "exact_net_phi_0.5_usd": -15.728218153604542,
+      "exact_net_phi_0.76_usd": -15.728218153604542,
+      "exact_net_flat_12.50_usd": -28.228218153604544
+     }
+    ],
+    "exact_best": {
+     "size_usd": 500,
+     "exact_gross_usd": 0.17579399999999623,
+     "exact_net_pre_usd": -0.1785431536046547,
+     "exact_net_phi_0.5_usd": -0.1785431536046547,
+     "exact_net_phi_0.76_usd": -0.1785431536046547,
+     "exact_net_flat_12.50_usd": -12.678543153604656
+    }
+   },
+   {
+    "route": "BTC uni-aero",
+    "block": 66685022,
+    "segment": "added_5d",
+    "day_utc": "2026-12-06 Sun",
+    "weekend_utc": true,
+    "excess_bps": 16.892870418054443,
+    "excess_plus2_bps": 9.7649851690229,
+    "capturable_plus2": true,
+    "capture_lag_blocks": null,
+    "approx_best_size_usd": 5000,
+    "approx_net_pre_usd": 2.658126258953832,
+    "exact_method": "quoter_pinned_block",
+    "exact_by_size": [
+     {
+      "size_usd": 500,
+      "exact_gross_usd": 0.17468000000002348,
+      "exact_net_pre_usd": -0.17950574104652814,
+      "exact_net_phi_0.5_usd": -0.17950574104652814,
+      "exact_net_phi_0.76_usd": -0.17950574104652814,
+      "exact_net_flat_12.50_usd": -12.679505741046528
+     },
+     {
+      "size_usd": 1000,
+      "exact_gross_usd": 0.3043870000000197,
+      "exact_net_pre_usd": -0.3997987410465319,
+      "exact_net_phi_0.5_usd": -0.3997987410465319,
+      "exact_net_phi_0.76_usd": -0.3997987410465319,
+      "exact_net_flat_12.50_usd": -12.899798741046531
+     },
+     {
+      "size_usd": 2500,
+      "exact_gross_usd": 0.41883199999983844,
+      "exact_net_pre_usd": -1.3353537410467131,
+      "exact_net_phi_0.5_usd": -1.3353537410467131,
+      "exact_net_phi_0.76_usd": -1.3353537410467131,
+      "exact_net_flat_12.50_usd": -13.835353741046713
+     },
+     {
+      "size_usd": 5000,
+      "exact_gross_usd": -0.3034770000003846,
+      "exact_net_pre_usd": -3.8076627410469364,
+      "exact_net_phi_0.5_usd": -3.8076627410469364,
+      "exact_net_phi_0.76_usd": -3.8076627410469364,
+      "exact_net_flat_12.50_usd": -16.307662741046936
+     },
+     {
+      "size_usd": 10000,
+      "exact_gross_usd": -5.2204189999993105,
+      "exact_net_pre_usd": -12.224604741045862,
+      "exact_net_phi_0.5_usd": -12.224604741045862,
+      "exact_net_phi_0.76_usd": -12.224604741045862,
+      "exact_net_flat_12.50_usd": -24.724604741045862
+     }
+    ],
+    "exact_best": {
+     "size_usd": 500,
+     "exact_gross_usd": 0.17468000000002348,
+     "exact_net_pre_usd": -0.17950574104652814,
+     "exact_net_phi_0.5_usd": -0.17950574104652814,
+     "exact_net_phi_0.76_usd": -0.17950574104652814,
+     "exact_net_flat_12.50_usd": -12.679505741046528
+    }
+   },
+   {
+    "route": "BTC uni-aero",
+    "block": 66851393,
+    "segment": "added_5d",
+    "day_utc": "2026-12-06 Sun",
+    "weekend_utc": true,
+    "excess_bps": 18.172411051167124,
+    "excess_plus2_bps": 18.172411051167124,
+    "capturable_plus2": true,
+    "capture_lag_blocks": null,
+    "approx_best_size_usd": 5000,
+    "approx_net_pre_usd": 2.3726028463954534,
+    "exact_method": "quoter_pinned_block",
+    "exact_by_size": [
+     {
+      "size_usd": 500,
+      "exact_gross_usd": 0.15994100000000344,
+      "exact_net_pre_usd": -0.1943961536046475,
+      "exact_net_phi_0.5_usd": -0.1943961536046475,
+      "exact_net_phi_0.76_usd": -0.1943961536046475,
+      "exact_net_flat_12.50_usd": -12.694396153604648
+     },
+     {
+      "size_usd": 1000,
+      "exact_gross_usd": 0.2560089999999491,
+      "exact_net_pre_usd": -0.44832815360470185,
+      "exact_net_phi_0.5_usd": -0.44832815360470185,
+      "exact_net_phi_0.76_usd": -0.44832815360470185,
+      "exact_net_flat_12.50_usd": -12.948328153604702
+     },
+     {
+      "size_usd": 2500,
+      "exact_gross_usd": 0.15965300000016214,
+      "exact_net_pre_usd": -1.594684153604489,
+      "exact_net_phi_0.5_usd": -1.594684153604489,
+      "exact_net_phi_0.76_usd": -1.594684153604489,
+      "exact_net_flat_12.50_usd": -14.094684153604488
+     },
+     {
+      "size_usd": 5000,
+      "exact_gross_usd": -1.283226999999897,
+      "exact_net_pre_usd": -4.787564153604548,
+      "exact_net_phi_0.5_usd": -4.787564153604548,
+      "exact_net_phi_0.76_usd": -4.787564153604548,
+      "exact_net_flat_12.50_usd": -17.28756415360455
+     },
+     {
+      "size_usd": 10000,
+      "exact_gross_usd": -9.035486000000674,
+      "exact_net_pre_usd": -16.039823153605326,
+      "exact_net_phi_0.5_usd": -16.039823153605326,
+      "exact_net_phi_0.76_usd": -16.039823153605326,
+      "exact_net_flat_12.50_usd": -28.539823153605326
+     }
+    ],
+    "exact_best": {
+     "size_usd": 500,
+     "exact_gross_usd": 0.15994100000000344,
+     "exact_net_pre_usd": -0.1943961536046475,
+     "exact_net_phi_0.5_usd": -0.1943961536046475,
+     "exact_net_phi_0.76_usd": -0.1943961536046475,
+     "exact_net_flat_12.50_usd": -12.694396153604648
+    }
+   },
+   {
+    "route": "ETH uni0.05-aero",
+    "block": 69055468,
+    "segment": "last_48h",
+    "day_utc": "2026-12-11 Fri",
+    "weekend_utc": false,
+    "excess_bps": 42.57858292391719,
+    "excess_plus2_bps": -1.3070578068563865,
+    "capturable_plus2": false,
+    "capture_lag_blocks": null,
+    "approx_best_size_usd": 10000,
+    "approx_net_pre_usd": 23.465365504438566,
+    "exact_buy_fee_pips": 500,
+    "exact_sell_fee_pips": 1175,
+    "exact_by_size": [
+     {
+      "size_usd": 500,
+      "exact_gross_usd": 0.15239400000001524,
+      "exact_net_pre_usd": -0.20184149556211228,
+      "exact_net_phi_0.5_usd": -0.20184149556211228,
+      "exact_net_phi_0.76_usd": -0.20184149556211228,
+      "exact_net_flat_12.50_usd": -12.701841495562112
+     },
+     {
+      "size_usd": 1000,
+      "exact_gross_usd": 0.2547859999999673,
+      "exact_net_pre_usd": -0.4494494955621602,
+      "exact_net_phi_0.5_usd": -0.4494494955621602,
+      "exact_net_phi_0.76_usd": -0.4494494955621602,
+      "exact_net_flat_12.50_usd": -12.94944949556216
+     },
+     {
+      "size_usd": 2500,
+      "exact_gross_usd": 0.26472599999988233,
+      "exact_net_pre_usd": -1.4895094955622452,
+      "exact_net_phi_0.5_usd": -1.4895094955622452,
+      "exact_net_phi_0.76_usd": -1.4895094955622452,
+      "exact_net_flat_12.50_usd": -13.989509495562245
+     },
+     {
+      "size_usd": 5000,
+      "exact_gross_usd": -0.5092780000004495,
+      "exact_net_pre_usd": -4.013513495562577,
+      "exact_net_phi_0.5_usd": -4.013513495562577,
+      "exact_net_phi_0.76_usd": -4.013513495562577,
+      "exact_net_flat_12.50_usd": -16.513513495562577
+     },
+     {
+      "size_usd": 10000,
+      "exact_gross_usd": -4.780564000000595,
+      "exact_net_pre_usd": -11.784799495562723,
+      "exact_net_phi_0.5_usd": -11.784799495562723,
+      "exact_net_phi_0.76_usd": -11.784799495562723,
+      "exact_net_flat_12.50_usd": -24.284799495562723
+     }
+    ],
+    "exact_best": {
+     "size_usd": 500,
+     "exact_gross_usd": 0.15239400000001524,
+     "exact_net_pre_usd": -0.20184149556211228,
+     "exact_net_phi_0.5_usd": -0.20184149556211228,
+     "exact_net_phi_0.76_usd": -0.20184149556211228,
+     "exact_net_flat_12.50_usd": -12.701841495562112
+    }
+   },
+   {
+    "route": "ETH uni0.05-aero",
+    "block": 68265847,
+    "segment": "added_5d",
+    "day_utc": "2026-12-09 Wed",
+    "weekend_utc": false,
+    "excess_bps": 33.59271819100489,
+    "excess_plus2_bps": -7.240427503692438,
+    "capturable_plus2": false,
+    "capture_lag_blocks": null,
+    "approx_best_size_usd": 10000,
+    "approx_net_pre_usd": 15.096406766092532,
+    "exact_method": "quoter_pinned_block",
+    "exact_by_size": [
+     {
+      "size_usd": 500,
+      "exact_gross_usd": 0.14735699999999952,
+      "exact_net_pre_usd": -0.2071032339066665,
+      "exact_net_phi_0.5_usd": -0.2071032339066665,
+      "exact_net_phi_0.76_usd": -0.2071032339066665,
+      "exact_net_flat_12.50_usd": -12.707103233906667
+     },
+     {
+      "size_usd": 1000,
+      "exact_gross_usd": 0.2663919999999962,
+      "exact_net_pre_usd": -0.4380682339066698,
+      "exact_net_phi_0.5_usd": -0.4380682339066698,
+      "exact_net_phi_0.76_usd": -0.4380682339066698,
+      "exact_net_flat_12.50_usd": -12.93806823390667
+     },
+     {
+      "size_usd": 2500,
+      "exact_gross_usd": 0.45358200000009674,
+      "exact_net_pre_usd": -1.3008782339065692,
+      "exact_net_phi_0.5_usd": -1.3008782339065692,
+      "exact_net_phi_0.76_usd": -1.3008782339065692,
+      "exact_net_flat_12.50_usd": -13.80087823390657
+     },
+     {
+      "size_usd": 5000,
+      "exact_gross_usd": 0.19933099999980186,
+      "exact_net_pre_usd": -3.305129233906864,
+      "exact_net_phi_0.5_usd": -3.305129233906864,
+      "exact_net_phi_0.76_usd": -3.305129233906864,
+      "exact_net_flat_12.50_usd": -15.805129233906865
+     },
+     {
+      "size_usd": 10000,
+      "exact_gross_usd": -2.4314699999995355,
+      "exact_net_pre_usd": -9.435930233906202,
+      "exact_net_phi_0.5_usd": -9.435930233906202,
+      "exact_net_phi_0.76_usd": -9.435930233906202,
+      "exact_net_flat_12.50_usd": -21.935930233906202
+     }
+    ],
+    "exact_best": {
+     "size_usd": 500,
+     "exact_gross_usd": 0.14735699999999952,
+     "exact_net_pre_usd": -0.2071032339066665,
+     "exact_net_phi_0.5_usd": -0.2071032339066665,
+     "exact_net_phi_0.76_usd": -0.2071032339066665,
+     "exact_net_flat_12.50_usd": -12.707103233906667
+    }
+   },
+   {
+    "route": "BTC uni-aero",
+    "block": 68262129,
+    "segment": "added_5d",
+    "day_utc": "2026-12-09 Wed",
+    "weekend_utc": false,
+    "excess_bps": 23.2934930650282,
+    "excess_plus2_bps": -4.016439753930417,
+    "capturable_plus2": false,
+    "capture_lag_blocks": null,
+    "approx_best_size_usd": 7500,
+    "approx_net_pre_usd": 5.092216334683519,
+    "exact_method": "quoter_pinned_block",
+    "exact_by_size": [
+     {
+      "size_usd": 500,
+      "exact_gross_usd": 0.13941299999999046,
+      "exact_net_pre_usd": -0.2151236653162984,
+      "exact_net_phi_0.5_usd": -0.2151236653162984,
+      "exact_net_phi_0.76_usd": -0.2151236653162984,
+      "exact_net_flat_12.50_usd": -12.715123665316298
+     },
+     {
+      "size_usd": 1000,
+      "exact_gross_usd": 0.21669299999996383,
+      "exact_net_pre_usd": -0.48784366531632506,
+      "exact_net_phi_0.5_usd": -0.48784366531632506,
+      "exact_net_phi_0.76_usd": -0.48784366531632506,
+      "exact_net_flat_12.50_usd": -12.987843665316325
+     },
+     {
+      "size_usd": 2500,
+      "exact_gross_usd": 0.06780299999991257,
+      "exact_net_pre_usd": -1.6867336653163763,
+      "exact_net_phi_0.5_usd": -1.6867336653163763,
+      "exact_net_phi_0.76_usd": -1.6867336653163763,
+      "exact_net_flat_12.50_usd": -14.186733665316376
+     },
+     {
+      "size_usd": 5000,
+      "exact_gross_usd": -1.4384849999996732,
+      "exact_net_pre_usd": -4.943021665315962,
+      "exact_net_phi_0.5_usd": -4.943021665315962,
+      "exact_net_phi_0.76_usd": -4.943021665315962,
+      "exact_net_flat_12.50_usd": -17.44302166531596
+     },
+     {
+      "size_usd": 7500,
+      "exact_gross_usd": -4.516830999999911,
+      "exact_net_pre_usd": -9.7713676653162,
+      "exact_net_phi_0.5_usd": -9.7713676653162,
+      "exact_net_phi_0.76_usd": -9.7713676653162,
+      "exact_net_flat_12.50_usd": -22.2713676653162
+     },
+     {
+      "size_usd": 10000,
+      "exact_gross_usd": -9.159508000000642,
+      "exact_net_pre_usd": -16.16404466531693,
+      "exact_net_phi_0.5_usd": -16.16404466531693,
+      "exact_net_phi_0.76_usd": -16.16404466531693,
+      "exact_net_flat_12.50_usd": -28.66404466531693
+     }
+    ],
+    "exact_best": {
+     "size_usd": 500,
+     "exact_gross_usd": 0.13941299999999046,
+     "exact_net_pre_usd": -0.2151236653162984,
+     "exact_net_phi_0.5_usd": -0.2151236653162984,
+     "exact_net_phi_0.76_usd": -0.2151236653162984,
+     "exact_net_flat_12.50_usd": -12.715123665316298
+    }
+   },
+   {
+    "route": "BTC uni-aero",
+    "block": 66850120,
+    "segment": "added_5d",
+    "day_utc": "2026-12-06 Sun",
+    "weekend_utc": true,
+    "excess_bps": 21.09566347063732,
+    "excess_plus2_bps": 11.711460849517941,
+    "capturable_plus2": true,
+    "capture_lag_blocks": null,
+    "approx_best_size_usd": 5000,
+    "approx_net_pre_usd": 3.33342596702261,
+    "exact_method": "quoter_pinned_block",
+    "exact_by_size": [
+     {
+      "size_usd": 500,
+      "exact_gross_usd": 0.10433399999999438,
+      "exact_net_pre_usd": -0.24999203297775965,
+      "exact_net_phi_0.5_usd": -0.24999203297775965,
+      "exact_net_phi_0.76_usd": -0.24999203297775965,
+      "exact_net_flat_12.50_usd": -12.74999203297776
+     },
+     {
+      "size_usd": 1000,
+      "exact_gross_usd": 0.1345609999999624,
+      "exact_net_pre_usd": -0.5697650329777916,
+      "exact_net_phi_0.5_usd": -0.5697650329777916,
+      "exact_net_phi_0.76_usd": -0.5697650329777916,
+      "exact_net_flat_12.50_usd": -13.069765032977791
+     },
+     {
+      "size_usd": 2500,
+      "exact_gross_usd": -0.22018100000013874,
+      "exact_net_pre_usd": -1.9745070329778929,
+      "exact_net_phi_0.5_usd": -1.9745070329778929,
+      "exact_net_phi_0.76_usd": -1.9745070329778929,
+      "exact_net_flat_12.50_usd": -14.474507032977893
+     },
+     {
+      "size_usd": 5000,
+      "exact_gross_usd": -2.3296479999999065,
+      "exact_net_pre_usd": -5.83397403297766,
+      "exact_net_phi_0.5_usd": -5.83397403297766,
+      "exact_net_phi_0.76_usd": -5.83397403297766,
+      "exact_net_flat_12.50_usd": -18.33397403297766
+     },
+     {
+      "size_usd": 10000,
+      "exact_gross_usd": -12.283301999999821,
+      "exact_net_pre_usd": -19.287628032977576,
+      "exact_net_phi_0.5_usd": -19.287628032977576,
+      "exact_net_phi_0.76_usd": -19.287628032977576,
+      "exact_net_flat_12.50_usd": -31.787628032977576
+     }
+    ],
+    "exact_best": {
+     "size_usd": 500,
+     "exact_gross_usd": 0.10433399999999438,
+     "exact_net_pre_usd": -0.24999203297775965,
+     "exact_net_phi_0.5_usd": -0.24999203297775965,
+     "exact_net_phi_0.76_usd": -0.24999203297775965,
+     "exact_net_flat_12.50_usd": -12.74999203297776
+    }
+   },
+   {
+    "route": "BTC uni-aero",
+    "block": 67327139,
+    "segment": "added_5d",
+    "day_utc": "2026-12-07 Mon",
+    "weekend_utc": false,
+    "excess_bps": 27.561552111199664,
+    "excess_plus2_bps": 13.70697952538687,
+    "capturable_plus2": true,
+    "capture_lag_blocks": null,
+    "approx_best_size_usd": 10000,
+    "approx_net_pre_usd": 11.491076014741138,
+    "exact_method": "quoter_pinned_block",
+    "exact_by_size": [
+     {
+      "size_usd": 500,
+      "exact_gross_usd": 0.0953309999999874,
+      "exact_net_pre_usd": -0.25906198525837654,
+      "exact_net_phi_0.5_usd": -0.25906198525837654,
+      "exact_net_phi_0.76_usd": -0.25906198525837654,
+      "exact_net_flat_12.50_usd": -12.759061985258377
+     },
+     {
+      "size_usd": 1000,
+      "exact_gross_usd": 0.1456470000000536,
+      "exact_net_pre_usd": -0.5587459852583103,
+      "exact_net_phi_0.5_usd": -0.5587459852583103,
+      "exact_net_phi_0.76_usd": -0.5587459852583103,
+      "exact_net_flat_12.50_usd": -13.05874598525831
+     },
+     {
+      "size_usd": 2500,
+      "exact_gross_usd": 0.022304999999960273,
+      "exact_net_pre_usd": -1.7320879852584037,
+      "exact_net_phi_0.5_usd": -1.7320879852584037,
+      "exact_net_phi_0.76_usd": -1.7320879852584037,
+      "exact_net_flat_12.50_usd": -14.232087985258403
+     },
+     {
+      "size_usd": 5000,
+      "exact_gross_usd": -1.096096000000216,
+      "exact_net_pre_usd": -4.60048898525858,
+      "exact_net_phi_0.5_usd": -4.60048898525858,
+      "exact_net_phi_0.76_usd": -4.60048898525858,
+      "exact_net_flat_12.50_usd": -17.10048898525858
+     },
+     {
+      "size_usd": 10000,
+      "exact_gross_usd": -6.754777000000104,
+      "exact_net_pre_usd": -13.759169985258469,
+      "exact_net_phi_0.5_usd": -13.759169985258469,
+      "exact_net_phi_0.76_usd": -13.759169985258469,
+      "exact_net_flat_12.50_usd": -26.259169985258467
+     }
+    ],
+    "exact_best": {
+     "size_usd": 500,
+     "exact_gross_usd": 0.0953309999999874,
+     "exact_net_pre_usd": -0.25906198525837654,
+     "exact_net_phi_0.5_usd": -0.25906198525837654,
+     "exact_net_phi_0.76_usd": -0.25906198525837654,
+     "exact_net_flat_12.50_usd": -12.759061985258377
+    }
+   },
+   {
+    "route": "ETH uni0.05-aero",
+    "block": 69054667,
+    "segment": "last_48h",
+    "day_utc": "2026-12-11 Fri",
+    "weekend_utc": false,
+    "excess_bps": 27.359240016356843,
+    "excess_plus2_bps": -7.343741254563524,
+    "capturable_plus2": false,
+    "capture_lag_blocks": null,
+    "approx_best_size_usd": 7500,
+    "approx_net_pre_usd": 8.647481657911111,
+    "exact_method": "quoter_pinned_block",
+    "exact_by_size": [
+     {
+      "size_usd": 500,
+      "exact_gross_usd": 0.09478599999999915,
+      "exact_net_pre_usd": -0.259439342088878,
+      "exact_net_phi_0.5_usd": -0.259439342088878,
+      "exact_net_phi_0.76_usd": -0.259439342088878,
+      "exact_net_flat_12.50_usd": -12.759439342088879
+     },
+     {
+      "size_usd": 1000,
+      "exact_gross_usd": 0.14823999999998705,
+      "exact_net_pre_usd": -0.55598534208889,
+      "exact_net_phi_0.5_usd": -0.55598534208889,
+      "exact_net_phi_0.76_usd": -0.55598534208889,
+      "exact_net_flat_12.50_usd": -13.05598534208889
+     },
+     {
+      "size_usd": 2500,
+      "exact_gross_usd": 0.06066899999996167,
+      "exact_net_pre_usd": -1.6935563420889155,
+      "exact_net_phi_0.5_usd": -1.6935563420889155,
+      "exact_net_phi_0.76_usd": -1.6935563420889155,
+      "exact_net_flat_12.50_usd": -14.193556342088915
+     },
+     {
+      "size_usd": 5000,
+      "exact_gross_usd": -0.9114300000001094,
+      "exact_net_pre_usd": -4.415655342088987,
+      "exact_net_phi_0.5_usd": -4.415655342088987,
+      "exact_net_phi_0.76_usd": -4.415655342088987,
+      "exact_net_flat_12.50_usd": -16.915655342088986
+     },
+     {
+      "size_usd": 7500,
+      "exact_gross_usd": -2.969452999999703,
+      "exact_net_pre_usd": -8.22367834208858,
+      "exact_net_phi_0.5_usd": -8.22367834208858,
+      "exact_net_phi_0.76_usd": -8.22367834208858,
+      "exact_net_flat_12.50_usd": -20.72367834208858
+     },
+     {
+      "size_usd": 10000,
+      "exact_gross_usd": -6.420034000000669,
+      "exact_net_pre_usd": -13.424259342089545,
+      "exact_net_phi_0.5_usd": -13.424259342089545,
+      "exact_net_phi_0.76_usd": -13.424259342089545,
+      "exact_net_flat_12.50_usd": -25.924259342089545
+     }
+    ],
+    "exact_best": {
+     "size_usd": 500,
+     "exact_gross_usd": 0.09478599999999915,
+     "exact_net_pre_usd": -0.259439342088878,
+     "exact_net_phi_0.5_usd": -0.259439342088878,
+     "exact_net_phi_0.76_usd": -0.259439342088878,
+     "exact_net_flat_12.50_usd": -12.759439342088879
+    }
+   }
+  ]
+ },
+ "rpc_stats": {},
+ "rpc_errors": [],
+ "cache_bytes": 134997674
+}

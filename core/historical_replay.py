@@ -34,9 +34,9 @@ Exact vs approximated — stated plainly:
   separately. Priority scenarios: phi = 0.5 / 0.76 of net_pre
   (Claude prior), plus the flat $12.50 dynamic-threshold comparison.
 
-RPC discipline: public endpoint mainnet.base.org only unless a
-VERITHREAD_*_RPC_URL env name is configured (values never printed,
-hosts/names only). Requests are paced, chunks adapt (grow on fast
+RPC discipline: public endpoint base-rpc.publicnode.com only
+(mainnet.base.org getLogs quota-blocked Dec 12, 2026; keyed
+secure-entry values tested invalid, not used). Requests are paced, chunks adapt (grow on fast
 success, shrink on error), 429 gets long backoff and persistent
 429 aborts the fetch with partial coverage reported — never
 invented. Raw logs are cached resumably (gzip JSON per chunk +
@@ -62,7 +62,7 @@ import swap_math_multitick as sm
 from paper_arbitrage import keccak256
 
 PAPER_ONLY = True
-PUBLIC_RPC = "https://mainnet.base.org"  # host only; no key
+PUBLIC_RPC = "https://base-rpc.publicnode.com"  # public, no key; verified getLogs Dec 12 2026
 ENV_RPCS = [  # (name, host, env var) — values never printed
     ("chainstack", "base-mainnet.core.chainstack.com",
      "VERITHREAD_CHAINSTACK_RPC_URL"),
@@ -261,11 +261,8 @@ class RateLimited(Exception):
 
 class Rpc:
     def __init__(self, pace_s=0.8, max_429_waits=2):
-        self.endpoints = [("public (mainnet.base.org)", PUBLIC_RPC)]
-        for name, _host, env in ENV_RPCS:
-            url = os.environ.get(env)
-            if url:
-                self.endpoints.append((name, url))
+        self.endpoints = [("public (base-rpc.publicnode.com)",
+                           PUBLIC_RPC)]
         self.pace_s = pace_s
         self.max_429_waits = max_429_waits
         self.last_call = 0.0
@@ -289,17 +286,31 @@ class Rpc:
             last_err = None
             for name, url in self.endpoints:
                 try:
-                    req = urllib.request.Request(
-                        url,
-                        data=json.dumps({"jsonrpc": "2.0", "id": 1,
-                                         "method": method,
-                                         "params": params}).encode(),
-                        headers={"Content-Type": "application/json",
-                                 "User-Agent":
-                                 "Verithread-replay/1.0 (read-only)"})
-                    with urllib.request.urlopen(req,
-                                                timeout=timeout) as r:
-                        d = json.load(r)
+                    # curl --compressed: urllib gets truncated
+                    # chunked responses from this endpoint
+                    # (IncompleteRead, observed Dec 12, 2026).
+                    import subprocess
+                    proc = subprocess.run(
+                        ["curl", "-sS", "--compressed",
+                         "-H", "Content-Type: application/json",
+                         "-A", "Verithread-replay/1.0 (read-only)",
+                         "-w", "\n%{http_code}",
+                         "--data-binary", "@-", url],
+                        input=json.dumps(
+                            {"jsonrpc": "2.0", "id": 1,
+                             "method": method,
+                             "params": params}).encode(),
+                        capture_output=True, timeout=timeout)
+                    body, _, code = proc.stdout.rpartition(b"\n")
+                    if int(code or 0) in (429, 403):
+                        raise urllib.error.HTTPError(
+                            url, int(code), "rate limited", None, None)
+                    if proc.returncode != 0 or int(code or 0) != 200:
+                        raise RuntimeError(
+                            f"curl rc={proc.returncode} "
+                            f"http={code.decode(errors='replace')} "
+                            f"{proc.stderr[:160]!r}")
+                    d = json.loads(body)
                     self.stats[f"ok:{method}"] += 1
                     if "error" in d:
                         raise RuntimeError(
@@ -308,7 +319,7 @@ class Rpc:
                     return d["result"]
                 except urllib.error.HTTPError as e:
                     last_err = e
-                    if e.code == 429:
+                    if e.code in (429, 403):
                         self.stats["http_429"] += 1
                         break  # back off, do not hammer failovers
                     self.stats[f"http_{e.code}"] += 1
@@ -318,11 +329,11 @@ class Rpc:
                     last_err = e
                     self.stats[f"transient:{type(e).__name__}"] += 1
             if isinstance(last_err, urllib.error.HTTPError) \
-                    and last_err.code == 429:
+                    and last_err.code in (429, 403):
                 waits_429 += 1
                 if waits_429 > self.max_429_waits:
                     raise RateLimited(
-                        f"persistent 429 on {method} after "
+                        f"persistent {last_err.code} on {method} after "
                         f"{self.max_429_waits} long backoffs")
                 wait = 20 * (2 ** (waits_429 - 1))
                 self.errors.append(
