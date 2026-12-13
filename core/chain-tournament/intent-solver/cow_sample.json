@@ -1,0 +1,1326 @@
+{
+ "base": [
+  {
+   "auctionId": 30388529,
+   "block": 69840176,
+   "orders_in_auction": 2145,
+   "solutions": 8,
+   "winner": "0xa95157266e0f53d2762fd8a885d4cdb2409eb29e",
+   "winner_orders": 1,
+   "winner_score": 2854526554014398,
+   "txs": 1
+  },
+  {
+   "auctionId": 30388329,
+   "block": 69834203,
+   "orders_in_auction": 2149,
+   "solutions": 1,
+   "winner": "0xb013a820a4484f7f30e7a25828d3e4b039e8936f",
+   "winner_orders": 1,
+   "winner_score": 105233575064,
+   "txs": 1
+  },
+  {
+   "auctionId": 30387929,
+   "block": 69822222,
+   "orders_in_auction": 2157,
+   "solutions": 18,
+   "winner": "0xa95157266e0f53d2762fd8a885d4cdb2409eb29e",
+   "winner_orders": 1,
+   "winner_score": 892026573126972,
+   "txs": 1
+  },
+  {
+   "auctionId": 30387529,
+   "block": 69810237,
+   "orders_in_auction": 2164,
+   "solutions": 1,
+   "winner": "0x52944b13eff74a2379f3681dd138c509f5adc56c",
+   "winner_orders": 1,
+   "winner_score": 636513074858,
+   "txs": 1
+  },
+  {
+   "auctionId": 30386729,
+   "block": 69786291,
+   "orders_in_auction": 2147,
+   "solutions": 15,
+   "winner": "0x4566961fa9a5f38a7ef18ca2bd6459869305f010",
+   "winner_orders": 1,
+   "winner_score": 8709302580796178,
+   "txs": 1
+  },
+  {
+   "auctionId": 30385529,
+   "block": 69750427,
+   "orders_in_auction": 2148,
+   "solutions": 16,
+   "winner": "0xb013a820a4484f7f30e7a25828d3e4b039e8936f",
+   "winner_orders": 1,
+   "winner_score": 772865718508763,
+   "txs": 1
+  },
+  {
+   "auctionId": 30385129,
+   "block": 69738482,
+   "orders_in_auction": 2140,
+   "solutions": 9,
+   "winner": "0x52944b13eff74a2379f3681dd138c509f5adc56c",
+   "winner_orders": 1,
+   "winner_score": 3662151738345,
+   "txs": 2
+  },
+  {
+   "auctionId": 30384529,
+   "block": 69720532,
+   "orders_in_auction": 2160,
+   "solutions": 11,
+   "winner": "0x588ef3de14875ff9c4fc74c9e2c308767d665e30",
+   "winner_orders": 1,
+   "winner_score": 57767909223238,
+   "txs": 1
+  },
+  {
+   "auctionId": 30384129,
+   "block": 69708561,
+   "orders_in_auction": 2155,
+   "solutions": 1,
+   "winner": "0x70f5474ea078a63f874695ea2ed99aebc4ad4393",
+   "winner_orders": 1,
+   "winner_score": 8458098425046,
+   "txs": 1
+  },
+  {
+   "auctionId": 30383529,
+   "block": 69690649,
+   "orders_in_auction": 2164,
+   "solutions": 19,
+   "winner": "0xa67c14924eab447110e9d07508f62ecad27e8c75",
+   "winner_orders": 1,
+   "winner_score": 5888845379892147,
+   "txs": 1
+  },
+  {
+   "auctionId": 30382129,
+   "block": 69648765,
+   "orders_in_auction": 2167,
+   "solutions": 19,
+   "winner": "0x52944b13eff74a2379f3681dd138c509f5adc56c",
+   "winner_orders": 1,
+   "winner_score": 5980894679970518,
+   "txs": 1
+  },
+  {
+   "auctionId": 30381929,
+   "block": 69642778,
+   "orders_in_auction": 2168,
+   "solutions": 17,
+   "winner": "0xa95157266e0f53d2762fd8a885d4cdb2409eb29e",
+   "winner_orders": 1,
+   "winner_score": 7526860880886595,
+   "txs": 1
+  },
+  {
+   "auctionId": 30379129,
+   "block": 69559103,
+   "orders_in_auction": 2161,
+   "solutions": 1,
+   "winner": "0xb013a820a4484f7f30e7a25828d3e4b039e8936f",
+   "winner_orders": 1,
+   "winner_score": 12333251662,
+   "txs": 1
+  },
+  {
+   "auctionId": 30378929,
+   "block": 69553111,
+   "orders_in_auction": 2171,
+   "solutions": 27,
+   "winner": "0x1bf5223fb3bce63195d81fd23af3b59c40ee8141",
+   "winner_orders": 1,
+   "winner_score": 92290894471167,
+   "txs": 2
+  },
+  {
+   "auctionId": 30378129,
+   "block": 69529188,
+   "orders_in_auction": 2198,
+   "solutions": 1,
+   "winner": "0xa67c14924eab447110e9d07508f62ecad27e8c75",
+   "winner_orders": 1,
+   "winner_score": 683757852,
+   "txs": 1
+  },
+  {
+   "auctionId": 30376929,
+   "block": 69493267,
+   "orders_in_auction": 2190,
+   "solutions": 1,
+   "winner": "0xb013a820a4484f7f30e7a25828d3e4b039e8936f",
+   "winner_orders": 1,
+   "winner_score": 759565460262,
+   "txs": 1
+  },
+  {
+   "auctionId": 30376329,
+   "block": 69475241,
+   "orders_in_auction": 2188,
+   "solutions": 1,
+   "winner": "0xb013a820a4484f7f30e7a25828d3e4b039e8936f",
+   "winner_orders": 1,
+   "winner_score": 737960943984,
+   "txs": 1
+  },
+  {
+   "auctionId": 30375729,
+   "block": 69457295,
+   "orders_in_auction": 2212,
+   "solutions": 7,
+   "winner": "0xa95157266e0f53d2762fd8a885d4cdb2409eb29e",
+   "winner_orders": 1,
+   "winner_score": 837979201824203,
+   "txs": 1
+  },
+  {
+   "auctionId": 30375329,
+   "block": 69445316,
+   "orders_in_auction": 2221,
+   "solutions": 1,
+   "winner": "0xb013a820a4484f7f30e7a25828d3e4b039e8936f",
+   "winner_orders": 1,
+   "winner_score": 166918855468,
+   "txs": 1
+  },
+  {
+   "auctionId": 30374529,
+   "block": 69421365,
+   "orders_in_auction": 2223,
+   "solutions": 14,
+   "winner": "0xa95157266e0f53d2762fd8a885d4cdb2409eb29e",
+   "winner_orders": 1,
+   "winner_score": 180090881632835,
+   "txs": 1
+  },
+  {
+   "auctionId": 30374129,
+   "block": 69409418,
+   "orders_in_auction": 2228,
+   "solutions": 1,
+   "winner": "0xb013a820a4484f7f30e7a25828d3e4b039e8936f",
+   "winner_orders": 1,
+   "winner_score": 21893041223,
+   "txs": 1
+  }
+ ],
+ "mainnet": [
+  {
+   "auctionId": 14452524,
+   "block": 26620805,
+   "orders_in_auction": 6279,
+   "solutions": 1,
+   "winner": "0x49406f6d3690957ad15461bcd9befa6ac9a91862",
+   "winner_orders": 1,
+   "winner_score": 137785474170,
+   "txs": 1
+  },
+  {
+   "auctionId": 14452474,
+   "block": 26620755,
+   "orders_in_auction": 6326,
+   "solutions": 28,
+   "winner": "0x49406f6d3690957ad15461bcd9befa6ac9a91862",
+   "winner_orders": 1,
+   "winner_score": 16904902852538519,
+   "txs": 1
+  },
+  {
+   "auctionId": 14452424,
+   "block": 26620705,
+   "orders_in_auction": 6275,
+   "solutions": 19,
+   "winner": "0xbee162fa5ae892be74f3f3e01c23da89adbccccc",
+   "winner_orders": 1,
+   "winner_score": 1648205331351800,
+   "txs": 1
+  },
+  {
+   "auctionId": 14452374,
+   "block": 26620655,
+   "orders_in_auction": 6288,
+   "solutions": 57,
+   "winner": "0x95480d3f27658e73b2785d30beb0c847d78294c7",
+   "winner_orders": 1,
+   "winner_score": 129218573463487,
+   "txs": 1
+  },
+  {
+   "auctionId": 14452324,
+   "block": 26620605,
+   "orders_in_auction": 6309,
+   "solutions": 42,
+   "winner": "0xa7842153fde380a864726d0e91f14f6ffab7d46c",
+   "winner_orders": 1,
+   "winner_score": 134112719922728,
+   "txs": 2
+  },
+  {
+   "auctionId": 14452274,
+   "block": 26620555,
+   "orders_in_auction": 6287,
+   "solutions": 1,
+   "winner": "0x49406f6d3690957ad15461bcd9befa6ac9a91862",
+   "winner_orders": 1,
+   "winner_score": 1009834956768,
+   "txs": 1
+  },
+  {
+   "auctionId": 14452224,
+   "block": 26620505,
+   "orders_in_auction": 6301,
+   "solutions": 1,
+   "winner": "0x49406f6d3690957ad15461bcd9befa6ac9a91862",
+   "winner_orders": 1,
+   "winner_score": 123199003756,
+   "txs": 1
+  },
+  {
+   "auctionId": 14452124,
+   "block": 26620406,
+   "orders_in_auction": 6309,
+   "solutions": 1,
+   "winner": "0x49406f6d3690957ad15461bcd9befa6ac9a91862",
+   "winner_orders": 1,
+   "winner_score": 446376928951,
+   "txs": 1
+  },
+  {
+   "auctionId": 14452074,
+   "block": 26620356,
+   "orders_in_auction": 6315,
+   "solutions": 1,
+   "winner": "0x49406f6d3690957ad15461bcd9befa6ac9a91862",
+   "winner_orders": 1,
+   "winner_score": 971570879154,
+   "txs": 1
+  },
+  {
+   "auctionId": 14452024,
+   "block": 26620306,
+   "orders_in_auction": 6317,
+   "solutions": 17,
+   "winner": "0x0dc6672a7edcc724310e5707c2094d70a6993eaf",
+   "winner_orders": 1,
+   "winner_score": 17472333369650,
+   "txs": 1
+  },
+  {
+   "auctionId": 14451974,
+   "block": 26620256,
+   "orders_in_auction": 6339,
+   "solutions": 1,
+   "winner": "0x49406f6d3690957ad15461bcd9befa6ac9a91862",
+   "winner_orders": 1,
+   "winner_score": 519740164404,
+   "txs": 1
+  },
+  {
+   "auctionId": 14451874,
+   "block": 26620156,
+   "orders_in_auction": 6316,
+   "solutions": 9,
+   "winner": "0x49406f6d3690957ad15461bcd9befa6ac9a91862",
+   "winner_orders": 1,
+   "winner_score": 915550416104,
+   "txs": 2
+  },
+  {
+   "auctionId": 14451824,
+   "block": 26620106,
+   "orders_in_auction": 6322,
+   "solutions": 26,
+   "winner": "0xa7842153fde380a864726d0e91f14f6ffab7d46c",
+   "winner_orders": 1,
+   "winner_score": 2630595748553226,
+   "txs": 1
+  },
+  {
+   "auctionId": 14451774,
+   "block": 26620056,
+   "orders_in_auction": 6305,
+   "solutions": 5,
+   "winner": "0x5ed864e8f37dcb4f79c5172a815d1b3a9147eaab",
+   "winner_orders": 1,
+   "winner_score": 238499524833990,
+   "txs": 1
+  },
+  {
+   "auctionId": 14451724,
+   "block": 26620006,
+   "orders_in_auction": 6316,
+   "solutions": 1,
+   "winner": "0x49406f6d3690957ad15461bcd9befa6ac9a91862",
+   "winner_orders": 1,
+   "winner_score": 42082257593983,
+   "txs": 0
+  },
+  {
+   "auctionId": 14451674,
+   "block": 26619956,
+   "orders_in_auction": 6347,
+   "solutions": 2,
+   "winner": "0x0dc6672a7edcc724310e5707c2094d70a6993eaf",
+   "winner_orders": 1,
+   "winner_score": 21926346541931,
+   "txs": 1
+  },
+  {
+   "auctionId": 14451624,
+   "block": 26619906,
+   "orders_in_auction": 6357,
+   "solutions": 13,
+   "winner": "0x38e59dcce64ea3ddece4d98f77e70990fc8f430c",
+   "winner_orders": 1,
+   "winner_score": 2050699728746,
+   "txs": 3
+  },
+  {
+   "auctionId": 14451574,
+   "block": 26619856,
+   "orders_in_auction": 6330,
+   "solutions": 35,
+   "winner": "0x38e59dcce64ea3ddece4d98f77e70990fc8f430c",
+   "winner_orders": 1,
+   "winner_score": 2652794686261,
+   "txs": 1
+  },
+  {
+   "auctionId": 14451524,
+   "block": 26619806,
+   "orders_in_auction": 6332,
+   "solutions": 1,
+   "winner": "0x49406f6d3690957ad15461bcd9befa6ac9a91862",
+   "winner_orders": 1,
+   "winner_score": 0,
+   "txs": 1
+  },
+  {
+   "auctionId": 14451474,
+   "block": 26619756,
+   "orders_in_auction": 6344,
+   "solutions": 45,
+   "winner": "0x5ed864e8f37dcb4f79c5172a815d1b3a9147eaab",
+   "winner_orders": 1,
+   "winner_score": 262382221993512,
+   "txs": 2
+  },
+  {
+   "auctionId": 14451424,
+   "block": 26619706,
+   "orders_in_auction": 6319,
+   "solutions": 1,
+   "winner": "0x49406f6d3690957ad15461bcd9befa6ac9a91862",
+   "winner_orders": 1,
+   "winner_score": 44651041341860,
+   "txs": 1
+  },
+  {
+   "auctionId": 14451324,
+   "block": 26619606,
+   "orders_in_auction": 6337,
+   "solutions": 55,
+   "winner": "0x38e59dcce64ea3ddece4d98f77e70990fc8f430c",
+   "winner_orders": 1,
+   "winner_score": 3357872018558,
+   "txs": 1
+  },
+  {
+   "auctionId": 14451274,
+   "block": 26619556,
+   "orders_in_auction": 6356,
+   "solutions": 1,
+   "winner": "0x49406f6d3690957ad15461bcd9befa6ac9a91862",
+   "winner_orders": 1,
+   "winner_score": 5727515313148,
+   "txs": 0
+  },
+  {
+   "auctionId": 14451224,
+   "block": 26619507,
+   "orders_in_auction": 6343,
+   "solutions": 34,
+   "winner": "0x664eeb033d68e13d2ad6933a496a62ce9a3060be",
+   "winner_orders": 1,
+   "winner_score": 2062533369731,
+   "txs": 2
+  },
+  {
+   "auctionId": 14451174,
+   "block": 26619457,
+   "orders_in_auction": 6354,
+   "solutions": 26,
+   "winner": "0xa7842153fde380a864726d0e91f14f6ffab7d46c",
+   "winner_orders": 1,
+   "winner_score": 247041588865945,
+   "txs": 1
+  },
+  {
+   "auctionId": 14451124,
+   "block": 26619407,
+   "orders_in_auction": 6347,
+   "solutions": 7,
+   "winner": "0x49406f6d3690957ad15461bcd9befa6ac9a91862",
+   "winner_orders": 1,
+   "winner_score": 31200190625321,
+   "txs": 2
+  },
+  {
+   "auctionId": 14451074,
+   "block": 26619357,
+   "orders_in_auction": 6341,
+   "solutions": 3,
+   "winner": "0x49406f6d3690957ad15461bcd9befa6ac9a91862",
+   "winner_orders": 1,
+   "winner_score": 666754309681,
+   "txs": 1
+  },
+  {
+   "auctionId": 14451024,
+   "block": 26619307,
+   "orders_in_auction": 6336,
+   "solutions": 28,
+   "winner": "0xa60ded4c899e7560dc4ca56b57fbab25c90addeb",
+   "winner_orders": 1,
+   "winner_score": 653582846207502,
+   "txs": 1
+  },
+  {
+   "auctionId": 14450974,
+   "block": 26619257,
+   "orders_in_auction": 6382,
+   "solutions": 1,
+   "winner": "0x49406f6d3690957ad15461bcd9befa6ac9a91862",
+   "winner_orders": 1,
+   "winner_score": 4015468730848,
+   "txs": 1
+  },
+  {
+   "auctionId": 14450924,
+   "block": 26619207,
+   "orders_in_auction": 6366,
+   "solutions": 26,
+   "winner": "0x4c5213672f972ae8e3d39d7e3e83d47d39e2f739",
+   "winner_orders": 1,
+   "winner_score": 0,
+   "txs": 3
+  },
+  {
+   "auctionId": 14450874,
+   "block": 26619157,
+   "orders_in_auction": 6341,
+   "solutions": 20,
+   "winner": "0x4c5213672f972ae8e3d39d7e3e83d47d39e2f739",
+   "winner_orders": 1,
+   "winner_score": 0,
+   "txs": 3
+  },
+  {
+   "auctionId": 14450824,
+   "block": 26619107,
+   "orders_in_auction": 6394,
+   "solutions": 56,
+   "winner": "0x38e59dcce64ea3ddece4d98f77e70990fc8f430c",
+   "winner_orders": 1,
+   "winner_score": 3898133203043,
+   "txs": 0
+  },
+  {
+   "auctionId": 14450774,
+   "block": 26619057,
+   "orders_in_auction": 6362,
+   "solutions": 40,
+   "winner": "0xbee162fa5ae892be74f3f3e01c23da89adbccccc",
+   "winner_orders": 1,
+   "winner_score": 74918608630481,
+   "txs": 0
+  },
+  {
+   "auctionId": 14450724,
+   "block": 26619007,
+   "orders_in_auction": 6349,
+   "solutions": 1,
+   "winner": "0x49406f6d3690957ad15461bcd9befa6ac9a91862",
+   "winner_orders": 1,
+   "winner_score": 1218886222176,
+   "txs": 1
+  },
+  {
+   "auctionId": 14450674,
+   "block": 26618957,
+   "orders_in_auction": 6380,
+   "solutions": 1,
+   "winner": "0x49406f6d3690957ad15461bcd9befa6ac9a91862",
+   "winner_orders": 1,
+   "winner_score": 674419513289,
+   "txs": 1
+  },
+  {
+   "auctionId": 14450624,
+   "block": 26618907,
+   "orders_in_auction": 6360,
+   "solutions": 23,
+   "winner": "0x4c5213672f972ae8e3d39d7e3e83d47d39e2f739",
+   "winner_orders": 1,
+   "winner_score": 0,
+   "txs": 3
+  },
+  {
+   "auctionId": 14450574,
+   "block": 26618857,
+   "orders_in_auction": 6368,
+   "solutions": 1,
+   "winner": "0x49406f6d3690957ad15461bcd9befa6ac9a91862",
+   "winner_orders": 1,
+   "winner_score": 4519423807309,
+   "txs": 1
+  },
+  {
+   "auctionId": 14450524,
+   "block": 26618807,
+   "orders_in_auction": 6380,
+   "solutions": 53,
+   "winner": "0xa7842153fde380a864726d0e91f14f6ffab7d46c",
+   "winner_orders": 1,
+   "winner_score": 279036444819553,
+   "txs": 3
+  },
+  {
+   "auctionId": 14450474,
+   "block": 26618757,
+   "orders_in_auction": 6339,
+   "solutions": 2,
+   "winner": "0x4c5213672f972ae8e3d39d7e3e83d47d39e2f739",
+   "winner_orders": 1,
+   "winner_score": 0,
+   "txs": 2
+  },
+  {
+   "auctionId": 14450424,
+   "block": 26618707,
+   "orders_in_auction": 6357,
+   "solutions": 1,
+   "winner": "0x49406f6d3690957ad15461bcd9befa6ac9a91862",
+   "winner_orders": 1,
+   "winner_score": 4395692419445,
+   "txs": 1
+  },
+  {
+   "auctionId": 14450374,
+   "block": 26618657,
+   "orders_in_auction": 6361,
+   "solutions": 2,
+   "winner": "0x0dc6672a7edcc724310e5707c2094d70a6993eaf",
+   "winner_orders": 1,
+   "winner_score": 71618637289714,
+   "txs": 0
+  },
+  {
+   "auctionId": 14450324,
+   "block": 26618607,
+   "orders_in_auction": 6387,
+   "solutions": 1,
+   "winner": "0x49406f6d3690957ad15461bcd9befa6ac9a91862",
+   "winner_orders": 1,
+   "winner_score": 176671909473,
+   "txs": 1
+  },
+  {
+   "auctionId": 14450274,
+   "block": 26618557,
+   "orders_in_auction": 6399,
+   "solutions": 1,
+   "winner": "0x49406f6d3690957ad15461bcd9befa6ac9a91862",
+   "winner_orders": 1,
+   "winner_score": 6272897322076,
+   "txs": 1
+  },
+  {
+   "auctionId": 14450224,
+   "block": 26618507,
+   "orders_in_auction": 6399,
+   "solutions": 2,
+   "winner": "0x38e59dcce64ea3ddece4d98f77e70990fc8f430c",
+   "winner_orders": 1,
+   "winner_score": 626108639490,
+   "txs": 0
+  },
+  {
+   "auctionId": 14450174,
+   "block": 26618457,
+   "orders_in_auction": 6443,
+   "solutions": 2,
+   "winner": "0x49406f6d3690957ad15461bcd9befa6ac9a91862",
+   "winner_orders": 1,
+   "winner_score": 15250996310636,
+   "txs": 0
+  },
+  {
+   "auctionId": 14450074,
+   "block": 26618357,
+   "orders_in_auction": 6432,
+   "solutions": 1,
+   "winner": "0x49406f6d3690957ad15461bcd9befa6ac9a91862",
+   "winner_orders": 1,
+   "winner_score": 0,
+   "txs": 0
+  },
+  {
+   "auctionId": 14450024,
+   "block": 26618307,
+   "orders_in_auction": 6431,
+   "solutions": 1,
+   "winner": "0x49406f6d3690957ad15461bcd9befa6ac9a91862",
+   "winner_orders": 1,
+   "winner_score": 63547896129,
+   "txs": 0
+  },
+  {
+   "auctionId": 14449974,
+   "block": 26618257,
+   "orders_in_auction": 6476,
+   "solutions": 28,
+   "winner": "0xa7842153fde380a864726d0e91f14f6ffab7d46c",
+   "winner_orders": 1,
+   "winner_score": 1441928821306011,
+   "txs": 1
+  },
+  {
+   "auctionId": 14449924,
+   "block": 26618207,
+   "orders_in_auction": 6432,
+   "solutions": 14,
+   "winner": "0x49406f6d3690957ad15461bcd9befa6ac9a91862",
+   "winner_orders": 1,
+   "winner_score": 25036307845073,
+   "txs": 1
+  },
+  {
+   "auctionId": 14449874,
+   "block": 26618157,
+   "orders_in_auction": 6423,
+   "solutions": 7,
+   "winner": "0x38e59dcce64ea3ddece4d98f77e70990fc8f430c",
+   "winner_orders": 1,
+   "winner_score": 40951035307,
+   "txs": 1
+  },
+  {
+   "auctionId": 14449824,
+   "block": 26618107,
+   "orders_in_auction": 6440,
+   "solutions": 2,
+   "winner": "0x49406f6d3690957ad15461bcd9befa6ac9a91862",
+   "winner_orders": 1,
+   "winner_score": 1720554274036,
+   "txs": 1
+  },
+  {
+   "auctionId": 14449774,
+   "block": 26618057,
+   "orders_in_auction": 6433,
+   "solutions": 16,
+   "winner": "0x5ed864e8f37dcb4f79c5172a815d1b3a9147eaab",
+   "winner_orders": 1,
+   "winner_score": 21134426474872414,
+   "txs": 1
+  },
+  {
+   "auctionId": 14449724,
+   "block": 26618007,
+   "orders_in_auction": 6431,
+   "solutions": 6,
+   "winner": "0xbee162fa5ae892be74f3f3e01c23da89adbccccc",
+   "winner_orders": 1,
+   "winner_score": 3045617166616561,
+   "txs": 0
+  },
+  {
+   "auctionId": 14449624,
+   "block": 26617907,
+   "orders_in_auction": 6465,
+   "solutions": 7,
+   "winner": "0x49406f6d3690957ad15461bcd9befa6ac9a91862",
+   "winner_orders": 1,
+   "winner_score": 28173115885417,
+   "txs": 1
+  },
+  {
+   "auctionId": 14449574,
+   "block": 26617857,
+   "orders_in_auction": 6445,
+   "solutions": 2,
+   "winner": "0x0dc6672a7edcc724310e5707c2094d70a6993eaf",
+   "winner_orders": 1,
+   "winner_score": 9924568428358,
+   "txs": 1
+  },
+  {
+   "auctionId": 14449524,
+   "block": 26617807,
+   "orders_in_auction": 6457,
+   "solutions": 1,
+   "winner": "0x0dc6672a7edcc724310e5707c2094d70a6993eaf",
+   "winner_orders": 1,
+   "winner_score": 14491181585652,
+   "txs": 1
+  },
+  {
+   "auctionId": 14449474,
+   "block": 26617757,
+   "orders_in_auction": 6480,
+   "solutions": 1,
+   "winner": "0x49406f6d3690957ad15461bcd9befa6ac9a91862",
+   "winner_orders": 1,
+   "winner_score": 104705294842,
+   "txs": 1
+  },
+  {
+   "auctionId": 14449424,
+   "block": 26617707,
+   "orders_in_auction": 6421,
+   "solutions": 1,
+   "winner": "0x49406f6d3690957ad15461bcd9befa6ac9a91862",
+   "winner_orders": 1,
+   "winner_score": 1318211853841,
+   "txs": 0
+  },
+  {
+   "auctionId": 14449374,
+   "block": 26617657,
+   "orders_in_auction": 6421,
+   "solutions": 28,
+   "winner": "0x38e59dcce64ea3ddece4d98f77e70990fc8f430c",
+   "winner_orders": 1,
+   "winner_score": 236034738778369,
+   "txs": 0
+  },
+  {
+   "auctionId": 14449274,
+   "block": 26617557,
+   "orders_in_auction": 6394,
+   "solutions": 1,
+   "winner": "0x49406f6d3690957ad15461bcd9befa6ac9a91862",
+   "winner_orders": 1,
+   "winner_score": 192252005388,
+   "txs": 1
+  },
+  {
+   "auctionId": 14449224,
+   "block": 26617507,
+   "orders_in_auction": 6390,
+   "solutions": 3,
+   "winner": "0x49406f6d3690957ad15461bcd9befa6ac9a91862",
+   "winner_orders": 1,
+   "winner_score": 268746627440,
+   "txs": 2
+  },
+  {
+   "auctionId": 14449174,
+   "block": 26617457,
+   "orders_in_auction": 6434,
+   "solutions": 1,
+   "winner": "0x49406f6d3690957ad15461bcd9befa6ac9a91862",
+   "winner_orders": 1,
+   "winner_score": 4852314848324,
+   "txs": 0
+  },
+  {
+   "auctionId": 14449124,
+   "block": 26617407,
+   "orders_in_auction": 6435,
+   "solutions": 1,
+   "winner": "0x49406f6d3690957ad15461bcd9befa6ac9a91862",
+   "winner_orders": 1,
+   "winner_score": 1000153837105,
+   "txs": 1
+  },
+  {
+   "auctionId": 14449074,
+   "block": 26617357,
+   "orders_in_auction": 6437,
+   "solutions": 1,
+   "winner": "0x49406f6d3690957ad15461bcd9befa6ac9a91862",
+   "winner_orders": 1,
+   "winner_score": 50878679629668,
+   "txs": 1
+  },
+  {
+   "auctionId": 14449024,
+   "block": 26617307,
+   "orders_in_auction": 6407,
+   "solutions": 32,
+   "winner": "0xb5e5ba15a5aa58df03d91549496d8cd67a15f858",
+   "winner_orders": 2,
+   "winner_score": 4014806076879200,
+   "txs": 1
+  },
+  {
+   "auctionId": 14448974,
+   "block": 26617257,
+   "orders_in_auction": 6423,
+   "solutions": 37,
+   "winner": "0xb5e5ba15a5aa58df03d91549496d8cd67a15f858",
+   "winner_orders": 2,
+   "winner_score": 14966824880029756,
+   "txs": 2
+  },
+  {
+   "auctionId": 14448924,
+   "block": 26617207,
+   "orders_in_auction": 6440,
+   "solutions": 1,
+   "winner": "0x49406f6d3690957ad15461bcd9befa6ac9a91862",
+   "winner_orders": 1,
+   "winner_score": 692553109566,
+   "txs": 0
+  },
+  {
+   "auctionId": 14448874,
+   "block": 26617157,
+   "orders_in_auction": 6401,
+   "solutions": 22,
+   "winner": "0xa60ded4c899e7560dc4ca56b57fbab25c90addeb",
+   "winner_orders": 1,
+   "winner_score": 685519192732415,
+   "txs": 1
+  },
+  {
+   "auctionId": 14448824,
+   "block": 26617107,
+   "orders_in_auction": 6415,
+   "solutions": 37,
+   "winner": "0x0dc6672a7edcc724310e5707c2094d70a6993eaf",
+   "winner_orders": 1,
+   "winner_score": 3761745791180,
+   "txs": 4
+  },
+  {
+   "auctionId": 14448724,
+   "block": 26617007,
+   "orders_in_auction": 6432,
+   "solutions": 1,
+   "winner": "0x49406f6d3690957ad15461bcd9befa6ac9a91862",
+   "winner_orders": 1,
+   "winner_score": 47701738051,
+   "txs": 1
+  },
+  {
+   "auctionId": 14448674,
+   "block": 26616957,
+   "orders_in_auction": 6385,
+   "solutions": 27,
+   "winner": "0xa7842153fde380a864726d0e91f14f6ffab7d46c",
+   "winner_orders": 1,
+   "winner_score": 239864527069712,
+   "txs": 0
+  },
+  {
+   "auctionId": 14448624,
+   "block": 26616907,
+   "orders_in_auction": 6434,
+   "solutions": 1,
+   "winner": "0x49406f6d3690957ad15461bcd9befa6ac9a91862",
+   "winner_orders": 1,
+   "winner_score": 4406358120274,
+   "txs": 1
+  },
+  {
+   "auctionId": 14448574,
+   "block": 26616857,
+   "orders_in_auction": 6436,
+   "solutions": 21,
+   "winner": "0xbee162fa5ae892be74f3f3e01c23da89adbccccc",
+   "winner_orders": 1,
+   "winner_score": 55085214211236468,
+   "txs": 0
+  },
+  {
+   "auctionId": 14448474,
+   "block": 26616757,
+   "orders_in_auction": 6413,
+   "solutions": 30,
+   "winner": "0xb5e5ba15a5aa58df03d91549496d8cd67a15f858",
+   "winner_orders": 2,
+   "winner_score": 13223062292456011,
+   "txs": 1
+  },
+  {
+   "auctionId": 14448424,
+   "block": 26616707,
+   "orders_in_auction": 6456,
+   "solutions": 27,
+   "winner": "0xa7842153fde380a864726d0e91f14f6ffab7d46c",
+   "winner_orders": 1,
+   "winner_score": 2330610737429403,
+   "txs": 1
+  },
+  {
+   "auctionId": 14448374,
+   "block": 26616657,
+   "orders_in_auction": 6440,
+   "solutions": 21,
+   "winner": "0x49406f6d3690957ad15461bcd9befa6ac9a91862",
+   "winner_orders": 1,
+   "winner_score": 1821751040125,
+   "txs": 2
+  },
+  {
+   "auctionId": 14448324,
+   "block": 26616607,
+   "orders_in_auction": 6443,
+   "solutions": 1,
+   "winner": "0x49406f6d3690957ad15461bcd9befa6ac9a91862",
+   "winner_orders": 1,
+   "winner_score": 1322474702327,
+   "txs": 1
+  },
+  {
+   "auctionId": 14448274,
+   "block": 26616557,
+   "orders_in_auction": 6429,
+   "solutions": 1,
+   "winner": "0x49406f6d3690957ad15461bcd9befa6ac9a91862",
+   "winner_orders": 1,
+   "winner_score": 903497758740,
+   "txs": 1
+  },
+  {
+   "auctionId": 14448224,
+   "block": 26616507,
+   "orders_in_auction": 6426,
+   "solutions": 1,
+   "winner": "0x49406f6d3690957ad15461bcd9befa6ac9a91862",
+   "winner_orders": 1,
+   "winner_score": 1033931578847,
+   "txs": 0
+  },
+  {
+   "auctionId": 14448174,
+   "block": 26616457,
+   "orders_in_auction": 6401,
+   "solutions": 61,
+   "winner": "0xa7842153fde380a864726d0e91f14f6ffab7d46c",
+   "winner_orders": 1,
+   "winner_score": 3063077336732,
+   "txs": 2
+  },
+  {
+   "auctionId": 14448124,
+   "block": 26616407,
+   "orders_in_auction": 6392,
+   "solutions": 66,
+   "winner": "0xa7842153fde380a864726d0e91f14f6ffab7d46c",
+   "winner_orders": 1,
+   "winner_score": 408997180881919,
+   "txs": 3
+  },
+  {
+   "auctionId": 14448074,
+   "block": 26616357,
+   "orders_in_auction": 6441,
+   "solutions": 1,
+   "winner": "0x49406f6d3690957ad15461bcd9befa6ac9a91862",
+   "winner_orders": 1,
+   "winner_score": 4234813456466,
+   "txs": 1
+  },
+  {
+   "auctionId": 14448024,
+   "block": 26616307,
+   "orders_in_auction": 6433,
+   "solutions": 30,
+   "winner": "0xa7842153fde380a864726d0e91f14f6ffab7d46c",
+   "winner_orders": 1,
+   "winner_score": 14698491578834,
+   "txs": 2
+  },
+  {
+   "auctionId": 14447974,
+   "block": 26616257,
+   "orders_in_auction": 6414,
+   "solutions": 1,
+   "winner": "0x49406f6d3690957ad15461bcd9befa6ac9a91862",
+   "winner_orders": 1,
+   "winner_score": 2141488861394,
+   "txs": 1
+  },
+  {
+   "auctionId": 14447924,
+   "block": 26616207,
+   "orders_in_auction": 6432,
+   "solutions": 1,
+   "winner": "0x49406f6d3690957ad15461bcd9befa6ac9a91862",
+   "winner_orders": 1,
+   "winner_score": 942373466436,
+   "txs": 1
+  },
+  {
+   "auctionId": 14447874,
+   "block": 26616157,
+   "orders_in_auction": 6449,
+   "solutions": 34,
+   "winner": "0x49406f6d3690957ad15461bcd9befa6ac9a91862",
+   "winner_orders": 1,
+   "winner_score": 415576812596,
+   "txs": 3
+  },
+  {
+   "auctionId": 14447824,
+   "block": 26616107,
+   "orders_in_auction": 6445,
+   "solutions": 6,
+   "winner": "0x2a246c8e4a76de5044e5bf59388340566c9e4bf5",
+   "winner_orders": 1,
+   "winner_score": 99797549988934,
+   "txs": 1
+  },
+  {
+   "auctionId": 14447774,
+   "block": 26616057,
+   "orders_in_auction": 6436,
+   "solutions": 3,
+   "winner": "0x49406f6d3690957ad15461bcd9befa6ac9a91862",
+   "winner_orders": 1,
+   "winner_score": 1802955426472,
+   "txs": 2
+  },
+  {
+   "auctionId": 14447724,
+   "block": 26616007,
+   "orders_in_auction": 6458,
+   "solutions": 29,
+   "winner": "0x2a246c8e4a76de5044e5bf59388340566c9e4bf5",
+   "winner_orders": 1,
+   "winner_score": 710760589800929,
+   "txs": 1
+  },
+  {
+   "auctionId": 14447674,
+   "block": 26615957,
+   "orders_in_auction": 6449,
+   "solutions": 22,
+   "winner": "0x95480d3f27658e73b2785d30beb0c847d78294c7",
+   "winner_orders": 2,
+   "winner_score": 164331913090248,
+   "txs": 1
+  },
+  {
+   "auctionId": 14447624,
+   "block": 26615907,
+   "orders_in_auction": 6398,
+   "solutions": 4,
+   "winner": "0x49406f6d3690957ad15461bcd9befa6ac9a91862",
+   "winner_orders": 1,
+   "winner_score": 696277327175,
+   "txs": 3
+  },
+  {
+   "auctionId": 14447574,
+   "block": 26615857,
+   "orders_in_auction": 6457,
+   "solutions": 22,
+   "winner": "0x49406f6d3690957ad15461bcd9befa6ac9a91862",
+   "winner_orders": 1,
+   "winner_score": 13595026529451998,
+   "txs": 1
+  },
+  {
+   "auctionId": 14447524,
+   "block": 26615807,
+   "orders_in_auction": 6440,
+   "solutions": 1,
+   "winner": "0x49406f6d3690957ad15461bcd9befa6ac9a91862",
+   "winner_orders": 1,
+   "winner_score": 695270519216,
+   "txs": 1
+  },
+  {
+   "auctionId": 14447474,
+   "block": 26615757,
+   "orders_in_auction": 6443,
+   "solutions": 19,
+   "winner": "0x49406f6d3690957ad15461bcd9befa6ac9a91862",
+   "winner_orders": 1,
+   "winner_score": 409583946342,
+   "txs": 2
+  },
+  {
+   "auctionId": 14447424,
+   "block": 26615707,
+   "orders_in_auction": 6425,
+   "solutions": 43,
+   "winner": "0xa7842153fde380a864726d0e91f14f6ffab7d46c",
+   "winner_orders": 1,
+   "winner_score": 234750357791111,
+   "txs": 2
+  },
+  {
+   "auctionId": 14447374,
+   "block": 26615657,
+   "orders_in_auction": 6459,
+   "solutions": 43,
+   "winner": "0xa60ded4c899e7560dc4ca56b57fbab25c90addeb",
+   "winner_orders": 1,
+   "winner_score": 1174449041277513,
+   "txs": 2
+  },
+  {
+   "auctionId": 14447324,
+   "block": 26615607,
+   "orders_in_auction": 6439,
+   "solutions": 1,
+   "winner": "0x49406f6d3690957ad15461bcd9befa6ac9a91862",
+   "winner_orders": 1,
+   "winner_score": 695498393309,
+   "txs": 0
+  },
+  {
+   "auctionId": 14447274,
+   "block": 26615557,
+   "orders_in_auction": 6427,
+   "solutions": 3,
+   "winner": "0x49406f6d3690957ad15461bcd9befa6ac9a91862",
+   "winner_orders": 1,
+   "winner_score": 6702736187695,
+   "txs": 0
+  },
+  {
+   "auctionId": 14447224,
+   "block": 26615507,
+   "orders_in_auction": 6433,
+   "solutions": 27,
+   "winner": "0x49406f6d3690957ad15461bcd9befa6ac9a91862",
+   "winner_orders": 1,
+   "winner_score": 1659558553742,
+   "txs": 1
+  },
+  {
+   "auctionId": 14447174,
+   "block": 26615457,
+   "orders_in_auction": 6421,
+   "solutions": 46,
+   "winner": "0x0dc6672a7edcc724310e5707c2094d70a6993eaf",
+   "winner_orders": 1,
+   "winner_score": 15353588862088,
+   "txs": 3
+  },
+  {
+   "auctionId": 14447124,
+   "block": 26615407,
+   "orders_in_auction": 6433,
+   "solutions": 11,
+   "winner": "0x49406f6d3690957ad15461bcd9befa6ac9a91862",
+   "winner_orders": 1,
+   "winner_score": 692115991355,
+   "txs": 0
+  },
+  {
+   "auctionId": 14447074,
+   "block": 26615357,
+   "orders_in_auction": 6411,
+   "solutions": 2,
+   "winner": "0x49406f6d3690957ad15461bcd9befa6ac9a91862",
+   "winner_orders": 1,
+   "winner_score": 290498775812,
+   "txs": 2
+  },
+  {
+   "auctionId": 14447024,
+   "block": 26615307,
+   "orders_in_auction": 6421,
+   "solutions": 1,
+   "winner": "0x49406f6d3690957ad15461bcd9befa6ac9a91862",
+   "winner_orders": 1,
+   "winner_score": 154466909021,
+   "txs": 1
+  },
+  {
+   "auctionId": 14446974,
+   "block": 26615257,
+   "orders_in_auction": 6420,
+   "solutions": 1,
+   "winner": "0x49406f6d3690957ad15461bcd9befa6ac9a91862",
+   "winner_orders": 1,
+   "winner_score": 460528693596,
+   "txs": 1
+  },
+  {
+   "auctionId": 14446924,
+   "block": 26615207,
+   "orders_in_auction": 6453,
+   "solutions": 23,
+   "winner": "0x38e59dcce64ea3ddece4d98f77e70990fc8f430c",
+   "winner_orders": 1,
+   "winner_score": 6090383257151,
+   "txs": 3
+  },
+  {
+   "auctionId": 14446824,
+   "block": 26615107,
+   "orders_in_auction": 6417,
+   "solutions": 30,
+   "winner": "0xa60ded4c899e7560dc4ca56b57fbab25c90addeb",
+   "winner_orders": 1,
+   "winner_score": 824402008057908,
+   "txs": 1
+  },
+  {
+   "auctionId": 14446774,
+   "block": 26615057,
+   "orders_in_auction": 6412,
+   "solutions": 1,
+   "winner": "0x49406f6d3690957ad15461bcd9befa6ac9a91862",
+   "winner_orders": 1,
+   "winner_score": 165412265463,
+   "txs": 1
+  },
+  {
+   "auctionId": 14446724,
+   "block": 26615007,
+   "orders_in_auction": 6424,
+   "solutions": 22,
+   "winner": "0x2a246c8e4a76de5044e5bf59388340566c9e4bf5",
+   "winner_orders": 1,
+   "winner_score": 2161436978985944,
+   "txs": 1
+  },
+  {
+   "auctionId": 14446674,
+   "block": 26614957,
+   "orders_in_auction": 6443,
+   "solutions": 26,
+   "winner": "0x38e59dcce64ea3ddece4d98f77e70990fc8f430c",
+   "winner_orders": 1,
+   "winner_score": 28001193508147,
+   "txs": 2
+  },
+  {
+   "auctionId": 14446624,
+   "block": 26614908,
+   "orders_in_auction": 6423,
+   "solutions": 1,
+   "winner": "0x49406f6d3690957ad15461bcd9befa6ac9a91862",
+   "winner_orders": 1,
+   "winner_score": 47061111064120,
+   "txs": 1
+  },
+  {
+   "auctionId": 14446574,
+   "block": 26614858,
+   "orders_in_auction": 6418,
+   "solutions": 3,
+   "winner": "0xa7842153fde380a864726d0e91f14f6ffab7d46c",
+   "winner_orders": 1,
+   "winner_score": 3950068596296,
+   "txs": 1
+  }
+ ]
+}

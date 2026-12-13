@@ -1,0 +1,6 @@
+{"date":"2026-12-13","mode":"paper/read-only","live_execution_authorized":false,
+"verdict":"kill",
+"base":{"orders_seen":111,"filled":55,"filled_before_decay_start":55,"residual_episodes":56,"exact_priced":56,"net_ge_2":1,"net_ge_2_rate":0.018,"wilson95":[0.003,0.094],"in_size_500_10k_exact":32,"in_size_net_ge_2":0,"median_net_usd":-1455.34,"best_net_usd":48.26,"best_fillable":false,"residual_swappers_unique":3,"top2_swapper_share":0.982},
+"ethereum":{"orders_seen":104,"filled":66,"filled_before_decay_start":66,"residual_episodes":38,"exact_priced":35,"net_ge_2":1,"net_ge_2_rate":0.029,"wilson95":[0.005,0.145],"in_size_500_10k_exact":13,"in_size_net_ge_2":0,"median_net_usd":-959.04,"best_net_usd":116.57,"best_fillable":false},
+"lag_headline_s":5,"gas_assumption":"250k gas, basefee at pinned block via eth_feeHistory, priority Base 0.001 gwei / Eth 0.1 gwei, buffer Base $0.25 / Eth $1.00",
+"notes":"Both net>=$2 residual episodes were unfillable joke/test orders (swapper input-token balance ~0 / $1.41 vs $48 input). All 121 filled orders filled before decay start. Residual flow is spam-dominated."}
